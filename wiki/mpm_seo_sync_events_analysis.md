@@ -12,7 +12,7 @@ last_updated: 2026-12-08
 > **Nguồn:** PostgreSQL local `mpm_db` (snapshot dừng ở 2026-12-04 12:13) và source `E:\www\customer-macusa`.
 > Bảng `seo_sync_events` được tạo bởi migration trong `E:\www\mpm-db`; logic ghi/đọc thật nằm ở backend `customer-macusa`.
 >
-> Tài liệu liên quan: [MPM Backend — Kiến trúc Laravel modular monolith](./mpm_backend_architecture.md), [MPM Domain Model](./mpm_domain_model.md), [MPM API v2 Reference](./mpm_api_v2_reference.md), [MPM System Overview](./mpm_system_overview.md).
+> Tài liệu liên quan: [MPM Backend — Kiến trúc Laravel modular monolith](./mpm_backend_architecture.md), [MPM Domain Model](./mpm_domain_model.md), [MPM API v2 Reference](./mpm_api_v2_reference.md), [MPM System Overview](./mpm_system_overview.md), [Phương án chuẩn hóa Silver/Gold](./mpm_seo_sync_gold_plan.md).
 
 ---
 
