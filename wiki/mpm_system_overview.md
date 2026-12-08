@@ -28,6 +28,8 @@ Hệ thống gồm **4 repository tách biệt**:
 | `mpm-db` (`Mac-Schema-Sync`) | Schema migrations + command gộp dữ liệu | Laravel 12 (chỉ CLI/migration) | Không — repo công cụ |
 | `clients-macusaone` | Cổng khách hàng public: live process, review reply, upload media | Next.js 15, React 19, TypeScript | Có |
 
+**Hệ thống vệ tinh:** `wpm` (Web Project Management) là app Laravel/Blade cho web team, dùng chung database `mpm_db` và cung cấp dữ liệu website/domain/uptime cho MPM. WPM không tính vào 4 repo MPM nhưng là dependency vận hành — xem [WPM System Overview](./wpm_system_overview.md).
+
 Điểm cần nhớ:
 
 - Phần lớn request API đi qua BFF `/api/*` của Next.js; middleware gắn `Authorization: Bearer` từ cookie HttpOnly rồi rewrite sang backend. Ngoại lệ: redirect SSO Microsoft, fetch public share phía server và toàn bộ `clients-macusaone` gọi thẳng API host.
@@ -62,6 +64,9 @@ flowchart LR
     C[Khách hàng] --> CP[Next.js clients-macusaone]
     CP -->|"public API + token/slug"| API
     API -.->|"link review / upload"| CP
+    W[Laravel WPM] --> DB
+    W -->|"health check / quick login"| WP[WordPress sites]
+    API -.->|"đọc webs / executions"| DB
     API --> DB[(PostgreSQL mpm_db)]
     API --> Q[(Queue / jobs)]
     Q --> API
@@ -142,6 +147,15 @@ Chi tiết: [MPM Backend Architecture](./mpm_backend_architecture.md).
 - Snapshot hiện tại mới hoàn thiện tab Overview; workflow deploy còn là bản VueJS cũ (xem tài liệu chi tiết).
 
 Chi tiết: [MPM Client Portal](./mpm_client_portal.md).
+
+### 4.5 `wpm` — Web Project Management (hệ thống song song)
+
+- Laravel 12 + Blade/AdminLTE/jQuery, 11 module; phục vụ web team/tech/AM.
+- Quản lý project → website → domain → VPS → provider → web account → login endpoint; plugin/license Mac Menu; CheckWise; AutoUpdate; task/automation.
+- Local trỏ cùng `mpm_db`; schema lõi nằm ở `mpm-db`; WPM ghi `webs`, `domains`, `executions` để MPM đọc cho live process.
+- Dữ liệu cũ gộp vào MPM bằng `db:merge-wpm-data`; hai app vẫn chạy song song.
+
+Chi tiết: [WPM System Overview](./wpm_system_overview.md).
 
 ---
 
@@ -307,6 +321,7 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 9. **Root dashboard `/` là placeholder** (`<div>page</div>`); người dùng được redirect về `/projects`.
 10. **Không có test frontend tự động**; CI chỉ typecheck + build. Backend có test PHPUnit khá phủ.
 11. **Client portal có workflow deploy lệch.** `clients-macusaone` vẫn dùng workflow tên “Deploy VueJS” và copy `dist/*`, trong khi Next.js build ra `.next`; cần xác minh cơ chế serve thật.
+12. **WPM và MPM cùng ghi schema `mpm_db`.** `projects`, `tasks`, `webs`, `executions` bị hai codebase đọc/ghi; đổi schema hoặc logic ở một app phải kiểm tra app còn lại.
 
 ---
 
@@ -341,3 +356,4 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)
 - [MPM Client Portal](./mpm_client_portal.md)
+- [WPM System Overview](./wpm_system_overview.md)

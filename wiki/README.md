@@ -27,6 +27,7 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 - [mpm_backend_architecture.md](./mpm_backend_architecture.md): Laravel modular monolith, layering, auth, phân quyền, queue và tích hợp.
 - [mpm_domain_model.md](./mpm_domain_model.md): Thực thể, ERD, trạng thái và invariant của domain MPM.
 - [mpm_client_portal.md](./mpm_client_portal.md): Cổng khách hàng public — live process, review reply, upload media, i18n và deploy.
+- [wpm_system_overview.md](./wpm_system_overview.md): Hệ thống web ops Laravel/Blade — website, domain, quick login, CheckWise, AutoUpdate và quan hệ với MPM.
 
 ---
 
