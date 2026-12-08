@@ -22,10 +22,11 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 ## 2. Concepts & Architecture
 
-- [mpm_system_overview.md](./mpm_system_overview.md): Tổng quan hệ thống MPM — 3 repo, kiến trúc, luồng nghiệp vụ và rủi ro.
+- [mpm_system_overview.md](./mpm_system_overview.md): Tổng quan hệ thống MPM — 4 repo, kiến trúc, luồng nghiệp vụ và rủi ro.
 - [mpm_frontend_architecture.md](./mpm_frontend_architecture.md): Kiến trúc Next.js, module/shared, BFF session, phân quyền và quy ước frontend.
 - [mpm_backend_architecture.md](./mpm_backend_architecture.md): Laravel modular monolith, layering, auth, phân quyền, queue và tích hợp.
 - [mpm_domain_model.md](./mpm_domain_model.md): Thực thể, ERD, trạng thái và invariant của domain MPM.
+- [mpm_client_portal.md](./mpm_client_portal.md): Cổng khách hàng public — live process, review reply, upload media, i18n và deploy.
 
 ---
 

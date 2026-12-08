@@ -19,17 +19,18 @@ last_updated: 2026-12-08
 
 MPM là hệ thống quản trị vận hành cho các project marketing/web/SEO của chuỗi tiệm. Mỗi **Project** là trung tâm: khách hàng, địa điểm, social, bài đăng, task thiết kế, gói dịch vụ, kho ảnh và tài liệu đều gắn với `project_id`.
 
-Hệ thống gồm **3 repository tách biệt**:
+Hệ thống gồm **4 repository tách biệt**:
 
 | Repo | Vai trò | Công nghệ | Chạy thật? |
 |------|---------|-----------|------------|
 | `mpm_fe` | Giao diện người dùng + BFF session | Next.js 16, React 19, TypeScript | Có |
 | `customer-macusa` | API v2 + admin cũ + queue/jobs | Laravel 12, PHP 8.3, PostgreSQL | Có |
 | `mpm-db` (`Mac-Schema-Sync`) | Schema migrations + command gộp dữ liệu | Laravel 12 (chỉ CLI/migration) | Không — repo công cụ |
+| `clients-macusaone` | Cổng khách hàng public: live process, review reply, upload media | Next.js 15, React 19, TypeScript | Có |
 
 Điểm cần nhớ:
 
-- Phần lớn request API đi qua BFF `/api/*` của Next.js; middleware gắn `Authorization: Bearer` từ cookie HttpOnly rồi rewrite sang backend. Ngoại lệ: redirect SSO Microsoft và fetch public share phía server gọi thẳng API host.
+- Phần lớn request API đi qua BFF `/api/*` của Next.js; middleware gắn `Authorization: Bearer` từ cookie HttpOnly rồi rewrite sang backend. Ngoại lệ: redirect SSO Microsoft, fetch public share phía server và toàn bộ `clients-macusaone` gọi thẳng API host.
 - Backend là **modular monolith** (nwidart/laravel-modules): 18 module nghiệp vụ, một database PostgreSQL chung.
 - `mpm-db` là **nguồn schema dùng chung** cho các bảng lớn; backend vẫn có migration riêng cho phần module và dữ liệu cũ. Đây là điểm phức tạp nhất khi setup môi trường mới.
 - API tồn tại song song **v1 (legacy, session/web)** và **v2 (Passport, dùng cho MPM frontend)**. Tính năng mới nên bám v2.
@@ -58,6 +59,9 @@ MPM phục vụ chuỗi tiệm trong hệ sinh thái MAC USA ONE. Các nhóm ng�
 flowchart LR
     U[Trình duyệt] --> FE[Next.js mpm_fe]
     FE -->|"/api/* + Bearer"| API[Laravel customer-macusa]
+    C[Khách hàng] --> CP[Next.js clients-macusaone]
+    CP -->|"public API + token/slug"| API
+    API -.->|"link review / upload"| CP
     API --> DB[(PostgreSQL mpm_db)]
     API --> Q[(Queue / jobs)]
     Q --> API
@@ -129,6 +133,15 @@ Chi tiết: [MPM Backend Architecture](./mpm_backend_architecture.md).
   - `db:backfill-project-from-customer`, `db:repair-activity-log-*`, `db:update-project-notes`.
 - **Không phải service runtime**: không có API/UI nghiệp vụ, chỉ artisan command + migration.
 - Là nguồn schema quan trọng, nhưng backend vẫn có migration riêng. Xem cảnh báo ở mục 8.
+
+### 4.4 `clients-macusaone` — Client portal
+
+- Next.js 15 App Router, public cho khách hàng cuối; **không đăng nhập, không BFF**, gọi thẳng API Laravel.
+- Ba bề mặt: live process (`/{slug}/live-process`, API v2), review reply (`/reply-review/{token}`, API v1), upload media (`/upload-media/{token}`, API v1).
+- Bảo mật bằng slug/token trong URL do backend sinh; i18n en/vi; deploy tại `clients.macusaone.com` / `dev-clients.macusaone.com`.
+- Snapshot hiện tại mới hoàn thiện tab Overview; workflow deploy còn là bản VueJS cũ (xem tài liệu chi tiết).
+
+Chi tiết: [MPM Client Portal](./mpm_client_portal.md).
 
 ---
 
@@ -293,6 +306,7 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 8. **Access token TTL ngắn nhưng cookie 30 ngày** — token hết hạn sau 15 phút (prod), cookie tồn tại 30 ngày và refresh token 30 ngày. Cần đảm bảo refresh rotation và revoke hoạt động đúng khi logout/đổi thiết bị.
 9. **Root dashboard `/` là placeholder** (`<div>page</div>`); người dùng được redirect về `/projects`.
 10. **Không có test frontend tự động**; CI chỉ typecheck + build. Backend có test PHPUnit khá phủ.
+11. **Client portal có workflow deploy lệch.** `clients-macusaone` vẫn dùng workflow tên “Deploy VueJS” và copy `dist/*`, trong khi Next.js build ra `.next`; cần xác minh cơ chế serve thật.
 
 ---
 
@@ -326,3 +340,4 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)
+- [MPM Client Portal](./mpm_client_portal.md)
