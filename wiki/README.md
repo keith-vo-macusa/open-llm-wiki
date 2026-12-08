@@ -33,3 +33,4 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 - [laravel_rust_guide.md](./laravel_rust_guide.md): Tổng quan, cài đặt, workflow và trade-offs của Laravel Rust (beta 2026).
 - [mpm_api_v2_reference.md](./mpm_api_v2_reference.md): Hợp đồng response, auth, rate limit và danh mục endpoint API v2.
+- [mpm_seo_sync_events_analysis.md](./mpm_seo_sync_events_analysis.md): Phân tích bảng `seo_sync_events`, dữ liệu SEO và luồng xử lý backend/n8n.
