@@ -4,7 +4,7 @@ title: Wiki Master Index
 type: concept
 status: verified
 tags: [index, navigation]
-last_updated: 2026-09-05
+last_updated: 2026-12-08
 ---
 
 # Wiki Master Index
@@ -16,15 +16,20 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 ## 1. Operating Procedures (SOPs)
 
 - [sample_sop.md](./sample_sop.md): Standard Operating Procedure template for routine workflows.
+- [mpm_development_workflow.md](./mpm_development_workflow.md): Setup môi trường, schema workflow, quality gate, Git/PR và deploy cho hệ thống MPM.
 
 ---
 
 ## 2. Concepts & Architecture
 
-- *(Add new concept notes here)*
+- [mpm_system_overview.md](./mpm_system_overview.md): Tổng quan hệ thống MPM — 3 repo, kiến trúc, luồng nghiệp vụ và rủi ro.
+- [mpm_frontend_architecture.md](./mpm_frontend_architecture.md): Kiến trúc Next.js, module/shared, BFF session, phân quyền và quy ước frontend.
+- [mpm_backend_architecture.md](./mpm_backend_architecture.md): Laravel modular monolith, layering, auth, phân quyền, queue và tích hợp.
+- [mpm_domain_model.md](./mpm_domain_model.md): Thực thể, ERD, trạng thái và invariant của domain MPM.
 
 ---
 
 ## 3. Decisions & Research
 
 - [laravel_rust_guide.md](./laravel_rust_guide.md): Tổng quan, cài đặt, workflow và trade-offs của Laravel Rust (beta 2026).
+- [mpm_api_v2_reference.md](./mpm_api_v2_reference.md): Hợp đồng response, auth, rate limit và danh mục endpoint API v2.
