@@ -27,4 +27,4 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 ## 3. Decisions & Research
 
-- *(Add technical decisions and research notes here)*
+- [laravel_rust_guide.md](./laravel_rust_guide.md): Tổng quan, cài đặt, workflow và trade-offs của Laravel Rust (beta 2026).
