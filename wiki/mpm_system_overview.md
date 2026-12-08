@@ -9,9 +9,9 @@ last_updated: 2026-12-08
 
 # MPM System — Tổng quan kiến trúc và vận hành
 
-> **Nguồn:** tổng hợp từ `E:\www\mpm_fe`, `E:\www\customer-macusa` và `E:\www\mpm-db`, snapshot ngày 2026-12-08.
+> **Nguồn:** tổng hợp từ `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm`, snapshot ngày 2026-12-08.
 >
-> **Phạm vi:** toàn bộ hệ thống MPM/HRM nội bộ MAC USA ONE — không chỉ riêng một repo.
+> **Phạm vi:** toàn bộ hệ thống MPM/HRM nội bộ MAC USA ONE — không chỉ riêng một repo. WPM là hệ thống vệ tinh quản lý website/domain, dùng chung database `mpm_db` với MPM.
 
 ---
 
@@ -35,6 +35,7 @@ Hệ thống gồm **4 repository tách biệt**:
 - Phần lớn request API đi qua BFF `/api/*` của Next.js; middleware gắn `Authorization: Bearer` từ cookie HttpOnly rồi rewrite sang backend. Ngoại lệ: redirect SSO Microsoft, fetch public share phía server và toàn bộ `clients-macusaone` gọi thẳng API host.
 - Backend là **modular monolith** (nwidart/laravel-modules): 18 module nghiệp vụ, một database PostgreSQL chung.
 - `mpm-db` là **nguồn schema dùng chung** cho các bảng lớn; backend vẫn có migration riêng cho phần module và dữ liệu cũ. Đây là điểm phức tạp nhất khi setup môi trường mới.
+- **WPM và MPM dùng chung database `mpm_db`.** WPM ghi `webs`, `domains`, `executions`; MPM đọc các bảng này qua model `App\Models\Web`/`Domain`/`Execution`. Vì vậy `webs`/`domains` là dữ liệu liên hệ thống, không chỉ thuộc MPM.
 - API tồn tại song song **v1 (legacy, session/web)** và **v2 (Passport, dùng cho MPM frontend)**. Tính năng mới nên bám v2.
 
 ---
@@ -71,6 +72,9 @@ flowchart LR
     API --> Q[(Queue / jobs)]
     Q --> API
 
+    WPM[WPM Laravel] -->|webs / domains / executions| DB
+    WPM -->|uptime checks| DB
+
     FE -->|SSO callback| MS[Microsoft Entra ID]
     API -->|Socialite + Graph| MS
     API --> OD[SharePoint / OneDrive]
@@ -105,7 +109,7 @@ flowchart LR
 
 ---
 
-## 4. Ba repository
+## 4. Bốn repository MPM và hệ thống WPM
 
 ### 4.1 `mpm_fe` — Frontend
 
@@ -138,6 +142,7 @@ Chi tiết: [MPM Backend Architecture](./mpm_backend_architecture.md).
   - `db:backfill-project-from-customer`, `db:repair-activity-log-*`, `db:update-project-notes`.
 - **Không phải service runtime**: không có API/UI nghiệp vụ, chỉ artisan command + migration.
 - Là nguồn schema quan trọng, nhưng backend vẫn có migration riêng. Xem cảnh báo ở mục 8.
+- `db:merge-wpm-data` là command **một lần/legacy** để gộp dữ liệu WPM cũ; hiện WPM và MPM dùng chung `mpm_db`, không cần chạy merge định kỳ.
 
 ### 4.4 `clients-macusaone` — Client portal
 
@@ -181,6 +186,7 @@ Chi tiết: [WPM System Overview](./wpm_system_overview.md).
 | Domain | Người dùng chính | Màn hình tiêu biểu | Backend |
 |--------|------------------|--------------------|---------|
 | **Project** | AM, Ops, Web, SEO | `/projects`, `/projects/[id]`, `/projects/[id]/live-process` | `Modules/Project` + core `App\Models\Project` |
+| **Web & Design** | Web, SEO, AM | Tab Project Info | `Modules/Project` + `App\Models\Web`/`Domain` (đọc WPM) |
 | **Customer** | AM, Sales | `/customers` | `Modules/Customer` |
 | **Get Info** | Khách, AM | `/public/get-information/[slug]`, tab Get Info | `Modules/Project` |
 | **Post** | Content, AM | `/posts`, tab Post trong project | `Modules/Post` |
@@ -199,7 +205,7 @@ Chi tiết: [WPM System Overview](./wpm_system_overview.md).
 | **Feedback** | Nội bộ | `/feedbacks` | `Modules/FeedbackBug` |
 | **Verify website** | Web, Ops | Admin cũ (DataTables) | `Modules/ProjectVerification` |
 
-Chi tiết thực thể và quan hệ: [MPM Domain Model](./mpm_domain_model.md).
+Chi tiết thực thể và quan hệ: [MPM Domain Model](./mpm_domain_model.md). Chi tiết block Web & Design và gap SRS: [MPM Web & Design Block](./mpm_web_design_block.md).
 
 ---
 
@@ -268,6 +274,13 @@ sequenceDiagram
 - Gia hạn, nâng/hạ cấp, tạm dừng, hủy đều ghi `ProjectPackageEvent` (append-only).
 - Hóa đơn tháng có thể xác nhận hàng loạt; giá và thời hạn snapshot tại thời điểm mua.
 
+### 7.6 Web & Design (SRS 20/10/2026)
+
+- Mỗi website của project là một thẻ trong tab Project Info; thẻ Main đứng đầu.
+- Dữ liệu domain/expiry/main lấy từ WPM; badge và Web URL cập nhật theo task website.
+- Trạng thái mục tiêu: `Build → Live ↔ Suspend`, nhánh `Cancel`/`Delete`.
+- Hiện trạng: block cũ chỉ có field cấp project; `tasks` chưa có `web_id`; xem gap và kế hoạch tại [MPM Web & Design Block](./mpm_web_design_block.md).
+
 ---
 
 ## 8. Môi trường & triển khai
@@ -302,6 +315,7 @@ Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md)
   - `PROJECT.md`, `DAILY_POSTS.md`, `GET_INFO.md`, `TASK_MODULE.md`, `TASK_BOARD.md`, `TASK_AUTOMATION.md`
   - `CANVA_REQUEST.md`, `POOL_IMAGE.md`, `FILE_MANAGER.md`, `HOLIDAY_POST.md`
   - `GROUP_MODULE.md`, `GROUP_REQUEST.md`, `PERMISSION_ARCHITECTURE.md`, `SEO_SYNC_EVENTS.md`
+- SRS Block Web & Design: `docs/SRS_MPM_Block WEB & DESIGN.md` (v1.0, 20/10/2026).
 - Khi tài liệu wiki này khác source docs, **source docs + code hiện tại thắng**.
 
 ---
@@ -321,7 +335,9 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 9. **Root dashboard `/` là placeholder** (`<div>page</div>`); người dùng được redirect về `/projects`.
 10. **Không có test frontend tự động**; CI chỉ typecheck + build. Backend có test PHPUnit khá phủ.
 11. **Client portal có workflow deploy lệch.** `clients-macusaone` vẫn dùng workflow tên “Deploy VueJS” và copy `dist/*`, trong khi Next.js build ra `.next`; cần xác minh cơ chế serve thật.
-12. **WPM và MPM cùng ghi schema `mpm_db`.** `projects`, `tasks`, `webs`, `executions` bị hai codebase đọc/ghi; đổi schema hoặc logic ở một app phải kiểm tra app còn lại.
+12. **WPM và MPM cùng ghi schema `mpm_db`.** `projects`, `tasks`, `webs`, `executions` bị hai codebase đọc/ghi; đổi schema hoặc logic ở một app phải kiểm tra app còn lại. Thay đổi `webs`/`domains` phải đặt migration ở `mpm-db`.
+13. **Block Web & Design chưa theo SRS.** `WebDesignSection` hiện là field cấp project, không render card theo từng website; SRS yêu cầu badge/URL theo task. Xem [MPM Web & Design Block](./mpm_web_design_block.md).
+14. **Task chưa gắn website.** `tasks` không có `web_id`, nên không thể cập nhật đúng thẻ khi project có nhiều website. Đây là blocker P0 của SRS.
 
 ---
 
@@ -345,15 +361,21 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 | **Request Group** | Yêu cầu tạo nhóm Telegram khách, xử lý qua n8n |
 | **Bulk Message** | Gửi tin hàng loạt tới nhóm Telegram của nhiều project |
 | **BFF** | Backend-for-Frontend — lớp Next.js giữ session/proxy |
+| **WPM** | Hệ thống quản lý website/domain/VPS, dùng chung `mpm_db` với MPM |
+| **Website card** | Thẻ hiển thị một website trong block Web & Design |
+| **Badge** | Nhãn trạng thái website: Build / Live / Suspend / Cancel / Delete |
+| **Web Information** | Nhóm field website bên WPM: domain, Web URL, Web Type, Status, VPS… |
+| **Status Live** | Trạng thái uptime `up / down / off` của website, lấy từ `webs.status` |
 
 ---
 
 ## 12. Đọc tiếp
 
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)
 - [MPM Client Portal](./mpm_client_portal.md)
-- [WPM System Overview](./wpm_system_overview.md)

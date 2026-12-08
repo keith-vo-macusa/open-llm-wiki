@@ -9,7 +9,7 @@ last_updated: 2026-12-08
 
 # MPM Development Workflow — Setup, quality gate và quy trình phát triển
 
-> **Mục đích:** SOP cho developer/agent làm việc với hệ thống MPM gồm `mpm_fe`, `customer-macusa` và `mpm-db`.
+> **Mục đích:** SOP cho developer/agent làm việc với hệ thống MPM gồm `mpm_fe`, `customer-macusa`, `mpm-db` và hệ thống WPM dùng chung database (`E:\www\wpm`).
 >
 > **Nguyên tắc:** làm theo code hiện tại và `AGENTS.md` của backend; khi không chắc, đọc source trước khi chạy lệnh có thể thay đổi dữ liệu.
 
@@ -57,6 +57,7 @@ CREATE DATABASE mpm_db;
 
 - Backend `.env` trỏ `DB_DATABASE=mpm_db`.
 - `mpm-db` cũng nên trỏ cùng database khi dùng để sync/merge.
+- **WPM cũng trỏ cùng `mpm_db`** và là nguồn ghi chính cho `webs`/`domains`; khi sửa schema các bảng này phải phối hợp WPM.
 - Không dùng chung DB với môi trường staging/production.
 
 ### 3.2 Backend (`customer-macusa`)
@@ -222,6 +223,8 @@ php artisan db:merge-wpm-data --dry-run
 php artisan db:merge-customer-data --dry-run
 ```
 
+> `db:merge-wpm-data` là command **một lần/legacy** để gộp dữ liệu WPM cũ. Hiện WPM và MPM dùng chung `mpm_db`, nên không chạy merge định kỳ; chỉ dùng khi migrate dữ liệu từ database cũ.
+
 ---
 
 ## 4. Chạy hằng ngày
@@ -268,6 +271,7 @@ pnpm dev
 | Bảng/cột thuộc domain lớn, dùng chung | `mpm-db/database/migrations` |
 | Delta gắn chặt với module mới | `customer-macusa/Modules/<Module>/database/migrations` |
 | Sửa lỗi migration cũ | **Không sửa**; tạo migration mới |
+| `webs`/`domains`/`tasks.web_id` | `mpm-db` + phối hợp WPM; không thêm migration chỉ ở backend |
 
 ### 5.2 Quy tắc
 
@@ -490,6 +494,9 @@ Quy tắc:
 | Schema lệch | Chạy migration sai nguồn | `migrate:status`, đối chiếu `mpm-db` và backend |
 | Trang public Get Info 404 | Slug sai/đã approve | Kiểm tra `project_infos.slug`, trạng thái |
 | Public share hết hạn | TTL 7/14/30 ngày | Tạo link mới |
+| Card website không hiện badge Delete | Query `webs` thiếu `withTrashed()` | Thêm `withTrashed()` cho resource Web & Design; không đổi query Mac Menu |
+| Task cập nhật sai website | Thiếu `tasks.web_id` hoặc backfill sai | Kiểm tra `web_id`, chạy lại dry-run backfill; xem [MPM Web & Design Block](./mpm_web_design_block.md) |
+| Badge website không đổi | Task done nhưng chưa có hook/automation cấp web | Kiểm tra task type `website_*`, `web_id`, service tính badge |
 
 ---
 
@@ -498,6 +505,7 @@ Quy tắc:
 - Code thay đổi hợp đồng API → cập nhật [MPM API v2 Reference](./mpm_api_v2_reference.md).
 - Schema/domain thay đổi → cập nhật [MPM Domain Model](./mpm_domain_model.md).
 - Quy ước frontend/backend thay đổi → cập nhật doc kiến trúc tương ứng.
+- Thay đổi website/domain/WPM → cập nhật [WPM System Overview](./wpm_system_overview.md) và [MPM Web & Design Block](./mpm_web_design_block.md).
 - Luôn cập nhật `last_updated` và chạy `python scripts/check_docs.py`.
 - Không tạo file tạm trong root; đưa artifact vào `output/`.
 
@@ -506,6 +514,8 @@ Quy tắc:
 ## 12. Đọc tiếp
 
 - [MPM System Overview](./mpm_system_overview.md)
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)

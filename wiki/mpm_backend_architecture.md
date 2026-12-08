@@ -60,7 +60,7 @@ Triết lý: **module sở hữu domain**, layer rõ ràng, business logic trong
 | `User` | Profile, CRUD user, status, impersonation |
 | `Role` | Role, permission, field permission matrix |
 | `Customer` | CRUD khách hàng |
-| `Project` | Project, location, project info/Get Info, settings, history, search, Mac Menu, live process, AM dashboard |
+| `Project` | Project, location, project info/Get Info, Web & Design (đọc WPM), settings, history, search, Mac Menu, live process, AM dashboard |
 | `Package` | Catalog gói, category, mua/gia hạn, subscription, invoice |
 | `Post` | Daily/holiday post, calendar, bulk, publish/repost |
 | `CanvaRequest` | Canva request, template, image canvas, upload |
@@ -300,7 +300,8 @@ Ví dụ logic Project: nếu có `projects.show-any` + `projects.update` thì s
 - PostgreSQL; nhiều cột **JSONB**: `project_infos.data`, `tasks.extra_data`, `task_types.extra_fields`, `projects.settings`, `automation_rules.conditions/actions`.
 - **Partial unique index** cho subscription/package (một kỳ live trên mỗi slot).
 - **Trigram index** cho tìm kiếm project/customer.
-- Soft delete ở nhiều bảng (`projects`, `tasks`, `customers`, `users`, `file_manager_items`…).
+- Soft delete ở nhiều bảng (`projects`, `tasks`, `customers`, `users`, `file_manager_items`, `webs`, `domains`…).
+- `webs`/`domains`/`providers`/`vps`/`executions` là bảng **dùng chung với WPM**, được tạo bởi migration trong `mpm-db`. MPM đọc qua `App\Models\Web`/`Domain`/`Execution`; WPM là nguồn ghi chính.
 - Activity log ghi thay đổi domain.
 - `tasks` dùng **nested set** (`kalnoy/nestedset`) cho subtask.
 - Media Library cho attachment task.
@@ -380,6 +381,7 @@ Job phải **idempotent**, có `$tries`/`$backoff`; không dispatch trong transa
 | **SEO team webhook** | Đồng bộ dữ liệu SEO 2 chiều |
 | **HRM API** | Avatar user (`hrm-api.macusaone.com`) |
 | **OneSignal** | Notification (config có sẵn) |
+| **WPM (shared database)** | Đọc `webs`/`domains`/`executions`; WPM quản lý website/domain, uptime, Mac Menu |
 
 ### 11.1 Quy ước tích hợp
 
@@ -491,12 +493,16 @@ Chi tiết đầy đủ: đọc `E:\www\customer-macusa\AGENTS.md`.
 10. **Admin UI cũ vẫn là nơi duy nhất cho một số tính năng** (ProjectVerification) — chưa có parity trên MPM FE.
 11. **Không có CI test** — chất lượng phụ thuộc kỷ luật chạy test local.
 12. **Tài liệu docs/ có file encoding lỗi** (mất dấu tiếng Việt) — nên chuẩn hóa UTF-8 khi chỉnh sửa.
+13. **`tasks` chưa có `web_id`** — không thể gắn task với website để cập nhật badge/URL theo từng thẻ. Đây là blocker của SRS Web & Design.
+14. **Automation chỉ update field cấp project** — `AutomationUpdateWhitelist` không có target cấp web; cần action/service mới khi triển khai Web & Design.
 
 ---
 
 ## 17. Đọc tiếp
 
 - [MPM System Overview](./mpm_system_overview.md)
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)

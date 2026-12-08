@@ -9,7 +9,7 @@ last_updated: 2026-12-08
 
 # MPM Domain Model — Thực thể, quan hệ và luồng nghiệp vụ
 
-> **Nguồn:** migration trong `E:\www\mpm-db`, model/service trong `E:\www\customer-macusa`, và tài liệu nghiệp vụ `E:\www\customer-macusa\docs\`. Snapshot 2026-12-08.
+> **Nguồn:** migration trong `E:\www\mpm-db`, model/service trong `E:\www\customer-macusa`, model/UI trong `E:\www\wpm`, và tài liệu nghiệp vụ `E:\www\customer-macusa\docs\`. Snapshot 2026-12-08. SRS Block Web & Design: `docs/SRS_MPM_Block WEB & DESIGN.md`.
 >
 > Tài liệu này mô tả **mô hình nghiệp vụ**, không liệt kê tuyệt đối mọi cột. Khi cần chi tiết migration, đọc file tương ứng.
 
@@ -47,6 +47,10 @@ erDiagram
     TASKS ||--o{ TASKS : "subtask"
     TASKS }o--o{ USERS : "task_assignees"
     TASKS }o--o{ GROUPS : "task_groups"
+
+    PROJECTS ||--o{ WEBS : "has"
+    DOMAINS ||--o{ WEBS : "domain"
+    WEBS ||--o{ TASKS : "web_id (planned)"
 
     PROJECTS ||--o{ PROJECT_SUBSCRIPTIONS : "buys"
     PROJECT_SUBSCRIPTIONS ||--o{ PROJECT_PACKAGES : "periods"
@@ -497,12 +501,20 @@ holidays
 ```text
 providers ─┬─ domains (domain_name, expiry_date, status, project_id)
            └─ vps (name, username, note)
-webs (project_id, domain_id, vps_id, full_url, is_main, status,
-      is_hacked, is_updated_form, web_type, mac_menu_license_*)
+webs (project_id, domain_id, vps_id, full_url, is_main, is_web_live,
+      status, is_hacked, is_updated_form, web_type, mac_menu_license_*,
+      duplicate_web_projects, deleted_at)
+login_endpoints (web_id, login_url, ...)
+web_accounts (web_id, login_endpoint_id, username, role, ...)
 ```
 
+- **Dùng chung với WPM.** Các bảng `webs`, `domains`, `providers`, `vps`, `executions` được tạo bởi migration trong `mpm-db`; WPM là nguồn ghi chính, MPM đọc qua `App\Models\Web`/`Domain`/`Execution`. Xem [WPM System Overview](./wpm_system_overview.md).
+- `webs.is_main`: website chính; `webs.status`: `up / down / off` (Status Live); `webs.is_web_live`: đã live hay chưa.
+- `domains.status`: `waiting / delegate_access / transferred`; `domains.expiry_date` dùng cho cảnh báo hết hạn.
+- `webs.deleted_at` là soft delete. Query mặc định ẩn web đã xóa; block Web & Design cần `withTrashed()` để hiển thị badge `Delete`.
 - Phục vụ kiểm tra website, license MAC Menu, cảnh báo domain/hack.
 - `ProjectVerification` chạy job theo chunk, lưu `project_verification_results`.
+- Block Web & Design (SRS 20/10/2026) dự kiến thêm `tasks.web_id` để gắn task với một website; hiện chưa có. Xem [MPM Web & Design Block](./mpm_web_design_block.md).
 
 ### 12.2 Review
 
@@ -524,6 +536,7 @@ webs (project_id, domain_id, vps_id, full_url, is_main, status,
 |--------|------------|---------|
 | Project | `new → doing → hold/done/cancelled` | Chỉ cancelled được xóa |
 | ProjectInfo | `pending → submitted → approved` | Approve khóa link |
+| Website | `New → Build → Live ↔ Suspend → Cancel → Delete` | SRS 20/10/2026; `New` đang mâu thuẫn, xem [MPM Web & Design Block](./mpm_web_design_block.md) |
 | Post | `progress → approved → posted` | `cancelled` nhánh phụ |
 | PostSocial | `pending → processing → success/failed` | Độc lập từng kênh |
 | Task | `pending/to_do → in_progress → done` | Done mở lại được |
@@ -553,6 +566,9 @@ webs (project_id, domain_id, vps_id, full_url, is_main, status,
 10. **Field permission** áp dụng trước khi persist; không chỉ ẩn UI.
 11. **Multi-tenant/project scope**: query phải scope theo project/AM; thiếu scope là lỗi rò rỉ dữ liệu.
 12. **Xóa project** chỉ khi `cancelled`; các bảng con cascade hoặc soft delete theo thiết kế.
+13. **Một project nên có tối đa một web `is_main`** (service/DB chưa enforce; snapshot local có 2 project vi phạm).
+14. **Task thuộc nhóm website phải gắn `web_id`** khi SRS được triển khai; hiện `tasks` chưa có cột này.
+15. **Web đã soft-delete vẫn phải hiển thị** trong block Web & Design với badge `Delete`; các màn khác (Mac Menu, live process) chỉ dùng web active.
 
 ---
 
@@ -565,6 +581,7 @@ Hiện trạng có **hai nguồn migration**:
 | `mpm-db/database/migrations` | Toàn bộ schema lịch sử + bảng mới | Nguồn schema dùng chung, dùng cho sync/merge |
 | `customer-macusa/database/migrations` | Bản sao lịch sử một phần | Phục vụ app cũ/test |
 | `customer-macusa/Modules/*/database/migrations` | Delta do module sở hữu | Ví dụ package, dashboard snapshot |
+| `wpm` (models/UI) | Không có migration schema chính | Nguồn ghi chính cho `webs`/`domains`; schema vẫn do `mpm-db` quản lý |
 
 Quy ước thực tế:
 
@@ -572,6 +589,7 @@ Quy ước thực tế:
 - Delta gắn trực tiếp với code module → có thể đặt trong module (ví dụ `project_subscriptions`).
 - Không sửa migration đã chạy production; luôn thêm migration mới.
 - PostgreSQL-specific (partial index, JSONB, `ILIKE`, trigram) được dùng có chủ đích; test SQLite có thể bỏ qua khác biệt.
+- Thay đổi `webs`/`domains` phải phối hợp WPM vì hai hệ thống dùng chung database; không thêm migration chỉ ở `customer-macusa`.
 
 Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -598,11 +616,15 @@ Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md)
 | `PERMISSION_ARCHITECTURE.md` | RBAC + policy + field permission |
 | `SEO_SYNC_EVENTS.md` | Đồng bộ SEO |
 
+Ngoài ra, SRS Block Web & Design nằm ở `docs/SRS_MPM_Block WEB & DESIGN.md` (repo wiki này), không nằm trong `customer-macusa/docs/`.
+
 ---
 
 ## 17. Đọc tiếp
 
 - [MPM System Overview](./mpm_system_overview.md)
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)

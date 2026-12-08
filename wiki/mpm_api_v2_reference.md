@@ -164,6 +164,13 @@ Quyền: `modules.viewAny`, `modules.update`. Toggle ghi `modules_statuses.json`
 | GET | `/projects/{id}/history` | Lịch sử thay đổi |
 | GET | `/projects/{id}/history/changed-by-options` | Filter người thay đổi |
 
+Ghi chú payload project detail:
+
+- `web` là **User** (nhân sự web phụ trách), không phải website.
+- `webs` là danh sách website của project; hiện trả các field cơ bản:
+  `id`, `full_url`, `status`, `web_type`, `is_main`, `vps_id`, `is_web_live`, `note`, `created_at`, `updated_at`.
+- Chưa trả `domain`, `deleted_at`, hay các field design dẫn xuất từ task. Block Web & Design cần bổ sung (xem mục 18).
+
 ### 5.2 Location & phone & social
 
 | Method | Path | Mô tả |
@@ -282,6 +289,8 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | GET | `/tasks/elementor/page-content` | Nội dung Elementor |
 | POST | `/tasks/mac-menu/jobs` | Tạo job Mac Menu |
 | GET | `/tasks/mac-menu/jobs/{job}` | Trạng thái job |
+
+Ghi chú: task hiện **chưa có `web_id`**; SRS Web & Design dự kiến thêm field này vào create/update payload và validate thuộc project.
 
 ### 6.2 Task type
 
@@ -672,9 +681,31 @@ Nguyên tắc:
 
 ---
 
-## 18. Đọc tiếp
+## 18. Web & Design (planned)
+
+SRS 20/10/2026 yêu cầu block Web & Design hiển thị mỗi website thành một thẻ. API hiện tại chưa đáp ứng; đề xuất:
+
+| Method | Path | Mô tả |
+|--------|------|-------|
+| GET | `/projects/{id}/web-design` | Danh sách card đã tính sẵn: badge, web_url, domain, expiry, status_live, design fields |
+| POST | `/tasks` | Thêm `web_id` (nullable, bắt buộc theo task type) |
+| PATCH | `/tasks/{id}` | Cho phép đổi `web_id` nếu task chưa done |
+
+Quy tắc dữ liệu:
+
+- `webs`/`domains` là nguồn WPM; `web_id` là FK mới trong `tasks`.
+- Badge/URL/design fields tính từ task Done mới nhất của website; legacy fallback dùng field cấp project.
+- Web soft-deleted vẫn trả trong card với badge `Delete`.
+
+Chi tiết: [MPM Web & Design Block](./mpm_web_design_block.md).
+
+---
+
+## 19. Đọc tiếp
 
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)

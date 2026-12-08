@@ -186,6 +186,7 @@ Modules/
 - Task: `pending → to_do → in_progress → done`; `cancelled` terminal; done mở lại được.
 - `executions.trigger_name` là khoá logic: `website_status_check`, `domain_expiry_batch`, `domain_expiry_and_update_batch`.
 - Mỗi web nên có một main web; health check chỉ chạy trên web đủ điều kiện (`getWebsitesForPeriodicCheck`).
+- Block Web & Design của MPM đọc trực tiếp `webs`/`domains`; SRS dự kiến thêm `tasks.web_id` để gắn task với website — xem [MPM Web & Design Block](./mpm_web_design_block.md).
 
 ---
 
@@ -408,6 +409,7 @@ php artisan serve
 12. **Deploy reset cứng + không migrate.** `git reset --hard` và `php artisan down` có thể gây downtime; migration tay dễ quên.
 13. **Module toggle có thể làm mất route/UI.** `modules_statuses.json` là runtime config; tắt sai module ảnh hưởng task/checkwise/plugin.
 14. **Dữ liệu nhạy cảm trong URL.** Quick login/license dùng query `auth_key`, có thể lọt log/proxy; cần kiểm tra log masking.
+15. **MPM Web & Design chưa có task → web link.** `tasks` chưa có `web_id`; block Web & Design không thể cập nhật badge/URL theo từng website. Xem [MPM Web & Design Block](./mpm_web_design_block.md).
 
 ---
 
@@ -417,5 +419,6 @@ php artisan serve
 - [MPM Domain Model](./mpm_domain_model.md) — project/task/post/package dùng chung
 - [MPM Development Workflow](./mpm_development_workflow.md) — schema, quality gate, deploy
 - [MPM Client Portal](./mpm_client_portal.md) — portal khách hàng
+- [MPM Web & Design Block](./mpm_web_design_block.md) — SRS block website, gap và kế hoạch thay đổi
 
 Khi tài liệu này khác code trong `E:\www\wpm`, code hiện tại thắng.

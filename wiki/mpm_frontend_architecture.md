@@ -87,7 +87,7 @@ src/
 
 | Module | Vai trò | Số file |
 |--------|---------|--------:|
-| `project` | Project info, location, post, task, file manager, package, history, live process | 378 |
+| `project` | Project info, Web & Design, location, post, task, file manager, package, history, live process | 378 |
 | `task` | Task board, form động, subtask, calendar, history | 138 |
 | `holiday-post` | Chiến dịch holiday post | 56 |
 | `task-type` | Cấu hình loại task, extra fields | 56 |
@@ -407,6 +407,34 @@ Quy ước URL state rất quan trọng: filter của `DataTable`/`FilterSite` �
 - Font Inter + Geist Mono.
 - `react-photo-view` cho gallery ảnh.
 
+### 10.4 Web & Design block (Project Info)
+
+**Hiện tại:**
+
+- `components/project-info/section/web-design-section.tsx` render **một card cấp project**.
+- Các field: `domain_url`, `web_demo_url`, `web_live_url`, `web_layout`, `color_template`, `content`, `menu_web`, `web_page_content`, `dp_rate_*`.
+- Sửa qua `EditWebDesignSheet` → `PATCH /projects/{id}`; không có CRUD website.
+- `ProjectResponse.webs` đã có type nhưng block không dùng; chỉ Mac Menu tab/live process dùng.
+
+**Mục tiêu SRS 20/10/2026:**
+
+- Mỗi website của project là một thẻ; thẻ Main đứng đầu.
+- Badge `Build / Live / Suspend / Cancel / Delete`; Exp color đỏ/vàng/đen.
+- Domain/Exp/Status Live/Main lấy từ WPM; Web URL và design fields lấy từ task Done của website.
+- Task có task type `[website]` phải chọn website (trừ #90 Create website).
+
+**Đề xuất component:**
+
+```text
+components/project-info/section/
+├── web-design-block.tsx      # danh sách card + empty state
+├── website-card.tsx          # một thẻ
+├── website-badge.tsx         # badge trạng thái
+└── website-expiry.tsx        # logic màu ngày hết hạn
+```
+
+Chi tiết gap và API: [MPM Web & Design Block](./mpm_web_design_block.md).
+
 ---
 
 ## 11. Build, CI và deploy
@@ -473,12 +501,15 @@ pnpm format:check # prettier --check .
 8. **Nhiều dependency nặng** (AG Grid Enterprise, ECharts, TipTap, EmbedPDF) — theo dõi bundle size và lazy-load theo route.
 9. **`NEXT_PUBLIC_ENV=development` quyết định hiện form password** — không được set nhầm ở production.
 10. **Mọi `/api/*` đều bị rewrite** trừ 3 route BFF; thêm API route mới trong Next phải khai báo ngoại lệ trong `middleware.ts`, nếu không sẽ bị proxy sang backend.
+11. **Web & Design chưa theo SRS** — block hiện tại là field cấp project, chưa render card theo từng website; cần component mới và type `webs` đầy đủ hơn. Xem [MPM Web & Design Block](./mpm_web_design_block.md).
 
 ---
 
 ## 14. Đọc tiếp
 
 - [MPM System Overview](./mpm_system_overview.md)
+- [WPM System Overview](./wpm_system_overview.md)
+- [MPM Web & Design Block](./mpm_web_design_block.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
