@@ -26,7 +26,8 @@ last_updated: 2026-12-23
 
 ## 3. `mpm-db` (Schema & command)
 
-- Không có commit nào trong ngày.
+- **`b27e8a4` · PR #136 (merge `364533a`, 14/12) · develop ✅** — Migration `add_web_id_to_tasks_table`: `tasks.web_id` `bigInteger nullable` sau `id`, không FK/index (trước đó nằm trên nhánh chưa merge).
+- **`dc2c99f` · PR #139 (merge `e013872`) · develop ✅** — `webs.full_url` và `webs.domain_id` đổi sang `nullable` để hỗ trợ website nháp; `down()` ép lại `NOT NULL` (sẽ fail nếu đã có draft website NULL). Cùng đợt merge `7ee6bcb` (#139): cột design `webs.state`, `web_layout`, `color_template`, `content`, `menu_web` (không tạo index dù tên file nhắc "state index") và `dp_show_web`, `dp_reason` (bỏ `dp_rate_unit`/`dp_rate_amount` khỏi `webs`, giữ ở `projects`).
 
 ## 4. Điểm cần lưu ý
 

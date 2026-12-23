@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 # MPM Change Log
 
-> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, phạm vi 2026-12-09 → 2026-12-23 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08).
+> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm` (main & develop), phạm vi 2026-12-09 → 2026-12-23 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08; cập nhật lần 2 sau khi fetch `origin/main`/`origin/develop`).
 >
 > **Định dạng:** áp [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) theo `changelog-entry` + phân loại/ghi chú migration theo `wiki-changelog` + quality gate của `documentation`/`documentation-templates`. Chưa có tag/version phát hành trong khoảng này nên dùng `[Unreleased]`; không tự gán số version hay ngày release.
 >
@@ -31,6 +31,11 @@ last_updated: 2026-12-23
 - **Quality gate:** Removed `.github/workflows/ci.yml` on `develop`; PRs no longer run `pnpm typecheck`/`pnpm build`. (#133) `[develop]` — *Migration:* run all three checks manually before merge.
 - **Destructive command:** Added `package:delete-project-packages --projectId=` which permanently deletes periods, events, and subscriptions. (#1564) `[main]` — *Migration:* backup DB before any invocation.
 - **PIN errors:** Changed invalid PIN response from 422 to 401 and simplified Turnstile to `siteverify.success`. (#1535, #1536) `[develop]` — *Migration:* handle 401 for lockout.
+- **Auto-assign contract:** Replaced `{task_type_id, skill_id}` with `{name, group_id, task_types[]}` in create/edit/PATCH and responses. (#150) `[develop]` — *Migration:* align frontend/backend payloads before merge.
+- **Ads create authorization:** Dropped `can('view', $project)` and `package_id` from `POST /api/v2/ads-management`; service resolves MAIN/DIGITAL package itself. (#1575) `[develop]` — *Migration:* review project-scope authorization on ads creation.
+- **Schema rename (`mpm-db`):** Merged `task_deadline_reasons` into `task_reasons` (unique `(name, type)`), added `tasks.web_id`, `tasks.automation_rule_id`, `posts.media_type`, `activities.transcript_text`; made `webs.full_url`/`domain_id` nullable. (#136, #139, #145–#147) `[develop]` — *Migration:* update old references to dropped tables/columns; `down()` of nullable change fails with draft websites.
+- **Backdated renew:** Automatically expired backdated periods on renew, moving project/subscription to `PENDING_PAYMENT`. (#1574, #1577) `[main]` — *Migration:* clients must handle projects flipping to `pending_payment` after renew.
+- **WPM push web-info:** Added WordPress push endpoints with TLS verification disabled in `fetchOldWebInfoValues()`. (#616) `[wpm main]` — *Migration:* enable certificate verification and review `setInfo` permission vs `wpm.webs.check.info`.
 
 ### Added
 
@@ -54,6 +59,12 @@ last_updated: 2026-12-23
 - Added `create_website_draft` action and automatic draft creation on MAIN WEB purchase. (#1559) `[develop]`
 - Added responsive mobile layout for the public Get Info form. (#141) `[main]`
 - Added separate undo/redo history and selection preservation for `MultiplePostsGrid`. (#125) `[main]`
+- Added collapsible `WebsiteItem` with status/domain badges and website design fields to `Web & Design`. (#144) `[develop]`
+- Added project login PIN reset flow with 6-digit OTP display in FE. (#145) `[develop]`
+- Added website selection (`web_id`) to task create and edit forms. (#146, #149) `[develop]`
+- Added `PackageWarningSheet`, Recharts distribution chart, and lazy-fetched ads edit dialog. (#148) `[develop]`
+- Added monthly `project:generate-monthly-ads-packages` command scheduled on the 1st at 00:00. (#1576) `[develop]`
+- Added WPM Push Web Info preview/push endpoints and `apply_web_page_content` template import. (#616, #617) `[wpm main]`
 
 ### Changed
 
@@ -73,6 +84,11 @@ last_updated: 2026-12-23
 - Changed imported image merging to fill empty cells instead of appending rows. (#109) `[main]`
 - Changed reason management route to `/reasons` and renamed the tab to `Call Summary`. (#142) `[develop]`
 - Changed custom field types for tasks with resolver and JS renderers. (#1522) `[develop]`
+- Changed shared field rendering into reusable `FieldValue` with copy/expand behavior. (#147) `[develop]`
+- Changed Activity edit to `POST` multipart with `_method: PATCH` and `action: 'report'`. (#151, #152) `[develop]`
+- Changed Activity form validation into `schedule`/`report` modes, file preview modal, and "Save and send recap". (#153) `[develop]`
+- Changed `keepExpiredAt` and expired-slot cleanup to expire backdated renew periods across all results. (#1574, #1577) `[main]`
+- Changed WPM web-info mapping to lowercase emails, `tel:` booking fallback, active-only socials, and `map-link` key. (#619, #621) `[wpm main]`
 
 ### Fixed
 
@@ -91,6 +107,8 @@ last_updated: 2026-12-23
 - Fixed expiry digest Telegram link to point to the frontend. (#1493) `[main]`
 - Fixed `PackageItem` rendering `null` instead of `false` for `renewal_count`. (#142) `[develop]`
 - Fixed activity deadline history timezone normalization and reason string output. (#1551–#1553) `[develop]`
+- Fixed ads create to resolve active MAIN/DIGITAL package automatically and include project name in mismatch warnings. (#1575) `[develop]`
+- Fixed `_method` typo in Activity edit form and required `call_status` validation. (#152) `[develop]`
 
 ### Removed
 
@@ -101,6 +119,7 @@ last_updated: 2026-12-23
 - Removed duplicate `Web` model copies and `PublicApiController`. (#1499–#1504, #1526) `[main/develop]`
 - Removed `has_seo_service` filter and hardcoded `1`-day `default_deadline_days` fallback. (#127, #117) `[main]`
 - Removed `type` query param from `DELETE /task-reasons/{id}` and `prohibited` rules from ads performance assignment. (#142, #1561) `[develop]`
+- Removed `package_id` from `StoreProjectAdsPackageRequest`, `projectAccessibleRule()`, and legacy `google-review-link` key in WPM mapper. (#1575, #621) `[develop/wpm main]`
 
 ---
 
@@ -123,8 +142,8 @@ Phân loại: 🆕 Features · 🐛 Fixes · 🔄 Refactoring/Changed · 📝 Do
 | 2026-12-19 | 🆕 🐛 🔄 ⚠️ | [2026-12-19](./mpm_changelog_2026-12-19.md) |
 | 2026-12-20 | 🆕 *(chưa merge)* | [2026-12-20](./mpm_changelog_2026-12-20.md) |
 | 2026-12-21 | 🆕 🐛 🔄 ⚠️ | [2026-12-21](./mpm_changelog_2026-12-21.md) |
-| 2026-12-22 | 🐛 🔄 🔧 ⚠️ | [2026-12-22](./mpm_changelog_2026-12-22.md) |
-| 2026-12-23 | — *(không có commit)* | [2026-12-23](./mpm_changelog_2026-12-23.md) |
+| 2026-12-22 | 🆕 🐛 🔄 🔧 ⚠️ | [2026-12-22](./mpm_changelog_2026-12-22.md) |
+| 2026-12-23 | 🆕 🐛 ⚠️ *(BE + WPM)* | [2026-12-23](./mpm_changelog_2026-12-23.md) |
 
 ---
 

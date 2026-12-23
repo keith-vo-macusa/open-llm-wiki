@@ -29,7 +29,7 @@ Nhân sự đăng nhập bằng Microsoft SSO (production) hoặc email/password
 | BFF viết lại | FE #106 | `/api/auth/session`, `/api/auth/refresh` (đọc body hoặc cookie, trả `access_token` JSON, xoá cookie khi 400/401/403/422), `/api/auth/clear-session`; refresh single-flight trong tab + Web Locks cross-tab giữ nguyên. | `main` |
 | ResponseGet Info URL | BE #1555 → #1558 → #1563 | API get-information trả `FrontendUrl::publicGetInformationForm('/public/get-information/{slug}')`, `ProjectInfoService::firstOrCreateInformationForm` thay `ensureForProjectId` (tránh race). **Chuỗi revert kết thúc ở URL frontend** trên `origin/main`. | `main` |
 | Responsive form khách | FE #141 (`78da8aa`) | `PublicGetInfoView`/`GetInfoFormFields` sửa `col-span-full`, `min-w-0`, `break-words`, nút submit full-width trên mobile. | `origin/main`-only, chưa vào `develop` |
-| Project Login PIN | BE #1526 (`0d578630d`), #1535/#1536; `mpm-db` #143 | `GET/POST /api/v2/projects/{id}/login-pin`, `POST .../reset`, `POST /api/v2/public/{slug}/verify-pin`; PIN 6 số chỉ lưu hash trong `project_login_pins`, trả plain 1 lần; sai quá nhiều lần → khoá (`status`, `failed_attempts`, `locked_at`) + `ProjectLoginPinLockedNotification` (database + Telegram), **HTTP 401** thay 422; Cloudflare Turnstile rút gọn còn kiểm tra `siteverify.success`. `MergeDuplicateProjectsCommand` xử lý gộp PIN (giữ PIN `--keep`, chuyển PIN nếu `--keep` trống). | `develop` |
+| Project Login PIN | BE #1526 (`0d578630d`), #1535/#1536; `mpm-db` #143; FE #145 | `GET/POST /api/v2/projects/{id}/login-pin`, `POST .../reset`, `POST /api/v2/public/{slug}/verify-pin`; PIN 6 số chỉ lưu hash trong `project_login_pins`, trả plain 1 lần; sai quá nhiều lần → khoá (`status`, `failed_attempts`, `locked_at`) + `ProjectLoginPinLockedNotification` (database + Telegram), **HTTP 401** thay 422; Cloudflare Turnstile rút gọn còn kiểm tra `siteverify.success`. `MergeDuplicateProjectsCommand` xử lý gộp PIN (giữ PIN `--keep`, chuyển PIN nếu `--keep` trống). FE #145 thêm dropdown `View`/`Reset Pin` + `ResetPinModal` hiện OTP 6 số và `NEXT_PUBLIC_CLIENTS_URL`. | `develop` |
 | Client portal scoped token | BE #1526 (`0dec0609f`, `9f64e6a5f`) | `ProjectClientTokenService` + `ClientPortalAuthMiddleware` (tên cũ `EnsureClientPortalToken`) xác thực màn client live process bằng Bearer token có scope; bỏ `PublicApiController`, chuyển sang `ClientPortalApiController`; `PruneClientPortalTokensCommand`; bảng `project_client_tokens` (`token_hash` unique, `expires_at`, `revoked_at`, IP/UA, chỉ lưu hash). **Breaking** cho client cũ. | `develop` |
 
 ### 1.3 Cách verify
@@ -57,6 +57,7 @@ Mỗi nhân sự có danh sách kỹ năng (`skills`); mỗi loại task có c�
 | Job đêm | `NightlyTaskAutoAssignService` + `OnlineStaffClient` + `public/online-staff.json`; command `task:auto-assign` chạy **21:00 `Asia/Ho_Chi_Minh`**; cache lock `task:auto-assign` + `AutoAssignFailureNotifier`. | BE #1470 (12-09), #1533 (12-16) |
 | Cải tiến gán batch | Gom task chưa giao **theo project** để cùng một người sở hữu cả batch; bỏ yêu cầu task phải gắn group, chỉ kiểm tra relation. | BE #1537–#1539 (12-17) |
 | Tìm task type | `TaskType::searchByName` tìm theo token từ khóa thay `ILIKE` toàn chuỗi. | BE #1529 (12-15) |
+| Contract FE mới | #150 đổi payload create/edit/PATCH từ `{task_type_id, skill_id, is_enabled}` sang `{name, group_id, task_types: [{task_type_id, skill_id}], is_enabled}`; lọc thêm `group_id`/`task_type_id`, bảng hiện cột name/group/task_types/skills, switch update lạc quan. | FE #150 (12-22) |
 | Schema | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings` (12-09) → tái cấu trúc cha-con `task_auto_assign_settings` + `group_id` + `task_auto_assign_setting_id` (12-16). | `mpm-db` #131, #140–#142 |
 
 **Rủi ro schema (chưa xử lý):** migration `2026_12_16_140948` tạo thêm `unique(task_type_id)` toàn cục, mâu thuẫn với mô hình nhiều bộ settings theo parent; PR #142 ném `RuntimeException` nếu `task_type_auto_assign_settings` đã có dòng. Xem [2026-12-16](./mpm_changelog_2026-12-16.md).
@@ -79,6 +80,7 @@ Project là thực thể trung tâm, gắn với `request_groups` (yêu cầu t�
 | Website API V2 | `GET /api/v2/projects/{id}/websites`, `GET /api/v2/websites/{id}`, `POST /api/v2/websites/{id}/quick-login` → `WebsiteQuickLoginClient` gọi `/api/v1/quick-logins/internal` (WPM), trả `login_url` mở tab mới; `can_quick_login` qua `canAny` + guard `websites.quick-login.admin|tech`; log lần quick-login ra file txt (`WebsiteQuickLoginLogger`); bỏ 2 bản copy `Web` dùng `App\Models\Web`. | BE #1499–#1504; FE #120/#121/#123 (12-10/11) |
 | Website design & vòng đời | `webs.state` + cột design (`web_layout`, `color_template`, `content`, `menu_web`) + dual pricing (`dp_rate_unit`, `dp_rate_amount`, `dp_show_web`, `dp_reason`); `WebsiteLifecycleService` gán `web_id` cho task theo lineage (`parent_task_id`/`triggered_by_task_id`); `DomainState`/`DomainStatus`; **draft website** tự tạo khi mua MAIN gói `WEB` hoặc action `create_website_draft` (chỉ `task.created`, bỏ qua `CANCELLED`); UI block websites bị gỡ (#1559), UI chi tiết website #144 vẫn chưa merge. | BE #1509/#1516/#1559; FE #144 (chưa merge); `mpm-db` #134, #137 |
 | Bulk settings & export | API cài đặt hàng loạt project; `project:export-overview` (4 sheet Projects/Customers/Users/Logs); `activity-log:clean-noise` (dry-run mặc định). | BE #1452 (12-09), #1525/#1520 (12-15) |
+| Chi tiết website & gắn task | FE #144 `WebsiteItem` collapsible + badge domain/state + `WEBSITE_TASK_INTEGRATION.md` (sau xoá ở #153); #146/#149 thêm select `Website` (`web_id`) vào form tạo/sửa task; `ListWebsiteResponse` mở rộng và cho phép `full_url`/`domain_id` null; `mpm-db` #136 (`tasks.web_id`), #139 (design columns + `webs.full_url`/`domain_id` nullable, **không có index `state`**). | FE #144/#146/#149 (12-21), `mpm-db` #136/#139 |
 
 ---
 
@@ -108,7 +110,8 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
 | Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |
 | Resume từ `EXPIRED` giữ `EXPIRED` + subscription `PENDING_PAYMENT`; mở rộng phát hiện `heldFromExpired` | BE #1572/#1573 (12-22) | `origin/main` (local `main` thiếu) |
-| Expire slot mới có start date quá khứ khi renew + nới `keepExpiredAt` | `25ac77572` (12-22) | **chưa merge** (`hotfix/package-resume-pending-payment`) |
+| Expire slot mới có start date quá khứ khi renew + nới `keepExpiredAt` (không còn throw 400 nếu renew sau hạn) | BE #1574 `25ac77572` (12-22) | `main` + `develop` |
+| Expire **toàn bộ** period backdated sau renew (không chỉ slot mới); project/subscription → `PENDING_PAYMENT`; `cancelExpiredSlot()` chỉ đóng slot khi mọi period hết hạn | BE #1577 `b966719a1` (12-23) | `main` + `develop` |
 | Command xoá dữ liệu `package:delete-project-packages --projectId=` (xoá period/event/subscription trong transaction) | BE #1564 (12-21) | `main` — **nguy hiểm, backup trước** |
 
 ### 4.3 Ads Management (mới)
@@ -117,7 +120,10 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 - **BE #1534 (12-17, `develop`):** `/api/v2/ads-management` (index/store/show/update, `/dashboard` KPI + pacing banner, `/dashboard/block-reasons`, `/package-distribution`, `/setup-staff`, `/account-manager-progress`, `/package-warning`, `/skip-reasons`, `/assign-performance`, `/export`, `/import`); enum `AdsPackageStatus`, `AdsPackageSkipReason`, `AdsPackageSkipSource`.
 - **FE #143 (12-21, `develop`):** 2 trang `/ads-management`, `/ads-management/dashboard`, 13 endpoint trong `adsService`, `ADS_MANAGEMENT_PERMIS` (`index`/`create`/`update`), `FilterOption.icon` nhận `ReactNode`, 33 key i18n.
 - **`mpm-db` #144 (12-17, `develop`):** bảng `project_ads_packages` (`restrictOnDelete` với projects/packages, unique `(project_id, package_id, running_month)`, `running_month` kiểu `date` → cần chuẩn hoá ngày đầu tháng).
+- **12-21 FE #148:** đổi `/ads-management/package-warning` → `/package-warnings`, gom cảnh báo vào `PackageWarningSheet`, `PackageDistribution` sang Recharts, `EditAdsPackageDialog` tự fetch detail, `AssignPerformanceRequest` chỉ giữ `items[]`.
 - **12-22 (#1566):** bắt buộc `link_set_ads` khi chuyển gói sang `done`; `ads_package_not_run` tính theo `link_set_ads` trống thay theo status.
+- **12-23 BE #1575:** `POST /api/v2/ads-management` **bỏ `package_id`** khỏi request, service tự lấy gói MAIN/DIGITAL `ACTIVE`/`PENDING_ACTIVATION` (422 nếu thiếu); **bỏ `projectAccessibleRule()` (`can('view', $project)`)** → rủi ro scope; nới `link_set_ads` thành `url`; cảnh báo lệch gói kèm `project->full_name`.
+- **12-23 BE #1576:** command `project:generate-monthly-ads-packages {--month=YYYY-MM}` + schedule `monthlyOn(1, '00:00')` `Asia/Ho_Chi_Minh` tự tạo row `NEW` cho mọi project `doing` có digital service (ký tự thứ 2 của package ≠ `'0'`), lấy `package_id` từ subscription active hoặc `PackageLabelMatcherService`, bỏ trùng `(project_id, package_id, running_month)`, chunk 200 trong transaction, log `generate_monthly_ads_packages.log`.
 - **Trùng lặp:** nhánh `feature/ads-package` (`63b4c36`) là prototype khác service/permission (`IMPORT`/`EXPORT`) — không merge nhầm.
 
 ---
@@ -148,9 +154,10 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 
 | Thành phần | Chi tiết | PR / ngày |
 |------------|----------|-----------|
-| Schema | Bảng `activities` (FK `project_id` cascade, `caller_id`/`created_by`/`customer_id` restrict, 4 index) + `activity_services` (2 index); `tasks.web_id` vẫn chưa merge. | `mpm-db` #137 (12-14), `364533a` chưa merge |
+| Schema | Bảng `activities` (FK `project_id` cascade, `caller_id`/`created_by`/`customer_id` restrict, 4 index) + `activity_services` (2 index) + `activities.transcript_text` (`longText nullable`); `tasks.web_id` **đã merge** vào `develop` (#136). | `mpm-db` #137 (12-14), #147 (12-22), #136 (12-19) |
 | API BE | Module Activity V2 (45 file): `/api/v2/projects/{projectId}/activities`, `ActivityApiController`/`ActivityService`/`ActivityResource`, `UsZipTimezoneLookup`; cho phép dán `transcript_text` (#1531) rồi lưu thẳng vào `activities.transcript_text` (#1565); payload `recording`/`transcript` gồm `name`/`mime_type`/`url`/`download_url`, bỏ endpoint `POST .../callback` và `POST .../files` (#1560); `attachFileViewUrls()` lấy SharePoint view URL qua Graph (lỗi chỉ log warning). | BE #1513, #1531, #1560, #1565, #1568–#1570 |
 | FE | Module Activity/Call Summary (65 file, ~4.900 dòng): `/projects/{id}/activities`, `customer-recap/send`, tab `activity-list` → đổi nhãn `Call Summary`, `ActivityListTable`, `ScheduleSheet`, `@lakeshoretim/zip-to-timezone`, 82 key i18n. | FE #140/#142 (12-19) |
+| FE form edit & validation | #151–#153: submit edit qua `POST` multipart `_method: PATCH` + `action: 'report'`; tách mode validate `schedule` (tạo mới) / `report` (sửa: bắt buộc `call_status`, `next_action`, bỏ bắt buộc `recording`/`transcript` khi `ANSWERED`); hiện đồng thời file + `transcript_text`; preview audio/video/text, nút `Save and send recap`, map lỗi 422 file. | FE #151–#153 (12-22) |
 
 ### 6.2 OneDrive share & File Manager
 
@@ -168,8 +175,10 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | Permission | `skills.*`, `priority-reasons.*` | `task-skills.*`, `task-auto-assign-settings.*`, `websites.quick-login.admin|tech`, `system-settings.*`, `ads-management.index|create|update`, `users.update-skills`, `client-portal.*` | BE #1471/#1481/#1484/#1527/#1534; FE #108/#121/#143 |
 | Project filter | `has_seo_service` | `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`, `package_ids`, `assignee_ids`, `seo_ids` | FE #127, BE #1509/#1516 |
 | Reasons | `/priority-reasons`, 2 controller riêng | `/reasons`, `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` | FE #139/#142, BE #1540/#1550 |
-| Website | admin verification + quick login cũ | `/api/v2/websites/{id}/quick-login`, `can_quick_login`, scoped client portal token | BE #1499–#1504/#1526 |
-| Bảng mới | — | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings`, `task_auto_assign_settings`, `activities`, `activity_services`, `project_login_pins`, `project_client_tokens`, `project_ads_packages`, `task_deadline_reasons` + pivot, `system_settings` | `mpm-db` #131/#137/#138/#142/#143/#144; BE #1527 |
+| Website | admin verification + quick login cũ | `/api/v2/websites/{id}/quick-login`, `can_quick_login`, scoped client portal token; `tasks.web_id`, `webs` design columns + nullable `full_url`/`domain_id` | BE #1499–#1504/#1526; `mpm-db` #136/#139 |
+| Ads | `/ads-management/package-warning`, yêu cầu `package_id` + `can('view', $project)` | `/ads-management/package-warnings`, service tự resolve MAIN/DIGITAL package, `AssignPerformanceRequest` chỉ `items[]`; job sinh hàng tháng | FE #148, BE #1575/#1576 |
+| Auto-assign | `{task_type_id, skill_id, is_enabled}` | `{name, group_id, task_types[], is_enabled}`, lọc `group_id`/`task_type_id` | FE #150, BE #1533 |
+| Bảng/cột mới | — | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings`, `task_auto_assign_settings`, `activities` (+ `transcript_text`), `activity_services`, `project_login_pins`, `project_client_tokens`, `project_ads_packages`, `task_reasons` + pivot (gom dari `priority_reasons` + `task_deadline_reasons`), `system_settings`, `tasks.web_id`, `tasks.automation_rule_id`, `posts.media_type` | `mpm-db` #131/#136/#137/#138/#139/#142/#143/#144/#145/#146/#147; BE #1527 |
 
 ---
 
@@ -191,7 +200,10 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 2. **CI frontend bị xoá** (#133, `develop`) → không còn `pnpm typecheck`/`pnpm build` trên PR.
 3. **Migration `mpm-db` chỉ cập nhật `origin/main` đến 12-11**; toàn bộ schema mới nằm trên `develop`, trong đó `140948` xung đột thiết kế auto-assign và PR #142 chặn khi bảng đã có dòng.
 4. **Command ghi/xoá dữ liệu:** `package:delete-project-packages`, `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise`, `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` + backup.
-5. **Nhánh chưa merge dễ nhầm:** `feature/ads-package` (prototype trái #143), `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/task-baseline-api`+`ui` (có 474 dòng mock), `origin/feat/manual_post`, `origin/feat/website` (#144), `feature/seo-silver-gold*`, `hotfix/package-resume-pending-payment`.
+5. **Nhánh chưa merge dễ nhầm:** `feature/ads-package` (prototype trái #143), `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/task-baseline-api`+`ui` (có 474 dòng mock), `origin/feat/manual_post`, `feature/seo-silver-gold*`. Đã vào `develop`: `origin/feat/website` (#144), `hotfix/package-resume-pending-payment` (#1574), #136/#139/#145/#146/#147 migration.
+6. **Ads scope & job tự động (12-23):** #1575 bỏ `can('view', $project)` khi tạo ads package; #1576 tự sinh `ProjectAdsPackage` lúc 00:00 ngày 1 cho mọi project DOING có digital service, cần review quyền và catalog MAIN/DIGITAL active trước khi merge `develop`.
+7. **Expire backdated renew (#1574/#1577):** renew sau hạn không còn throw 400 mà tự expire period backdated và đẩy project sang `PENDING_PAYMENT`; client cần xử lý trạng thái mới.
+8. **WPM push web-info (#616/#621):** tắt TLS verify khi đọc MacCore, đổi key `google-review-link` → `map-link` và chỉ lấy social `ACTIVE`; xem [WPM System Overview](./wpm_system_overview.md).
 
 ---
 
@@ -205,3 +217,4 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)
 - [MPM Development Workflow](./mpm_development_workflow.md)
+- [WPM System Overview](./wpm_system_overview.md)

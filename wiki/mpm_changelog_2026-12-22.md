@@ -17,6 +17,11 @@ last_updated: 2026-12-23
 
 - Không có commit nào trong ngày.
 
+- **`de464b9` · PR #150 · develop** — Cấu trúc auto-assign settings đổi từ cặp `task_type_id`+`skill_id` sang `{ name, group_id, task_types: [{task_type_id, skill_id}], is_enabled }`; `AutoAssignListRequest` lọc thêm `group_id`/`task_type_id`, response thêm `name`/`group_name`/`task_types[]`; bảng hiển thị cột name/group/task_types/skills, switch enable update lạc quan có rollback.
+- **`907b6e9` · PR #151 (`#151`) · develop** — Form edit Activity: submit `POST` multipart kèm `_method` + `action: 'report'`; `FormRecordSection` bỏ radio manual/upload, hiện đồng thời file input `transcript` và textarea `transcript_text`; `FormRecapSection` thêm Copy + `Send to Telegram`; `ActivityDetailResponse` thêm `recording`.
+- **`c84d196` · PR #152 · develop** — Sửa `_method` thành `PATCH`; thêm tuỳ chọn `requireCallResult` bắt buộc `call_status` trên form edit kèm `FieldError`.
+- **`f87b330` · PR #153 · develop** — Tách validate theo mode `schedule` (tạo mới) / `report` (sửa): bỏ bắt buộc `recording`/`transcript` khi `ANSWERED`, bắt buộc `call_status` và `next_action` ở mode report, validate `close_reason` ngay khi `NO_ANSWER + close`; thêm `activity-file-preview-modal.tsx` (audio/video/text), nút `Save and send recap`, map lỗi 422 file vào field; xoá `WEBSITE_TASK_INTEGRATION.md`.
+
 ## 2. `customer-macusa` (Backend Laravel)
 
 **Hotfix `main` (chuỗi `pending_payment` / hold / resume):**
@@ -29,18 +34,19 @@ last_updated: 2026-12-23
 - **`ef797f8ab` · PR #1566 · develop** — Bắt buộc `link_set_ads` khi chuyển/sửa gói ads sang `done` (kể cả xoá link trên gói `done`); `ProjectAdsPackageRepository` tính `ads_package_not_run` theo `link_set_ads` trống thay vì status `new`/`doing`.
 - **`2ba500bf4`, `e6263585c`, `42aa73f32` · PR #1568–#1570 · develop** — Nới validation báo cáo activity (bỏ branch rules theo `call_status`, `services`/`start_time`/`platform`/`call_status` thành optional); `ActivityResource` thêm `name`, `mime_type`, `download_url`; `ActivityService::attachFileViewUrls()` lấy SharePoint view URL qua `getInternalShareUrls` cho `store`/`show`/`update` (Graph lỗi chỉ log warning, `url = null`).
 
+- **`25ac77572` · PR #1574 (`8e0b5c751`) · `main` + `develop`** *(trước ghi là nhánh chưa merge; đã lên `origin/main`)* — Public hoá `SubscriptionPurchaseService::expirePastDueSlots()` và gọi trong `SubscriptionRenewalService` cho `new_packages`/addons có start date quá khứ → `EXPIRED` + `PENDING_PAYMENT`; nới rule `keepExpiredAt` chỉ giữ `expired_at` cũ khi `started_at <= expired_at`, không còn throw 400 khi renew sau hạn.
+
 **Chưa merge:**
-- **`25ac77572` · `hotfix/package-resume-pending-payment` (HEAD nhánh)** — Public hoá `SubscriptionPurchaseService::expirePastDueSlots()` và gọi trong `SubscriptionRenewalService` cho `new_packages`/addons có start date quá khứ; nới rule `keepExpiredAt` chỉ giữ `expired_at` cũ khi `started_at <= keptExpiry`.
 - **`d61e327a0` · `origin/feat/manual_post`** — Module Manual Post V2 hoàn chỉnh (36 file, migration `manual_posts`/`manual_post_evidences`): routes `/api/v2/projects/{projectId}/manual-posts` (GET/POST) và `/api/v2/manual-posts/{id}` (GET/POST update/DELETE), `ManualPostService`/`ManualPostPolicy`/resources, upload evidence đánh số vào thư mục `report-digital`, trả `manual_posts` + `manual_counts` trong `listProjectPosts`, tích hợp lịch calendar. Khớp với FE [12-13](./mpm_changelog_2026-12-13.md), cả hai vẫn chưa merge.
 
 ## 3. `mpm-db` (Schema & command)
 
-- Không có commit nào trong ngày; HEAD `develop` vẫn là `a74987e` (12-17).
+- **`66db792` · PR #147 (merge `8d6f8ee`) · develop ✅, `origin/main` ❌** — Migration `2026_12_22_091605_add_transcript_text_to_activities_table.php`: thêm `activities.transcript_text` (`longText nullable`) sau `transcript_item_id`. Khớp BE #1565 và FE #151/#152/#153.
 
 ## 4. Điểm cần lưu ý
 
 - Schedule `package:cancel-expired` vẫn bị tắt từ [12-11](./mpm_changelog_2026-12-11.md); các hotfix hôm nay chỉ xử lý hành vi hold/resume, không tự khôi phục lịch.
-- `hotfix/package-resume-pending-payment` (`25ac77572`) chứa fix bổ sung cho renew slot quá hạn, **chưa merge** vào `origin/main`.
+- `hotfix/package-resume-pending-payment` (`25ac77572`) **đã merge** vào `origin/main` qua #1574; phần mở rộng cho toàn bộ kết quả renew tiếp tục ở #1577 ngày [12-23](./mpm_changelog_2026-12-23.md).
 
 ---
 [← 2026-12-21](./mpm_changelog_2026-12-21.md) | [Mục lục](./mpm_changelog.md) | [2026-12-23 →](./mpm_changelog_2026-12-23.md)

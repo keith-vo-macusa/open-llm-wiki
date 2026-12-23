@@ -31,19 +31,21 @@ last_updated: 2026-12-23
 | 2026-12-18 | URL get-information trả frontend, sửa timezone lịch sử deadline, validation Activity | [mpm_changelog_2026-12-18.md](./mpm_changelog_2026-12-18.md) |
 | 2026-12-19 | Module Activity/Call Summary (FE), Reason Management, `pending_payment`, revert URL get-information, website draft lifecycle | [mpm_changelog_2026-12-19.md](./mpm_changelog_2026-12-19.md) |
 | 2026-12-20 | Chỉ có nhánh nguồn của PR #143 (Ads Management) | [mpm_changelog_2026-12-20.md](./mpm_changelog_2026-12-20.md) |
-| 2026-12-21 | Ads Management FE (#143), responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package, normalize Social | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
-| 2026-12-22 | Hotfix package hold/resume `pending_payment`, khôi phục media sync, `transcript_text`, validation Activity nới lỏng | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
-| 2026-12-23 | Chưa có commit mới; trạng thái nhánh tại thời điểm khảo sát | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
+| 2026-12-21 | Ads Management FE (#143–#148), PIN reset, `web_id` trên task, responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
+| 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
+| 2026-12-23 | Expire backdated renew (#1577), tạo ads package tháng (#1576), sửa ads create (#1575), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 
 ---
 
-## 2. Trạng thái nhánh tại 2026-12-23
+## 2. Trạng thái nhánh tại 2026-12-23 (sau fetch mới nhất)
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `78da8aa` (12-21, #141) | `803f659` (12-21, #143) | `develop` hơn `origin/main` 13 commit; #141 chỉ có trên `origin/main`; local `main` thua 1 commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `a1fd281ef` (12-22, #1573) | `35c6294ca` (12-22, merge `origin/main`) | local `main` thiếu #1572/#1573; `develop` đã merge #1571 nhưng chưa có #1572/#1573 |
-| `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `a74987e` (12-17, #144) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `78da8aa` (12-21, #141) | `f87b330` (12-22, #153) | `develop` hơn `origin/main` 13 commit; #141 chỉ có trên `origin/main`; local `main` thua 1 commit |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `7fb8077a9` (12-23, #1577) | `f969197c3` (12-23, merge `origin/main`) | local `main` thiếu #1572–#1574/#1577; `develop` đã merge `main`, mang thêm #1575/#1576 |
+| `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `8d6f8ee` (12-22, #147) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
+| `wpm` | — | `8e928857` (12-22, #621) | `13c85312` (12-21, #620) | `main` hơn #621 (push web-info, import web page content, GMB map link) |
+| `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---
 
@@ -51,12 +53,13 @@ last_updated: 2026-12-23
 
 1. **Đổi hợp đồng xác thực (12-09 / 12-10):** cookie HttpOnly giờ chứa `refresh_token`, `access_token` nằm trong zustand; backend ngừng set refresh cookie (`AuthCookie` bị xoá), `RefreshTokenRequest` đọc `refresh_token` từ body; middleware Next không còn tự gắn `Bearer`. Xem [2026-12-09](./mpm_changelog_2026-12-09.md) và [2026-12-10](./mpm_changelog_2026-12-10.md).
 2. **CI frontend bị gỡ (12-14):** `ff91431` (#133, `develop`) xoá `.github/workflows/ci.yml` → không còn `pnpm typecheck`/`pnpm build` trên PR, trong khi #140/#143 thêm ~8.000 dòng. Nên khôi phục quality gate trước khi đưa `develop` lên `main`.
-3. **Chuỗi `pending_payment` và schedule tắt (12-11 → 12-22):** slot hết hạn chuyển từ `CANCELLED` sang `PENDING_PAYMENT`; schedule `package:cancel-expired` (02:00) bị comment out từ #1506 và vẫn tắt trên cả `origin/main` lẫn `origin/develop`; nhiều hotfix hold/resume nối tiếp,.commit `25ac77572` trên `hotfix/package-resume-pending-payment` vẫn chưa merge.
+3. **Chuỗi `pending_payment` và schedule tắt (12-11 → 12-23):** slot hết hạn chuyển từ `CANCELLED` sang `PENDING_PAYMENT`; schedule `package:cancel-expired` (02:00) bị comment out từ #1506 và vẫn tắt trên cả `origin/main` lẫn `origin/develop`; các hotfix #1571–#1574 và #1577 (expire backdated renew) đã lên `origin/main`, nhưng vẫn cần bật lại schedule hoặc chạy thủ công.
 4. **Chuỗi revert:** `task.created` + `TemplateVariableTextarea` bị revert rồi khôi phục (#134→#135→#136, net effect: bật); URL get-information trả frontend → revert → double-revert (#1555→#1558→#1563, net effect: trả URL frontend); filter task #1467→#1468→#1469; share `existingAccess` #1454→#1455 rồi làm lại #1457–#1466.
 5. **Hợp đồng API/permission đổi nhiều:** `/priority-reasons` → `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` thay reason text, `skills.*` → `task-skills.*`, `task-auto-assign-settings.*`, `has_seo_service` → `has_seo_web_service`/`has_seo_map_service`/`has_pos_service`, `websites.quick-login.admin|tech`, `ads-management.index|create|update`, `system-settings.*`, `ProjectStatus::PENDING_PAYMENT`, `PostType::ADS`. Cần đối chiếu FE/BE trước deploy.
 6. **Schema & migration rủi ro:** PR #142 (`18e4467`) chặn chạy nếu `task_type_auto_assign_settings` đã có dòng; migration `140948` xung đột thiết kế với unique toàn cục `task_type_id`; chuỗi rename deadline reason `021034`→`084242`→`084243`→`085136` phải chạy liên tục; `mpm-db` `origin/main` đang bỏ lỡ toàn bộ migration từ 12-14. Chi tiết trong [2026-12-16](./mpm_changelog_2026-12-16.md).
 7. **Command ghi/xoá dữ liệu:** `package:delete-project-packages --projectId=` (xoá period/event/subscription), `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise` (dry-run mặc định), `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` và backup trước khi chạy production.
-8. **Nhánh chưa merge đáng chú ý:** `origin/feat/website` (#144), `origin/feat/manual_post`, `feature/task-baseline-api` + `feature/task-baseline-ui`, `feature/seo-silver-gold*`, `hotfix/package-resume-pending-payment`, `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/ads-package` (prototype trùng/trái #143).
+8. **Nhánh chưa merge đáng chú ý:** `origin/feat/manual_post`, `feature/task-baseline-api` + `feature/task-baseline-ui`, `feature/seo-silver-gold*`, `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/ads-package` (prototype trùng/trái #143). Đã merge vào `develop`: `origin/feat/website` (#144), `hotfix/package-resume-pending-payment` (#1574), `feature/add-column-web-to-task-table` (#136), `feature/project-web-design-block` (#139), `update/migrate_transcript_text` (#147).
+9. **Ads & Activity contract mới (12-21 → 12-23):** FE #148 đổi `/package-warning` → `/package-warnings`, #150 đổi payload auto-assign, #151–#153 đổi form edit Activity (`_method: PATCH`, `action: 'report'`, mode validate); BE #1575 bỏ `can('view', $project)` khi tạo ads package và tự resolve `package_id`, #1576 tự tạo `ProjectAdsPackage` hàng tháng lúc 00:00 ngày 1; `mpm-db` #145 gộp `task_deadline_reasons` vào `task_reasons`. Đối chiếu FE/BE/DB trước merge `develop` → `main`.
 
 ---
 

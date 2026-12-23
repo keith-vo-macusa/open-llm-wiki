@@ -3,37 +3,60 @@ id: mpm_changelog_2026-12-23
 title: "Nhật ký thay đổi MPM — 2026-12-23"
 type: research
 status: draft
-tags: [mpm, changelog, daily, snapshot, 2026-12-23]
+tags: [mpm, changelog, daily, ads, package, wpm, 2026-12-23]
 last_updated: 2026-12-23
 ---
 
 # Nhật ký thay đổi MPM — 2026-12-23
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`; `chưa merge` = nhánh feature chưa vào mainline.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`; `chưa merge` = nhánh feature chưa vào mainline. Đợt cập nhật này bổ sung các commit `main`/`develop` sau lần ghi trước (08:00 → fetch mới nhất).
 
 ---
 
-## 1. Thay đổi trong ngày
+## 1. `mpm_fe` (Frontend Next.js)
 
-- **`mpm_fe`:** không có commit nào.
-- **`customer-macusa`:** không có commit nào.
-- **`mpm-db`:** không có commit nào.
+- Không có commit mới trong ngày. `origin/main` vẫn `78da8aa` (21/12, #141); `origin/develop` vẫn `f87b330` (22/12, #153).
 
-## 2. Trạng thái repo tại thời điểm ghi
+## 2. `customer-macusa` (Backend Laravel)
 
-| Repo | `main` (local) | `origin/main` | `develop` |
-|------|----------------|---------------|-----------|
-| `mpm_fe` | `3d1c8aa` (12-16) | `78da8aa` (12-21, #141) | `803f659` (12-21, #143) |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `a1fd281ef` (12-22, #1573) | `35c6294ca` (12-22) |
-| `mpm-db` | `d9759ff` (11-12) | `ce2fe30` (12-11, #135) | `a74987e` (12-17, #144) |
+**`main`:**
+- **`b966719a1` · PR #1577 (`7fb8077a9`) · main + develop** — Gọi `expirePastDueSlots($result)` cho **toàn bộ** kết quả renew (thay vì chỉ `new_packages`/addons như #1574): mọi period backdated có `expired_at < now()` chuyển `EXPIRED`, `ProjectSubscription` và `Project` → `PENDING_PAYMENT`, ghi `PackageEventType::EXPIRED`; `cancelExpiredSlot()` chỉ đóng slot khi mọi period đều hết hạn và không phải auto-renew còn hạn.
 
-## 3. Công việc còn tồn đọng trước khi deploy tiếp
+**`develop`:**
+- **`d41802814`, `52d15b2cf` · PR #1575 (`ec434c1d0`) · develop** — Tạo ads package: `POST /api/v2/ads-management` **bỏ `package_id`** khỏi request, `ProjectAdsPackageService::create()` tự lấy gói MAIN/DIGITAL `ACTIVE`/`PENDING_ACTIVATION` (loại `EXPIRED`), 422 nếu không có; bỏ `projectAccessibleRule()` (`can('view', $project)`), đổi `link_set_ads` từ `url:http,https` sang `url`, bỏ rule `prohibited` ở update; cảnh báo lệch gói bằng tiếng Anh kèm `project->full_name` và eager-load `project:id,name,zipcode,package`. Khớp FE #148 (`/package-warnings`, `AssignPerformanceRequest` chỉ `items[]`).
+- **`97d98c6b1` · PR #1576 (`784a5a3dc`) · develop** — Thêm command `project:generate-monthly-ads-packages {--month=YYYY-MM}` + `GenerateMonthlyAdsPackagesService`, chạy `monthlyOn(1, '00:00')` `Asia/Ho_Chi_Minh` (`onOneServer`, `withoutOverlapping(60)`), log `generate_monthly_ads_packages.log`, transaction theo chunk 200. Phạm vi `Project::doing()->whereDigitalServiceEnabled()` (ký tự thứ 2 của package ≠ `'0'`); lấy `package_id` từ subscription MAIN/DIGITAL active hoặc fallback `PackageLabelMatcherService`; tạo mỗi cặp `(project_id, package_id, running_month)` một row `status=NEW`, `performance_id=null`, bỏ trùng `skipped_existing`, đếm `unresolved`. Throw nếu catalog không có package DIGITAL MAIN active.
 
-1. Cập nhật local `main` của cả 3 repo về `origin/main`.
-2. Quyết định merge `develop` → `main`: `mpm_fe` đang hơn 13 commit (Activity #140, deadline reasons #139, Reason Management #142, Ads #143, `pending_payment`, project logos, xoá CI #133); `mpm-db` hơn 15 commit migration; `customer-macusa` mang các thay đổi breaking (#1526 client portal token, #1559 gỡ UI website).
-3. Khôi phục CI frontend (`pnpm typecheck`/`pnpm build`) trước khi merge khối code mới; xem [2026-12-14](./mpm_changelog_2026-12-14.md).
-4. Rà soát migration `2026_12_16_140948` của `mpm-db` và chạy thử trên DB có dữ liệu; xem [2026-12-16](./mpm_changelog_2026-12-16.md).
-5. Quyết định bật lại schedule `package:cancel-expired` hoặc chạy thủ công; merge `hotfix/package-resume-pending-payment`; xem [2026-12-22](./mpm_changelog_2026-12-22.md).
+## 3. `mpm-db` (Schema & command)
+
+- Không có commit mới trong ngày; `origin/develop` = `8d6f8ee` (22/12, #147), `origin/main` = `ce2fe30` (11/12, #135).
+
+## 4. `wpm` (Web ops — repo liên quan, `main` + `develop`)
+
+Các commit này đã lên `origin/main` và được merge vào `origin/develop` trong khoảng 18–22/12 (mới so với snapshot 12-08 của [WPM System Overview](./wpm_system_overview.md)):
+
+- **`06aa055f` · PR #616/#618 (18/12)** — Push Web Info: `GET api/websites/{id}/push-web-info/preview`, `POST api/websites/{id}/push-web-info` (`authorize('setInfo', Web::class)`), nút `.btn-push-web-info` + modal so sánh Old (MacCore)/New; `WebInfoValuesMapper` map main location sang 12 field; `PushWebInfoService` gọi WordPress `wp-json/v1/get-infor` / `set-infor/jet-engine/options-page` (timeout 60s). **Rủi ro:** `fetchOldWebInfoValues()` tắt TLS verify.
+- **`ff6961f4` · PR #617 (18/12)** — Import template: thêm `apply_web_page_content`, `WebPageContentTextIndexMapper` khớp URL → slug → tên (kể cả `home`) để thay `data.page.text_index`; project không có content → 422.
+- **`83d9fbcc` · PR #619/#620 (21/12)** — Chuẩn hoá `email` về `strtolower(trim())` ở mapper/preview; `booking-link` fallback `tel:{business_phone}` khi trống.
+- **`32285fe4` · PR #621 (22/12)** — `socialLinksByType()` chỉ lấy social `ACTIVE`; đổi key GMB `google-review-link` → `map-link`; thêm unit test mapper.
+
+`clients-macusaone` không có commit mới trên `main`/`develop` trong khoảng này.
+
+## 5. Trạng thái nhánh tại thời điểm ghi
+
+| Repo | `origin/main` | `origin/develop` | Độ lệch |
+|------|---------------|------------------|---------|
+| `mpm_fe` | `78da8aa` (21/12, #141) | `f87b330` (22/12, #153) | `develop` hơn 13 commit (#144–#153, #133, `107baeb`…) |
+| `customer-macusa` | `7fb8077a9` (23/12, #1577) | `f969197c3` (23/12) | `develop` đã merge `main` (#1574/#1577), mang thêm #1575/#1576 |
+| `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
+| `wpm` | `8e928857` (22/12, #621) | `13c85312` (21/12, #620) | `main` hơn #621 |
+| `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
+
+## 6. Việc tồn đọng
+
+1. Cập nhật local `main` của 3 repo MPM về `origin/main`.
+2. Đối chiếu hợp đồng FE `develop` (#144–#153) với BE `develop` trước merge: `web_id`, `/package-warnings`, login PIN reset, cấu trúc auto-assign settings, `action: 'report'` khi edit Activity.
+3. Rà soát rủi ro BE #1575 (bỏ `can('view', $project)` khi tạo ads package) và #1576 (job tự tạo `ProjectAdsPackage` lúc 00:00 ngày 1, phụ thuộc catalog MAIN/DIGITAL active).
+4. Xem lại `mpm-db` `2026_12_16_140948` (xung đột unique auto-assign) trước khi đưa migration lên `main`; khôi phục CI frontend (#133).
 
 ---
-[← 2026-12-22](./mpm_changelog_2026-12-22.md) | [Mục lục](./mpm_changelog.md)
+[← 2026-12-22](./mpm_changelog_2026-12-22.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

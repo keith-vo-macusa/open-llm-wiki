@@ -4,13 +4,13 @@ title: "WPM — Hệ thống quản trị website/WordPress và quan hệ với 
 type: concept
 status: draft
 tags: [wpm, laravel, wordpress, webops, checkwise, autoupdate, mpm]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
 
-> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08.
-> **Trạng thái repo:** branch `main`, HEAD `31fd7756` (merge PR #603), repo vẫn đang phát triển tích cực.
+> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `8e928857`, 22/12).
+> **Trạng thái repo:** branch `main` HEAD `8e928857` (#621); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
 > **Đọc kèm:** [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md), [MPM Development Workflow](./mpm_development_workflow.md).
 
 ---
@@ -411,7 +411,20 @@ php artisan serve
 
 ---
 
-## 13. Đọc tiếp
+## 13. Cập nhật 12-2026 (`main` & `develop`)
+
+| Ngày | PR | Thay đổi |
+|------|----|----------|
+| 18/12 | #616/#618 | **Push Web Info**: `GET api/websites/{id}/push-web-info/preview`, `POST api/websites/{id}/push-web-info` (`authorize('setInfo', Web::class)`), nút `.btn-push-web-info` + modal so sánh Old/New; `WebInfoValuesMapper` map main location sang 12 field; `PushWebInfoService` gọi `wp-json/v1/get-infor` và `set-infor/jet-engine/options-page` (timeout 60s). FE POST chỉ gửi `_token`, luôn dùng giá trị map từ DB. |
+| 18/12 | #617 | Import template: thêm `apply_web_page_content`, `WebPageContentTextIndexMapper` khớp URL → slug → tên (`home`) để thay `data.page.text_index`; project thiếu content → 422. |
+| 21/12 | #619/#620 | Chuẩn hoá `email` (`strtolower(trim())`) ở mapper & preview; `booking-link` fallback `tel:{business_phone}` khi trống. |
+| 22/12 | #621 | `socialLinksByType()` chỉ lấy social `ACTIVE`; đổi key GMB `google-review-link` → `map-link`; thêm unit test mapper. |
+
+**Rủi ro mới:** `fetchOldWebInfoValues()` tắt TLS verify (`verify => false`); permission UI dùng `wpm.webs.check.info` trong khi endpoint authorize `setInfo`; đổi key `map-link` và loại social inactive có thể làm field cũ trên MacCore không được cập nhật. Chi tiết: [2026-12-23](./mpm_changelog_2026-12-23.md).
+
+---
+
+## 14. Đọc tiếp
 
 - [MPM System Overview](./mpm_system_overview.md) — hệ thống MPM và 4 repo chính
 - [MPM Domain Model](./mpm_domain_model.md) — project/task/post/package dùng chung

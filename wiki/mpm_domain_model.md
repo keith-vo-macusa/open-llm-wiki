@@ -580,15 +580,18 @@ Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md)
 
 ## 16. Mở rộng schema 12-2026
 
-> Các bảng/cột mới từ 2026-12-09 → 12-23 (nguồn `mpm-db` `develop`, một số migration còn nằm trên nhánh chưa merge). Chi tiết nghiệp vụ: [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md).
+> Các bảng/cột mới từ 2026-12-09 → 12-23 (nguồn `mpm-db` `develop`, HEAD `8d6f8ee`; `origin/main` vẫn `ce2fe30` ngày 12-11). Chi tiết nghiệp vụ: [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md).
 
 | Bảng / cột | Vai trò nghiệp vụ | PR / trạng thái |
 |------------|-------------------|-----------------|
 | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings` | Kỹ năng nhân sự + lịch sử gán + cấu hình tự gán theo task type | `mpm-db` #131 (`origin/main`) |
 | `task_auto_assign_settings`, `group_id`, `task_auto_assign_setting_id` | Tái cấu trúc auto-assign thành quan hệ cha-con theo group; **chặn chạy nếu bảng con đã có dòng** | `mpm-db` #140–#142 (`develop`, `140948` xung đột unique) |
-| `projects.request_group_id`, `webs.state`, `tasks.web_id` | Liên kết Request Group, trạng thái web, gắn task với website (`tasks.web_id` chưa merge) | `mpm-db` #132/#134 (`origin/main`), `364533a` (chưa merge) |
-| `activities`, `activity_services` | Nhật ký cuộc gọi/Activity/Call Summary theo project, có dịch vụ, recap, callback, ghi âm/transcript | `mpm-db` #137 (`develop`) |
-| `task_deadline_reasons` + pivot `task_deadline_reason_task_type`, `tasks.deadline_reason_id`, `tasks.deadline_change_reason`, `requires_note` | Lý do đổi deadline, tuỳ chọn bắt buộc ghi chú, lịch sử từng dòng | `mpm-db` #138 (`develop`, chuỗi 4 migration rename liên tục) |
+| `projects.request_group_id`, `webs.state` | Liên kết Request Group, trạng thái web | `mpm-db` #132/#134 (`origin/main`) |
+| `webs.web_layout`, `color_template`, `content`, `menu_web`, `dp_show_web`, `dp_reason`; `webs.full_url`/`domain_id` nullable | Cột thiết kế web + dual pricing (rate giữ ở `projects`), hỗ trợ website nháp; **không có index trên `state`** dù tên file nhắc vậy | `mpm-db` #139 (`7ee6bcb`, `1aebf6c`, `e013872`, `develop`) |
+| `tasks.web_id`, `tasks.automation_rule_id` (index + FK nullOnDelete) | Gắn task với website và lưu rule automation nguồn phát sinh task | `mpm-db` #136 (`364533a`, `1aebf6c`, `develop`) |
+| `activities`, `activity_services`, `activities.transcript_text` (`longText nullable`) | Nhật ký cuộc gọi/Activity/Call Summary theo project, dịch vụ, recap, callback, ghi âm/transcript dạng text | `mpm-db` #137/#147 (`develop`) |
+| `task_reasons` + pivot `task_reason_task_type` (`type`, `requires_note`, unique `(name, type)`), `tasks.deadline_reason_id`, `tasks.deadline_change_reason` | Gộp `priority_reasons` và `task_deadline_reasons` thành 1 bảng lý do; **drop 2 bảng cũ**, remap FK `tasks.deadline_reason_id` | `mpm-db` #138/#145 (`develop`, chuỗi rename liên tục) |
+| `posts.media_type` (`string nullable`) | Phân loại media cho bài ADS/daily | `mpm-db` #146 (`develop`) |
 | `project_login_pins` (hash, `status`, `failed_attempts`, `locked_at`), `project_client_tokens` (hash, `expires_at`, `revoked_at`, IP/UA) | PIN đăng nhập project + scoped Bearer token cho client portal | `mpm-db` #143 (`develop`) |
 | `project_ads_packages` (`running_month`, `link_set_ads`, `status`, `skip_reason`, `skip_source`, unique `(project_id, package_id, running_month)`) | Gói quảng cáo theo tháng, gán Performance, lý do skip | `mpm-db` #144 (`develop`) |
 | `system_settings` | Cấu hình hệ thống qua `/api/v2/system-settings` | BE #1527 (`main`) |
