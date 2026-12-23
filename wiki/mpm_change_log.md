@@ -28,6 +28,7 @@ last_updated: 2026-12-23
 - **Reasons API:** Merged `/priority-reasons` into `/task-reasons`; `DELETE` dropped `type`; tasks now use `deadline_reason_id`. (#139, #142, #1540, #1550) `[develop]` — *Migration:* update clients and run `task:backfill-deadline-change-reason`.
 - **Package schedule:** Disabled daily `package:cancel-expired` (#1506), then **re-enabled at 02:00** to sweep stuck/legacy expired slots into `pending_payment` without AM notifications. (#1578) `[main]` — *Migration:* expired slots now auto-transition on `main`; `develop` still has the schedule commented out.
 - **Invoice required:** Purchase and renew APIs now require `invoice_link` or `invoice_file` (`required_without`). (#1580) `[main]` — *Migration:* clients must send an invoice link or file or receive 422.
+- **Activity media storage:** Moved activity recordings/transcripts from File Manager items to Spatie Media Library; added 4 `activities.*` permissions and `POST .../activities/files`. (#1582) `[develop]` — *Migration:* reseed permissions, update FE upload flow, migrate existing file links.
 - **Schema split:** `mpm-db origin/main` stopped at 12-11; new tables live only on `develop`. (#138–#144) `[develop]` — *Migration:* `2026_12_16_140948` conflicts with parent-child auto-assign design; PR #142 aborts if settings rows exist.
 - **Quality gate:** Removed `.github/workflows/ci.yml` on `develop`; PRs no longer run `pnpm typecheck`/`pnpm build`. (#133) `[develop]` — *Migration:* run all three checks manually before merge.
 - **Destructive command:** Added `package:delete-project-packages --projectId=` which permanently deletes periods, events, and subscriptions. (#1564) `[main]` — *Migration:* backup DB before any invocation.
@@ -68,6 +69,8 @@ last_updated: 2026-12-23
 - Added WPM Push Web Info preview/push endpoints and `apply_web_page_content` template import. (#616, #617) `[wpm main]`
 - Added `PENDING_PAYMENT` status and badge to project and package views; merged into `develop` with label "Pending payment". (#154, `3e24401`) `[main/develop]`
 - Added `PENDING` to `TaskBoardTab` enum on the backend. (#1579) `[main]`
+- Added `POST /projects/{projectId}/activities/files`, `ActivityMediaResource`, and `activities.index|create|show|update` permissions. (#1582) `[develop]`
+- Added caller avatar (`UserAvatarResource`) to `ActivityResource`. (#1583, #1584) `[develop]`
 
 ### Changed
 
@@ -114,6 +117,7 @@ last_updated: 2026-12-23
 - Fixed ads create to resolve active MAIN/DIGITAL package automatically and include project name in mismatch warnings. (#1575) `[develop]`
 - Fixed `_method` typo in Activity edit form and required `call_status` validation. (#152) `[develop]`
 - Fixed stuck/legacy expired subscription slots by re-enabling the daily sweep. (#1578) `[main]`
+- Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
 

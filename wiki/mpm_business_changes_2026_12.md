@@ -108,6 +108,7 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | Schedule `package:cancel-expired` (02:00 hằng ngày): tạm dừng #1506 → **bật lại #1578** để dọn slot `ACTIVE` kẹt/legacy (expire period, slot → `pending_payment`, sync project status; **không gửi AM notification** trên `main`) | BE #1506 (12-11), #1578 (12-23) | bật trên `origin/main`; `origin/develop` vẫn comment-out |
 | Bắt buộc `invoice_link` **hoặc** `invoice_file` khi mua/gia hạn qua API (`required_without`) + feature test | BE #1580 (12-23) | `origin/main` |
 | FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23), merge `3e24401` | `origin/main` + `origin/develop` |
+| Xác nhận hoá đơn: mọi user có quyền xem project (kể cả `show-any`) được `confirmInvoice`/`confirmAllInvoices`, không chỉ AM | BE #1581 (12-23) | `origin/main` |
 | Link expiry Telegram trỏ về frontend | BE #1493 (12-11) | `main` |
 | `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
 | Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |
@@ -160,6 +161,7 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | API BE | Module Activity V2 (45 file): `/api/v2/projects/{projectId}/activities`, `ActivityApiController`/`ActivityService`/`ActivityResource`, `UsZipTimezoneLookup`; cho phép dán `transcript_text` (#1531) rồi lưu thẳng vào `activities.transcript_text` (#1565); payload `recording`/`transcript` gồm `name`/`mime_type`/`url`/`download_url`, bỏ endpoint `POST .../callback` và `POST .../files` (#1560); `attachFileViewUrls()` lấy SharePoint view URL qua Graph (lỗi chỉ log warning). | BE #1513, #1531, #1560, #1565, #1568–#1570 |
 | FE | Module Activity/Call Summary (65 file, ~4.900 dòng): `/projects/{id}/activities`, `customer-recap/send`, tab `activity-list` → đổi nhãn `Call Summary`, `ActivityListTable`, `ScheduleSheet`, `@lakeshoretim/zip-to-timezone`, 82 key i18n. | FE #140/#142 (12-19) |
 | FE form edit & validation | #151–#153: submit edit qua `POST` multipart `_method: PATCH` + `action: 'report'`; tách mode validate `schedule` (tạo mới) / `report` (sửa: bắt buộc `call_status`, `next_action`, bỏ bắt buộc `recording`/`transcript` khi `ANSWERED`); hiện đồng thời file + `transcript_text`; preview audio/video/text, nút `Save and send recap`, map lỗi 422 file. | FE #151–#153 (12-22) |
+| BE media library & permissions | #1582 chuyển recording/transcript từ File Manager item sang **Spatie Media Library** (`ActivityFileKind`, `ActivityMediaResource`, `ActivityMediaPathGenerator`, `PendingMediaPathGenerator`), thêm `POST /api/v2/projects/{projectId}/activities/files`, gắn `media_ids` lúc create/update, 4 permission `activities.index|create|show|update`; #1583/#1584 thêm caller avatar qua `UserAvatarResource`. | BE #1582–#1584 (12-23, `develop`) |
 
 ### 6.2 OneDrive share & File Manager
 
@@ -174,12 +176,13 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | Nhóm | Cũ (12-08) | Mới (12-2026) | Nơi áp dụng |
 |------|-----------|---------------|-------------|
 | Auth | cookie access token + Bearer từ middleware | cookie refresh_token + Bearer từ Zustand; refresh trong body | FE #106, BE #1484 |
-| Permission | `skills.*`, `priority-reasons.*` | `task-skills.*`, `task-auto-assign-settings.*`, `websites.quick-login.admin|tech`, `system-settings.*`, `ads-management.index|create|update`, `users.update-skills`, `client-portal.*` | BE #1471/#1481/#1484/#1527/#1534; FE #108/#121/#143 |
+| Permission | `skills.*`, `priority-reasons.*` | `task-skills.*`, `task-auto-assign-settings.*`, `websites.quick-login.admin|tech`, `system-settings.*`, `ads-management.index|create|update`, `users.update-skills`, `client-portal.*`, `activities.index|create|show|update` | BE #1471/#1481/#1484/#1527/#1534/#1582; FE #108/#121/#143 |
 | Project filter | `has_seo_service` | `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`, `package_ids`, `assignee_ids`, `seo_ids` | FE #127, BE #1509/#1516 |
 | Reasons | `/priority-reasons`, 2 controller riêng | `/reasons`, `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` | FE #139/#142, BE #1540/#1550 |
 | Website | admin verification + quick login cũ | `/api/v2/websites/{id}/quick-login`, `can_quick_login`, scoped client portal token; `tasks.web_id`, `webs` design columns + nullable `full_url`/`domain_id` | BE #1499–#1504/#1526; `mpm-db` #136/#139 |
 | Ads | `/ads-management/package-warning`, yêu cầu `package_id` + `can('view', $project)` | `/ads-management/package-warnings`, service tự resolve MAIN/DIGITAL package, `AssignPerformanceRequest` chỉ `items[]`; job sinh hàng tháng | FE #148, BE #1575/#1576 |
 | Auto-assign | `{task_type_id, skill_id, is_enabled}` | `{name, group_id, task_types[], is_enabled}`, lọc `group_id`/`task_type_id` | FE #150, BE #1533 |
+| Activity files | File Manager item relations | Spatie Media Library + `POST /projects/{projectId}/activities/files` + `media_ids`; caller avatar `UserAvatarResource` | BE #1582–#1584 |
 | Bảng/cột mới | — | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings`, `task_auto_assign_settings`, `activities` (+ `transcript_text`), `activity_services`, `project_login_pins`, `project_client_tokens`, `project_ads_packages`, `task_reasons` + pivot (gom dari `priority_reasons` + `task_deadline_reasons`), `system_settings`, `tasks.web_id`, `tasks.automation_rule_id`, `posts.media_type` | `mpm-db` #131/#136/#137/#138/#139/#142/#143/#144/#145/#146/#147; BE #1527 |
 
 ---

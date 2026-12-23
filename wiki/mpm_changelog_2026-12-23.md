@@ -31,6 +31,10 @@ last_updated: 2026-12-23
 - **`bfa38da40` · PR #1578 · `origin/main`** — **Bật lại** schedule `package:cancel-expired` lúc **02:00 hằng ngày** (`onOneServer`, `withoutOverlapping(60)`, log) sau khi tạm tắt từ #1506: xử lý các slot `ACTIVE` kẹt/legacy đã quá hạn bằng cách expire period, đưa slot sang `pending_payment` và sync status project; **không gửi thông báo AM** trên `main`. `origin/develop` vẫn comment-out schedule này.
 - **`4a63ab93d` · PR #1579 · `origin/main`** — Thêm `PENDING` vào enum `TaskBoardTab` (`Modules/Task/app/Enums/Task/TaskBoardTab.php`), khớp FE tab `pending` (#107).
 - **`bdcfac9e4`, `6a4f6633e` · PR #1580 · `origin/main`** — `PurchaseProjectPackageRequest` và `RenewProjectPackageRequest` bắt buộc **ít nhất một trong hai** `invoice_link` hoặc `invoice_file` (`required_without`, thông báo "Please provide either an invoice link or upload a file."), kèm feature test mua/gia hạn.
+- **`c75c71fa4` · PR #1581 (`0e8eaa36b`) · `origin/main`** — `ProjectPackagePolicy::confirmInvoice()` và `confirmAllInvoices()` cho phép **mọi user có quyền xem project** (kể cả `projects.show-any`) xác nhận hoá đơn, không chỉ AM phụ trách; kèm test.
+- **`4aad247c3` · PR #1582 (`561f0c661`) · `origin/develop`** — Chuyển file ghi âm/transcript của Activity từ File Manager item sang **Spatie Media Library**: `ActivityFileKind` (`recording`/`transcript`), `ActivityFileConstant`, `ActivityMediaResource`, `UploadActivityFileRequest`, route mới `POST /api/v2/projects/{projectId}/activities/files` (`uploadFile`), path generator OneDrive `ActivityMediaPathGenerator`/`PendingMediaPathGenerator`, `ActivityPolicy`, 4 permission `activities.index|create|show|update` + seeder; cho phép gắn `media_ids` khi tạo/sửa activity (25 file, ~1.200 dòng, kèm test).
+- **`108b40cc7` · PR #1583 (`026e3ef87`) · `origin/develop`** — `ActivityResource` bổ sung avatar của caller.
+- **`6773dc5dc` · PR #1584 (`68269c137`) · `origin/develop`** — Đổi caller avatar sang `UserAvatarResource` và eager-load đúng repository + test.
 
 ## 3. `mpm-db` (Schema & command)
 
@@ -53,7 +57,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `f9fa23f` (23/12, #154) | `3e24401` (23/12, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop` |
-| `customer-macusa` | `f3ae4ca7c` (23/12, #1580) | `f969197c3` (23/12) | `main` hơn #1578/#1579/#1580; `develop` mang #1575/#1576 nhưng vẫn comment-out schedule |
+| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `68269c137` (23/12, #1584) | `main` hơn #1578–#1581; `develop` mang #1575/#1576/#1582–#1584 nhưng chưa merge main nên schedule vẫn comment-out |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -64,7 +68,8 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 2. Đối chiếu hợp đồng FE `develop` (#144–#153) với BE `develop` trước merge: `web_id`, `/package-warnings`, login PIN reset, cấu trúc auto-assign settings, `action: 'report'` khi edit Activity.
 3. Rà soát rủi ro BE #1575 (bỏ `can('view', $project)` khi tạo ads package) và #1576 (job tự tạo `ProjectAdsPackage` lúc 00:00 ngày 1, phụ thuộc catalog MAIN/DIGITAL active).
 4. Xem lại `mpm-db` `2026_12_16_140948` (xung đột unique auto-assign) trước khi đưa migration lên `main`; khôi phục CI frontend (#133).
-5. Merge `origin/main` → `origin/develop` cho `customer-macusa` (#1578–#1580) để đồng bộ schedule `package:cancel-expired` và yêu cầu hoá đơn; `mpm_fe` đã xong (#154/#141 qua `3e24401`).
+5. Merge `origin/main` → `origin/develop` cho `customer-macusa` (#1578–#1581) để đồng bộ schedule `package:cancel-expired`, yêu cầu hoá đơn và quyền xác nhận hoá đơn; `mpm_fe` đã xong (#154/#141 qua `3e24401`).
+6. FE #151–#153 cần cập nhật theo BE #1582: upload file Activity qua `POST .../activities/files` + gắn `media_ids`, và seed 4 permission `activities.*`.
 
 ---
 [← 2026-12-22](./mpm_changelog_2026-12-22.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
