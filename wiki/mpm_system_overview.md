@@ -289,7 +289,7 @@ sequenceDiagram
 - **Backend:** push `develop`/`main` → GitHub Actions build Vite → SSH → `git reset/pull` → `composer install` → `php artisan optimize` → `queue:restart` → reload PHP-FPM (từ #1466 bỏ `composer install` khi lockfile không đổi).
 - Production có **2 app backend**: main app và API app (`mpm-new-api.macusaone.com`).
 - Migration **không chạy tự động** trong workflow deploy — cần chạy tay có kiểm soát.
-- **Cập nhật 12-2026:** CI typecheck/build frontend đã bị xoá trên `develop` (#133); schedule `package:cancel-expired` tắt từ #1506; `mpm-db origin/main` dừng ở 12-11 nên migration mới chỉ trên `develop`. Xem [Nhật ký thay đổi MPM](./mpm_changelog.md).
+- **Cập nhật 12-2026:** CI typecheck/build frontend đã bị xoá trên `develop` (#133); schedule `package:cancel-expired` tắt từ #1506 rồi **bật lại trên `origin/main`** (#1578, vẫn tắt trên `develop`); `mpm-db origin/main` dừng ở 12-11 nên migration mới chỉ trên `develop`. Xem [Nhật ký thay đổi MPM](./mpm_changelog.md).
 
 Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md).
 

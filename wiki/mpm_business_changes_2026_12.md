@@ -105,7 +105,9 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | Thay đổi | PR / ngày | Trạng thái |
 |----------|-----------|------------|
 | Thêm `SubscriptionStatus::PENDING_PAYMENT`, `ProjectStatus::PENDING_PAYMENT`; `PackageExpiryService` chuyển slot hết hạn sang `pending_payment` thay `cancelled`; `SubscriptionSyncService` dẫn xuất status/label dự án | BE #1505 (12-11, `develop`) → #1564 (`main`, 12-21); FE `a98be70`/`9236cc1` (12-19) | `main` |
-| **Tạm dừng** schedule `package:cancel-expired` (02:00 hằng ngày) | BE #1506 (12-11) | vẫn tắt trên cả `main`/`develop` |
+| Schedule `package:cancel-expired` (02:00 hằng ngày): tạm dừng #1506 → **bật lại #1578** để dọn slot `ACTIVE` kẹt/legacy (expire period, slot → `pending_payment`, sync project status; **không gửi AM notification** trên `main`) | BE #1506 (12-11), #1578 (12-23) | bật trên `origin/main`; `origin/develop` vẫn comment-out |
+| Bắt buộc `invoice_link` **hoặc** `invoice_file` khi mua/gia hạn qua API (`required_without`) + feature test | BE #1580 (12-23) | `origin/main` |
+| FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23) | `origin/main` (chưa có trên `develop`) |
 | Link expiry Telegram trỏ về frontend | BE #1493 (12-11) | `main` |
 | `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
 | Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |
@@ -196,7 +198,7 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 
 ## 9. Rủi ro vận hành cần nhớ
 
-1. **`package:cancel-expired` vẫn tắt** từ 12-11 → expired slot không tự chuyển `pending_payment`; phải chạy tay hoặc bật lại schedule sau khi cân nhắc.
+1. **Schedule `package:cancel-expired` đã bật lại trên `origin/main`** (#1578, 02:00, không gửi AM notification) nhưng **vẫn tắt trên `origin/develop`** → cần merge `main` → `develop` để đồng bộ; purchase/renew giờ từ chối 422 nếu thiếu cả `invoice_link` lẫn `invoice_file` (#1580).
 2. **CI frontend bị xoá** (#133, `develop`) → không còn `pnpm typecheck`/`pnpm build` trên PR.
 3. **Migration `mpm-db` chỉ cập nhật `origin/main` đến 12-11**; toàn bộ schema mới nằm trên `develop`, trong đó `140948` xung đột thiết kế auto-assign và PR #142 chặn khi bảng đã có dòng.
 4. **Command ghi/xoá dữ liệu:** `package:delete-project-packages`, `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise`, `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` + backup.

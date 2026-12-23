@@ -15,7 +15,8 @@ last_updated: 2026-12-23
 
 ## 1. `mpm_fe` (Frontend Next.js)
 
-- Không có commit mới trong ngày. `origin/main` vẫn `78da8aa` (21/12, #141); `origin/develop` vẫn `f87b330` (22/12, #153).
+- **`f9fa23f` · PR #154 · `origin/main`** — Thêm `PENDING_PAYMENT` cho project và package: `ProjectStatus.PENDING_PAYMENT`, `ProjectPackageDeliveryStatus.PENDING_PAYMENT`, badge màu `special` ở `project-status-badge` và `package-package-delivery-status-badge`, cập nhật `project-columns.tsx` và i18n `"Pending payment"`.
+- `origin/main` = `f9fa23f` (23/12, #154); `origin/develop` = `f87b330` (22/12, #153) — **#154 chưa có trên `develop`**.
 
 ## 2. `customer-macusa` (Backend Laravel)
 
@@ -25,6 +26,10 @@ last_updated: 2026-12-23
 **`develop`:**
 - **`d41802814`, `52d15b2cf` · PR #1575 (`ec434c1d0`) · develop** — Tạo ads package: `POST /api/v2/ads-management` **bỏ `package_id`** khỏi request, `ProjectAdsPackageService::create()` tự lấy gói MAIN/DIGITAL `ACTIVE`/`PENDING_ACTIVATION` (loại `EXPIRED`), 422 nếu không có; bỏ `projectAccessibleRule()` (`can('view', $project)`), đổi `link_set_ads` từ `url:http,https` sang `url`, bỏ rule `prohibited` ở update; cảnh báo lệch gói bằng tiếng Anh kèm `project->full_name` và eager-load `project:id,name,zipcode,package`. Khớp FE #148 (`/package-warnings`, `AssignPerformanceRequest` chỉ `items[]`).
 - **`97d98c6b1` · PR #1576 (`784a5a3dc`) · develop** — Thêm command `project:generate-monthly-ads-packages {--month=YYYY-MM}` + `GenerateMonthlyAdsPackagesService`, chạy `monthlyOn(1, '00:00')` `Asia/Ho_Chi_Minh` (`onOneServer`, `withoutOverlapping(60)`), log `generate_monthly_ads_packages.log`, transaction theo chunk 200. Phạm vi `Project::doing()->whereDigitalServiceEnabled()` (ký tự thứ 2 của package ≠ `'0'`); lấy `package_id` từ subscription MAIN/DIGITAL active hoặc fallback `PackageLabelMatcherService`; tạo mỗi cặp `(project_id, package_id, running_month)` một row `status=NEW`, `performance_id=null`, bỏ trùng `skipped_existing`, đếm `unresolved`. Throw nếu catalog không có package DIGITAL MAIN active.
+
+- **`bfa38da40` · PR #1578 · `origin/main`** — **Bật lại** schedule `package:cancel-expired` lúc **02:00 hằng ngày** (`onOneServer`, `withoutOverlapping(60)`, log) sau khi tạm tắt từ #1506: xử lý các slot `ACTIVE` kẹt/legacy đã quá hạn bằng cách expire period, đưa slot sang `pending_payment` và sync status project; **không gửi thông báo AM** trên `main`. `origin/develop` vẫn comment-out schedule này.
+- **`4a63ab93d` · PR #1579 · `origin/main`** — Thêm `PENDING` vào enum `TaskBoardTab` (`Modules/Task/app/Enums/Task/TaskBoardTab.php`), khớp FE tab `pending` (#107).
+- **`bdcfac9e4`, `6a4f6633e` · PR #1580 · `origin/main`** — `PurchaseProjectPackageRequest` và `RenewProjectPackageRequest` bắt buộc **ít nhất một trong hai** `invoice_link` hoặc `invoice_file` (`required_without`, thông báo "Please provide either an invoice link or upload a file."), kèm feature test mua/gia hạn.
 
 ## 3. `mpm-db` (Schema & command)
 
@@ -46,8 +51,8 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `78da8aa` (21/12, #141) | `f87b330` (22/12, #153) | `develop` hơn 13 commit (#144–#153, #133, `107baeb`…) |
-| `customer-macusa` | `7fb8077a9` (23/12, #1577) | `f969197c3` (23/12) | `develop` đã merge `main` (#1574/#1577), mang thêm #1575/#1576 |
+| `mpm_fe` | `f9fa23f` (23/12, #154) | `f87b330` (22/12, #153) | `main` có #154, `develop` có #144–#153; hai nhánh chưa đồng bộ |
+| `customer-macusa` | `f3ae4ca7c` (23/12, #1580) | `f969197c3` (23/12) | `main` hơn #1578/#1579/#1580; `develop` mang #1575/#1576 nhưng vẫn comment-out schedule |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -58,6 +63,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 2. Đối chiếu hợp đồng FE `develop` (#144–#153) với BE `develop` trước merge: `web_id`, `/package-warnings`, login PIN reset, cấu trúc auto-assign settings, `action: 'report'` khi edit Activity.
 3. Rà soát rủi ro BE #1575 (bỏ `can('view', $project)` khi tạo ads package) và #1576 (job tự tạo `ProjectAdsPackage` lúc 00:00 ngày 1, phụ thuộc catalog MAIN/DIGITAL active).
 4. Xem lại `mpm-db` `2026_12_16_140948` (xung đột unique auto-assign) trước khi đưa migration lên `main`; khôi phục CI frontend (#133).
+5. Merge `origin/main` → `origin/develop` cho cả `mpm_fe` (#154) và `customer-macusa` (#1578–#1580) để đồng bộ trạng thái `pending_payment`, schedule `package:cancel-expired` và yêu cầu hoá đơn khi mua/gia hạn.
 
 ---
 [← 2026-12-22](./mpm_changelog_2026-12-22.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

@@ -26,7 +26,8 @@ last_updated: 2026-12-23
 - **Permissions:** Renamed `skills.*` → `task-skills.*`; added `task-auto-assign-settings.*`, `websites.quick-login.*`, `system-settings.*`, `ads-management.*`. (#108, #1471, #1527, #1534) `[main/develop]` — *Migration:* reseed permissions and run `permission:cache-reset`.
 - **Project filters:** Replaced `has_seo_service` with `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`. (#127) `[main]` — *Migration:* update saved views and API clients.
 - **Reasons API:** Merged `/priority-reasons` into `/task-reasons`; `DELETE` dropped `type`; tasks now use `deadline_reason_id`. (#139, #142, #1540, #1550) `[develop]` — *Migration:* update clients and run `task:backfill-deadline-change-reason`.
-- **Package schedule:** Disabled daily `package:cancel-expired` (02:00); expired slots no longer auto-transition. (#1506) `[main]` — *Migration:* run expiry manually or re-enable schedule after review.
+- **Package schedule:** Disabled daily `package:cancel-expired` (#1506), then **re-enabled at 02:00** to sweep stuck/legacy expired slots into `pending_payment` without AM notifications. (#1578) `[main]` — *Migration:* expired slots now auto-transition on `main`; `develop` still has the schedule commented out.
+- **Invoice required:** Purchase and renew APIs now require `invoice_link` or `invoice_file` (`required_without`). (#1580) `[main]` — *Migration:* clients must send an invoice link or file or receive 422.
 - **Schema split:** `mpm-db origin/main` stopped at 12-11; new tables live only on `develop`. (#138–#144) `[develop]` — *Migration:* `2026_12_16_140948` conflicts with parent-child auto-assign design; PR #142 aborts if settings rows exist.
 - **Quality gate:** Removed `.github/workflows/ci.yml` on `develop`; PRs no longer run `pnpm typecheck`/`pnpm build`. (#133) `[develop]` — *Migration:* run all three checks manually before merge.
 - **Destructive command:** Added `package:delete-project-packages --projectId=` which permanently deletes periods, events, and subscriptions. (#1564) `[main]` — *Migration:* backup DB before any invocation.
@@ -65,6 +66,8 @@ last_updated: 2026-12-23
 - Added `PackageWarningSheet`, Recharts distribution chart, and lazy-fetched ads edit dialog. (#148) `[develop]`
 - Added monthly `project:generate-monthly-ads-packages` command scheduled on the 1st at 00:00. (#1576) `[develop]`
 - Added WPM Push Web Info preview/push endpoints and `apply_web_page_content` template import. (#616, #617) `[wpm main]`
+- Added `PENDING_PAYMENT` status and badge to project and package views on `main`. (#154) `[main]`
+- Added `PENDING` to `TaskBoardTab` enum on the backend. (#1579) `[main]`
 
 ### Changed
 
@@ -110,6 +113,7 @@ last_updated: 2026-12-23
 - Fixed activity deadline history timezone normalization and reason string output. (#1551–#1553) `[develop]`
 - Fixed ads create to resolve active MAIN/DIGITAL package automatically and include project name in mismatch warnings. (#1575) `[develop]`
 - Fixed `_method` typo in Activity edit form and required `call_status` validation. (#152) `[develop]`
+- Fixed stuck/legacy expired subscription slots by re-enabling the daily sweep. (#1578) `[main]`
 
 ### Removed
 
