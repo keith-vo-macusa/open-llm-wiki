@@ -38,6 +38,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 - **`ff6961f4` · PR #617 (18/12)** — Import template: thêm `apply_web_page_content`, `WebPageContentTextIndexMapper` khớp URL → slug → tên (kể cả `home`) để thay `data.page.text_index`; project không có content → 422.
 - **`83d9fbcc` · PR #619/#620 (21/12)** — Chuẩn hoá `email` về `strtolower(trim())` ở mapper/preview; `booking-link` fallback `tel:{business_phone}` khi trống.
 - **`32285fe4` · PR #621 (22/12)** — `socialLinksByType()` chỉ lấy social `ACTIVE`; đổi key GMB `google-review-link` → `map-link`; thêm unit test mapper.
+- **`5a654952` · PR #622 (`c9f23b02`), `0957bc08` · PR #623 (`4699b6a2`) (23/12)** — `WebInfoValuesMapper::formatBusinessHours()` chuẩn hoá `\r\n`/`\r` → `\n` rồi đổi sang `<br>` khi map `business_hours` lên MacCore (kèm unit test); `project/update.js` đổi `<br>` về xuống dòng khi hiển thị preview.
 
 `clients-macusaone` không có commit mới trên `main`/`develop` trong khoảng này.
 
@@ -48,7 +49,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 | `mpm_fe` | `78da8aa` (21/12, #141) | `f87b330` (22/12, #153) | `develop` hơn 13 commit (#144–#153, #133, `107baeb`…) |
 | `customer-macusa` | `7fb8077a9` (23/12, #1577) | `f969197c3` (23/12) | `develop` đã merge `main` (#1574/#1577), mang thêm #1575/#1576 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
-| `wpm` | `8e928857` (22/12, #621) | `13c85312` (21/12, #620) | `main` hơn #621 |
+| `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ## 6. Việc tồn đọng

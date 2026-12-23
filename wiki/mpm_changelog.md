@@ -44,7 +44,7 @@ last_updated: 2026-12-23
 | `mpm_fe` | `3d1c8aa` (12-16, #138) | `78da8aa` (12-21, #141) | `f87b330` (12-22, #153) | `develop` hơn `origin/main` 13 commit; #141 chỉ có trên `origin/main`; local `main` thua 1 commit |
 | `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `7fb8077a9` (12-23, #1577) | `f969197c3` (12-23, merge `origin/main`) | local `main` thiếu #1572–#1574/#1577; `develop` đã merge `main`, mang thêm #1575/#1576 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `8d6f8ee` (12-22, #147) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
-| `wpm` | — | `8e928857` (12-22, #621) | `13c85312` (12-21, #620) | `main` hơn #621 (push web-info, import web page content, GMB map link) |
+| `wpm` | — | `4699b6a2` (12-23, #623) | `13c85312` (12-21, #620) | `main` hơn #622/#623 (business hours ↔ `<br>`, push web-info, import web page content, GMB map link) |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---

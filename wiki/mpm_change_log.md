@@ -89,6 +89,7 @@ last_updated: 2026-12-23
 - Changed Activity form validation into `schedule`/`report` modes, file preview modal, and "Save and send recap". (#153) `[develop]`
 - Changed `keepExpiredAt` and expired-slot cleanup to expire backdated renew periods across all results. (#1574, #1577) `[main]`
 - Changed WPM web-info mapping to lowercase emails, `tel:` booking fallback, active-only socials, and `map-link` key. (#619, #621) `[wpm main]`
+- Changed WPM business hours to convert stored line breaks to `<br>` in `WebInfoValuesMapper` and back to newlines in project update preview. (#622, #623) `[wpm main]`
 
 ### Fixed
 

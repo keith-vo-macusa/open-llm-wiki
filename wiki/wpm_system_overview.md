@@ -10,7 +10,7 @@ last_updated: 2026-12-23
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
 
 > **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `8e928857`, 22/12).
-> **Trạng thái repo:** branch `main` HEAD `8e928857` (#621); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
+> **Trạng thái repo:** branch `main` HEAD `4699b6a2` (#623); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
 > **Đọc kèm:** [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md), [MPM Development Workflow](./mpm_development_workflow.md).
 
 ---
@@ -419,6 +419,7 @@ php artisan serve
 | 18/12 | #617 | Import template: thêm `apply_web_page_content`, `WebPageContentTextIndexMapper` khớp URL → slug → tên (`home`) để thay `data.page.text_index`; project thiếu content → 422. |
 | 21/12 | #619/#620 | Chuẩn hoá `email` (`strtolower(trim())`) ở mapper & preview; `booking-link` fallback `tel:{business_phone}` khi trống. |
 | 22/12 | #621 | `socialLinksByType()` chỉ lấy social `ACTIVE`; đổi key GMB `google-review-link` → `map-link`; thêm unit test mapper. |
+| 23/12 | #622/#623 | `WebInfoValuesMapper::formatBusinessHours()` chuẩn hoá xuống dòng (`\r\n`/`\r`/`\n`) → `<br>` cho `business_hours` khi push lên MacCore (kèm unit test); `project/update.js` đổi `<br>` về xuống dòng ở preview. |
 
 **Rủi ro mới:** `fetchOldWebInfoValues()` tắt TLS verify (`verify => false`); permission UI dùng `wpm.webs.check.info` trong khi endpoint authorize `setInfo`; đổi key `map-link` và loại social inactive có thể làm field cũ trên MacCore không được cập nhật. Chi tiết: [2026-12-23](./mpm_changelog_2026-12-23.md).
 
