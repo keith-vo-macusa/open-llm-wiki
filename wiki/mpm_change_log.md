@@ -58,7 +58,7 @@ last_updated: 2026-12-23
 - Added `name`, `zipcode`, `package`, `logo_url` to project search results and logos to search command. (#1521, #137) `[develop]`
 - Added Telegram forum topic support via `chatId/threadId` → `message_thread_id`. (#1518) `[develop]`
 - Added `create_website_draft` action and automatic draft creation on MAIN WEB purchase. (#1559) `[develop]`
-- Added responsive mobile layout for the public Get Info form. (#141) `[main]`
+- Added responsive mobile layout for the public Get Info form. (#141) `[main/develop]`
 - Added separate undo/redo history and selection preservation for `MultiplePostsGrid`. (#125) `[main]`
 - Added collapsible `WebsiteItem` with status/domain badges and website design fields to `Web & Design`. (#144) `[develop]`
 - Added project login PIN reset flow with 6-digit OTP display in FE. (#145) `[develop]`
@@ -66,7 +66,7 @@ last_updated: 2026-12-23
 - Added `PackageWarningSheet`, Recharts distribution chart, and lazy-fetched ads edit dialog. (#148) `[develop]`
 - Added monthly `project:generate-monthly-ads-packages` command scheduled on the 1st at 00:00. (#1576) `[develop]`
 - Added WPM Push Web Info preview/push endpoints and `apply_web_page_content` template import. (#616, #617) `[wpm main]`
-- Added `PENDING_PAYMENT` status and badge to project and package views on `main`. (#154) `[main]`
+- Added `PENDING_PAYMENT` status and badge to project and package views; merged into `develop` with label "Pending payment". (#154, `3e24401`) `[main/develop]`
 - Added `PENDING` to `TaskBoardTab` enum on the backend. (#1579) `[main]`
 
 ### Changed

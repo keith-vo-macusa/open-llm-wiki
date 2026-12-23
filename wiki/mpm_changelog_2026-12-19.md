@@ -17,7 +17,7 @@ last_updated: 2026-12-23
 
 - **`333ea95` · PR #140 (`Feat/transcription`) · develop (chưa lên main)** — Module Activity/Call Summary hoàn chỉnh (65 file, ~4.900 dòng): thêm dependency `@lakeshoretim/zip-to-timezone`; API `/projects/{id}/activities` (GET/POST), `/{activityId}` (GET/PATCH multipart), `/{activityId}/customer-recap/send`; tab `activity-list` trong `ProjectInfoView`, trang tạo/sửa activity, `ActivityListTable`, `ScheduleSheet`, các form section (call detail, record/transcript upload, service, callback, recap, sentiment, next action), helper giờ địa phương theo zip, 82 key i18n; invalidate `QUERY_KEY.ACTIVITY` khi refresh thủ công.
 - **`d31be1b` · PR #142 (`Feat/reason management`) · develop (chưa lên main)** — Đổi route/sidebar `/priority-reasons` → `/reasons` ("Reason Management"), bỏ filter `type` bắt buộc (mặc định `PRIORITY`), xoá reason chỉ theo `id` (bỏ query param `type` ở `DELETE /task-reasons/{id}`); sửa `PackageItem` render `null` thay `false` cho `renewal_count`; đổi nhãn tab `Activity List` → `Call Summary`.
-- **`a98be70` + `9236cc1` · develop (chưa lên main)** — Thêm `ProjectStatus.PENDING_PAYMENT = 'pending_payment'`, badge màu `special`, nhãn i18n `"Pending Payment"`.
+- **`a98be70` + `9236cc1` · develop (lên main qua #154 / merge `3e24401` ngày 12-23)** — Thêm `ProjectStatus.PENDING_PAYMENT = 'pending_payment'`, badge màu `special`, nhãn i18n `"Pending Payment"` (đổi thành `"Pending payment"` khi merge `main` → `develop` ngày [12-23](./mpm_changelog_2026-12-23.md)).
 
 ## 2. `customer-macusa` (Backend Laravel)
 

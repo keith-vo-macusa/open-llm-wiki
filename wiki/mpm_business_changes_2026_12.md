@@ -107,7 +107,7 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | Thêm `SubscriptionStatus::PENDING_PAYMENT`, `ProjectStatus::PENDING_PAYMENT`; `PackageExpiryService` chuyển slot hết hạn sang `pending_payment` thay `cancelled`; `SubscriptionSyncService` dẫn xuất status/label dự án | BE #1505 (12-11, `develop`) → #1564 (`main`, 12-21); FE `a98be70`/`9236cc1` (12-19) | `main` |
 | Schedule `package:cancel-expired` (02:00 hằng ngày): tạm dừng #1506 → **bật lại #1578** để dọn slot `ACTIVE` kẹt/legacy (expire period, slot → `pending_payment`, sync project status; **không gửi AM notification** trên `main`) | BE #1506 (12-11), #1578 (12-23) | bật trên `origin/main`; `origin/develop` vẫn comment-out |
 | Bắt buộc `invoice_link` **hoặc** `invoice_file` khi mua/gia hạn qua API (`required_without`) + feature test | BE #1580 (12-23) | `origin/main` |
-| FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23) | `origin/main` (chưa có trên `develop`) |
+| FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23), merge `3e24401` | `origin/main` + `origin/develop` |
 | Link expiry Telegram trỏ về frontend | BE #1493 (12-11) | `main` |
 | `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
 | Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |

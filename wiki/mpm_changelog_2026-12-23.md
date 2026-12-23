@@ -16,7 +16,8 @@ last_updated: 2026-12-23
 ## 1. `mpm_fe` (Frontend Next.js)
 
 - **`f9fa23f` · PR #154 · `origin/main`** — Thêm `PENDING_PAYMENT` cho project và package: `ProjectStatus.PENDING_PAYMENT`, `ProjectPackageDeliveryStatus.PENDING_PAYMENT`, badge màu `special` ở `project-status-badge` và `package-package-delivery-status-badge`, cập nhật `project-columns.tsx` và i18n `"Pending payment"`.
-- `origin/main` = `f9fa23f` (23/12, #154); `origin/develop` = `f87b330` (22/12, #153) — **#154 chưa có trên `develop`**.
+- **`3e24401` · merge `origin/main` vào `origin/develop` · develop** — Đưa #154 (`PENDING_PAYMENT`) và #141 (responsive Get Info) vào `develop`; hoà nhãn `ProjectStatus.PENDING_PAYMENT` về `"Pending payment"` trùng `en.json` (trước develop có `"Pending Payment"` từ `a98be70`).
+- `origin/main` = `f9fa23f` (23/12, #154); `origin/develop` = `3e24401` (23/12) — **đã đồng bộ #141/#154**; #144–#153 vẫn chỉ trên `develop`.
 
 ## 2. `customer-macusa` (Backend Laravel)
 
@@ -51,7 +52,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `f9fa23f` (23/12, #154) | `f87b330` (22/12, #153) | `main` có #154, `develop` có #144–#153; hai nhánh chưa đồng bộ |
+| `mpm_fe` | `f9fa23f` (23/12, #154) | `3e24401` (23/12, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop` |
 | `customer-macusa` | `f3ae4ca7c` (23/12, #1580) | `f969197c3` (23/12) | `main` hơn #1578/#1579/#1580; `develop` mang #1575/#1576 nhưng vẫn comment-out schedule |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
@@ -63,7 +64,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 2. Đối chiếu hợp đồng FE `develop` (#144–#153) với BE `develop` trước merge: `web_id`, `/package-warnings`, login PIN reset, cấu trúc auto-assign settings, `action: 'report'` khi edit Activity.
 3. Rà soát rủi ro BE #1575 (bỏ `can('view', $project)` khi tạo ads package) và #1576 (job tự tạo `ProjectAdsPackage` lúc 00:00 ngày 1, phụ thuộc catalog MAIN/DIGITAL active).
 4. Xem lại `mpm-db` `2026_12_16_140948` (xung đột unique auto-assign) trước khi đưa migration lên `main`; khôi phục CI frontend (#133).
-5. Merge `origin/main` → `origin/develop` cho cả `mpm_fe` (#154) và `customer-macusa` (#1578–#1580) để đồng bộ trạng thái `pending_payment`, schedule `package:cancel-expired` và yêu cầu hoá đơn khi mua/gia hạn.
+5. Merge `origin/main` → `origin/develop` cho `customer-macusa` (#1578–#1580) để đồng bộ schedule `package:cancel-expired` và yêu cầu hoá đơn; `mpm_fe` đã xong (#154/#141 qua `3e24401`).
 
 ---
 [← 2026-12-22](./mpm_changelog_2026-12-22.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

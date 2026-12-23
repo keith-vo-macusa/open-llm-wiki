@@ -39,7 +39,7 @@ last_updated: 2026-12-23
 ## 4. Điểm cần lưu ý
 
 - `package:delete-project-packages --projectId=` là command **xoá vĩnh viễn** dữ liệu gói của một project — không chạy trên production khi chưa backup.
-- `origin/main` và `origin/develop` của `mpm_fe` lệch nhau: #141 chỉ có trên `main`, #143–#153 chỉ có trên `develop` (FE `origin/develop` hiện `f87b330`, 22/12; `origin/main` vẫn `78da8aa`, 21/12).
+- `origin/main` và `origin/develop` của `mpm_fe` lệch nhau: #141 đã được merge vào `develop` ngày [12-23](./mpm_changelog_2026-12-23.md) qua `3e24401`, #143–#153 vẫn chỉ trên `develop`.
 - Nhiều tính năng FE hôm nay (#144 `#145` PIN reset, #146/#149 `web_id`, #148 `/package-warnings`) cần backend tương ứng; đối chiếu hợp đồng trước khi merge `develop` → `main`.
 
 ---

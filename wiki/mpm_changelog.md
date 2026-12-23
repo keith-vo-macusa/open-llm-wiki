@@ -33,7 +33,7 @@ last_updated: 2026-12-23
 | 2026-12-20 | Chỉ có nhánh nguồn của PR #143 (Ads Management) | [mpm_changelog_2026-12-20.md](./mpm_changelog_2026-12-20.md) |
 | 2026-12-21 | Ads Management FE (#143–#148), PIN reset, `web_id` trên task, responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
-| 2026-12-23 | Expire backdated renew (#1577), bật lại daily sweep (#1578), bắt buộc hoá đơn (#1580), FE `pending_payment` (#154), ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
+| 2026-12-23 | Expire backdated renew (#1577), bật lại daily sweep (#1578), bắt buộc hoá đơn (#1580), FE `pending_payment` (#154) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 
 ---
 
@@ -41,7 +41,7 @@ last_updated: 2026-12-23
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `f87b330` (12-22, #153) | `main` có #154, `develop` có #144–#153; hai nhánh chưa đồng bộ; local `main` thua nhiều commit |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `3e24401` (12-23, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop`; local `main` thua nhiều commit |
 | `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `f3ae4ca7c` (12-23, #1580) | `f969197c3` (12-23) | `main` hơn #1578/#1579/#1580; `develop` mang #1575/#1576 nhưng schedule vẫn tắt |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `8d6f8ee` (12-22, #147) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `4699b6a2` (12-23, #623) | `13c85312` (12-21, #620) | `main` hơn #622/#623 (business hours ↔ `<br>`, push web-info, import web page content, GMB map link) |
