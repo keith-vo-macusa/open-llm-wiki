@@ -91,7 +91,9 @@ Local `main` của cả 3 repo đều có thể tụt hậu `origin/main` → lu
 7. Đăng ký link trong wiki/README.md rồi chạy: python scripts/check_docs.py
 ```
 
-Trong kỳ 2026-12-09 → 12-23: `mpm_fe` #103–#144, `customer-macusa` #1452–#1573, `mpm-db` #130–#144. Ngày tính theo **commit date**, không phải ngày merge.
+Trong kỳ 2026-12-09 → 12-23: `mpm_fe` #103–#153, `customer-macusa` #1452–#1577, `mpm-db` #130–#147, `wpm` #616–#623. Ngày tính theo **commit date**, không phải ngày merge.
+
+> **Tự động hoá:** job `MPM wiki hourly changelog sync` (`aut_2a1293bca001gP2a28yjVMvGiU`, mỗi 1 giờ, `Asia/Bangkok`) fetch 5 repo, bỏ qua nếu không có commit mới trên `origin/main`/`origin/develop`, ngược lại cập nhật nhật ký + [Change Log](./mpm_change_log.md), chạy `check_docs.py` rồi tự commit/push. Có thể tạm dừng qua automation `pause`.
 
 ### 4.3 Đọc theo mục đích
 
