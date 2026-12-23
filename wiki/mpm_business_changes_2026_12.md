@@ -1,0 +1,207 @@
+---
+id: mpm_business_changes_2026_12
+title: "MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026"
+type: research
+status: draft
+tags: [mpm, business, changelog, release, api, permissions, 2026-12]
+last_updated: 2026-12-23
+---
+
+# MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026
+
+> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` trong khoảng 2026-12-09 → 2026-12-23, đối chiếu với snapshot 2026-12-08 tại [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md) và [MPM API v2 Reference](./mpm_api_v2_reference.md).
+>
+> **Mục đích:** giải thích **nghiệp vụ đang chạy ra sao** và **thay đổi gì** theo từng domain, kèm API/permission/command/schema để verify. Nhật ký ngày-by-day nằm ở [Nhật ký thay đổi MPM](./mpm_changelog.md). Cách theo dõi nhánh/release nằm ở [mục Cách follow](./mpm_changelog.md) và [mục 11 của MPM Development Workflow](./mpm_development_workflow.md).
+
+---
+
+## 1. Auth, phiên đăng nhập & cổng khách hàng
+
+### 1.1 Nghiệp vụ gốc (snapshot 12-08)
+
+Nhân sự đăng nhập bằng Microsoft SSO (production) hoặc email/password (dev); backend Passport phát `access_token` (TTL 15 phút prod / 2 phút local) + `refresh_token` (30 ngày) set cookie HttpOnly. Next.js BFF giữ **access token** trong cookie `AUTH_TOKEN_COOKIE_NAME`, middleware gắn `Authorization: Bearer` cho mọi `/api/*` trước khi rewrite sang backend.
+
+### 1.2 Thay đổi trong kỳ
+
+| Thay đổi | Repo / PR | Chi tiết kỹ thuật | Trạng thái |
+|----------|-----------|-------------------|------------|
+| Đổi nơi lưu token | FE #106 (`1d197c0`), BE #1484 (`e82f1a285`) | Cookie `AUTH_TOKEN_COOKIE_NAME` giờ chứa **refresh_token** (HttpOnly); `access_token` lưu trong Zustand `auth-store`; `axiosPrivate` tự gắn `Bearer`; `middleware.ts` chỉ kiểm tra cookie session, **không còn gắn Bearer**; `rehydrateAuthStore` trả `Promise` (`ba3e999`). Backend xoá `AuthCookie`, ngừng set refresh cookie ở login/refresh/logout/social callback; `RefreshTokenRequest` nhận `refresh_token` trong body (vẫn tạm chấp nhận cookie cũ). | `main` |
+| BFF viết lại | FE #106 | `/api/auth/session`, `/api/auth/refresh` (đọc body hoặc cookie, trả `access_token` JSON, xoá cookie khi 400/401/403/422), `/api/auth/clear-session`; refresh single-flight trong tab + Web Locks cross-tab giữ nguyên. | `main` |
+| ResponseGet Info URL | BE #1555 → #1558 → #1563 | API get-information trả `FrontendUrl::publicGetInformationForm('/public/get-information/{slug}')`, `ProjectInfoService::firstOrCreateInformationForm` thay `ensureForProjectId` (tránh race). **Chuỗi revert kết thúc ở URL frontend** trên `origin/main`. | `main` |
+| Responsive form khách | FE #141 (`78da8aa`) | `PublicGetInfoView`/`GetInfoFormFields` sửa `col-span-full`, `min-w-0`, `break-words`, nút submit full-width trên mobile. | `origin/main`-only, chưa vào `develop` |
+| Project Login PIN | BE #1526 (`0d578630d`), #1535/#1536; `mpm-db` #143 | `GET/POST /api/v2/projects/{id}/login-pin`, `POST .../reset`, `POST /api/v2/public/{slug}/verify-pin`; PIN 6 số chỉ lưu hash trong `project_login_pins`, trả plain 1 lần; sai quá nhiều lần → khoá (`status`, `failed_attempts`, `locked_at`) + `ProjectLoginPinLockedNotification` (database + Telegram), **HTTP 401** thay 422; Cloudflare Turnstile rút gọn còn kiểm tra `siteverify.success`. `MergeDuplicateProjectsCommand` xử lý gộp PIN (giữ PIN `--keep`, chuyển PIN nếu `--keep` trống). | `develop` |
+| Client portal scoped token | BE #1526 (`0dec0609f`, `9f64e6a5f`) | `ProjectClientTokenService` + `ClientPortalAuthMiddleware` (tên cũ `EnsureClientPortalToken`) xác thực màn client live process bằng Bearer token có scope; bỏ `PublicApiController`, chuyển sang `ClientPortalApiController`; `PruneClientPortalTokensCommand`; bảng `project_client_tokens` (`token_hash` unique, `expires_at`, `revoked_at`, IP/UA, chỉ lưu hash). **Breaking** cho client cũ. | `develop` |
+
+### 1.3 Cách verify
+
+- Đăng nhập SSO/password → reload → hết hạn access token → refresh single-flight (1 request, không logout khi 5xx/mạng) → logout xoá cookie.
+- Kiểm tra `/api/auth/refresh` nhận `refresh_token` trong body và không còn phụ thuộc `Set-Cookie` từ backend.
+- Với PIN: tạo/reset/verify PIN, sai nhiều lần → 401 + khoá + thông báo; gộp project có PIN qua `MergeDuplicateProjectsCommand --dry-run` trước.
+- Với client portal: dùng scoped Bearer token, không dùng public URL cũ.
+
+---
+
+## 2. Skills & tự gán task (Auto-assign)
+
+### 2.1 Nghiệp vụ
+
+Mỗi nhân sự có danh sách kỹ năng (`skills`); mỗi loại task có cấu hình kỹ năng yêu cầu và bật/tắt tự gán. Đêm có job gán task chưa có assignee cho người phù hợp, dựa trên danh sách nhân sự online và kỹ năng.
+
+### 2.2 Thay đổi trong kỳ
+
+| Thành phần | Chi tiết | PR / ngày |
+|------------|----------|-----------|
+| API Skills | `/api/v2/skills` CRUD, `/skills/options`, `PUT /users/{id}/skills`, `PUT /users/skills/bulk`; bảng user hiện cột Skills dạng badge; `USER_PERMIS.UPDATE_SKILLS`. | BE #1470, #1480/#1490–#1492; FE #107/#108/#112 (12-09 → 12-11) |
+| Đổi permission | `SKILL_PERMIS`: `skills.*` → `task-skills.*`; thêm `TASK_AUTO_ASSIGN_PERMIS = task-auto-assign-settings.*`, `TaskTypeAutoAssignSettingPolicy`. | FE #108, BE #1471 (12-10) |
+| Giao diện cấu hình | `/skills` bị thay bằng `/task-auto-assign-settings` (`TaskAutoAssignSettingsView`, `SkillListPanel`, create/edit sheet). | FE #108 (12-10) |
+| Job đêm | `NightlyTaskAutoAssignService` + `OnlineStaffClient` + `public/online-staff.json`; command `task:auto-assign` chạy **21:00 `Asia/Ho_Chi_Minh`**; cache lock `task:auto-assign` + `AutoAssignFailureNotifier`. | BE #1470 (12-09), #1533 (12-16) |
+| Cải tiến gán batch | Gom task chưa giao **theo project** để cùng một người sở hữu cả batch; bỏ yêu cầu task phải gắn group, chỉ kiểm tra relation. | BE #1537–#1539 (12-17) |
+| Tìm task type | `TaskType::searchByName` tìm theo token từ khóa thay `ILIKE` toàn chuỗi. | BE #1529 (12-15) |
+| Schema | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings` (12-09) → tái cấu trúc cha-con `task_auto_assign_settings` + `group_id` + `task_auto_assign_setting_id` (12-16). | `mpm-db` #131, #140–#142 |
+
+**Rủi ro schema (chưa xử lý):** migration `2026_12_16_140948` tạo thêm `unique(task_type_id)` toàn cục, mâu thuẫn với mô hình nhiều bộ settings theo parent; PR #142 ném `RuntimeException` nếu `task_type_auto_assign_settings` đã có dòng. Xem [2026-12-16](./mpm_changelog_2026-12-16.md).
+
+---
+
+## 3. Project, Request Group & Website
+
+### 3.1 Nghiệp vụ
+
+Project là thực thể trung tâm, gắn với `request_groups` (yêu cầu tạo nhóm Telegram qua n8n), nhiều `webs`, KPI web/design/SEO. AM/Sales mua gói, duyệt Get Info, cấu hình website và quick login.
+
+### 3.2 Thay đổi trong kỳ
+
+| Nhóm | Chi tiết | PR / ngày |
+|------|----------|-----------|
+| Liên kết Request Group | Thêm `projects.request_group_id` (không FK/index); `ProjectDetailResource` trả field; `GET /request-groups/{id}/meta` (packages/addons/invoice_link/auto_renew/crm_url); `PurchasePackageSheet` lấy meta theo `request_group_id` thay tìm theo `full_name`; duyệt request group → tạo project, **webhook sau khi transaction commit**, rollback nếu lỗi; nhóm lại route n8n, xoá route tìm theo full name. | `mpm-db` #132; BE #1476/#1479/#1485; FE #110 (12-10) |
+| Lọc & hiển thị project | Bỏ `has_seo_service`, thay `has_seo_web_service`/`has_seo_map_service`/`has_pos_service`; thêm `package_ids`, `assignee_ids` (`no_assignee`), `seo_ids` (`no_seo`), `/packages/options` nhận `type`/`search`/`package_category_*`; `ProjectSearchResultResource` thêm `name`, `zipcode`, `package`, `logo_url`; `ProjectSearchCommand` hiển thị `ProjectLogo`. | FE #127 (12-14), #137 (12-15); BE #1521 (12-15), #1509/#1516 (12-14) |
+| Start date & SEO owner | `projects.start_date` tính từ **toàn bộ** lịch sử mua + `package:sync-start-date-from-history`; `SeoSyncService` đồng bộ `seo_id` từ `seo_sync_events` + `seo:backfill-project-seo-id`; `EditCoreInfoSheet` nhận `seo_id`/`assignee_id`. | BE #1495 (12-11), #1517 (12-15); FE #105 (12-09) |
+| Website API V2 | `GET /api/v2/projects/{id}/websites`, `GET /api/v2/websites/{id}`, `POST /api/v2/websites/{id}/quick-login` → `WebsiteQuickLoginClient` gọi `/api/v1/quick-logins/internal` (WPM), trả `login_url` mở tab mới; `can_quick_login` qua `canAny` + guard `websites.quick-login.admin|tech`; log lần quick-login ra file txt (`WebsiteQuickLoginLogger`); bỏ 2 bản copy `Web` dùng `App\Models\Web`. | BE #1499–#1504; FE #120/#121/#123 (12-10/11) |
+| Website design & vòng đời | `webs.state` + cột design (`web_layout`, `color_template`, `content`, `menu_web`) + dual pricing (`dp_rate_unit`, `dp_rate_amount`, `dp_show_web`, `dp_reason`); `WebsiteLifecycleService` gán `web_id` cho task theo lineage (`parent_task_id`/`triggered_by_task_id`); `DomainState`/`DomainStatus`; **draft website** tự tạo khi mua MAIN gói `WEB` hoặc action `create_website_draft` (chỉ `task.created`, bỏ qua `CANCELLED`); UI block websites bị gỡ (#1559), UI chi tiết website #144 vẫn chưa merge. | BE #1509/#1516/#1559; FE #144 (chưa merge); `mpm-db` #134, #137 |
+| Bulk settings & export | API cài đặt hàng loạt project; `project:export-overview` (4 sheet Projects/Customers/Users/Logs); `activity-log:clean-noise` (dry-run mặc định). | BE #1452 (12-09), #1525/#1520 (12-15) |
+
+---
+
+## 4. Package, `pending_payment` & Ads Management
+
+### 4.1 Nghiệp vụ gốc
+
+`ProjectSubscription` (slot WEB/SEO/DIGITAL) chứa nhiều kỳ `ProjectPackage`; mua/gia hạn/nâng hạ/hold/huỷ đều ghi `ProjectPackageEvent` append-only. Khi hết hạn, kỳ chuyển `expired` và subscription bị huỷ (`cancelled`).
+
+### 4.2 Thay đổi quan trọng nhất: trạng thái `pending_payment`
+
+Từ 12-11 đến 12-22, hệ thống chuyển sang mô hình **giữ chỗ chờ thanh toán** thay vì huỷ ngay:
+
+```text
+active / pending_activation / expired(pending_payment)
+   → hold (suspended)  → resume
+       ├─ hold từ ACTIVE       →ACTIVE (trừ khi fromExpiredAt < heldSince → PENDING_PAYMENT)
+       └─ hold từ EXPIRED      →ProjectPackage = EXPIRED, Subscription = PENDING_PAYMENT
+SUSPENDED → PENDING_PAYMENT (transition mới)
+```
+
+| Thay đổi | PR / ngày | Trạng thái |
+|----------|-----------|------------|
+| Thêm `SubscriptionStatus::PENDING_PAYMENT`, `ProjectStatus::PENDING_PAYMENT`; `PackageExpiryService` chuyển slot hết hạn sang `pending_payment` thay `cancelled`; `SubscriptionSyncService` dẫn xuất status/label dự án | BE #1505 (12-11, `develop`) → #1564 (`main`, 12-21); FE `a98be70`/`9236cc1` (12-19) | `main` |
+| **Tạm dừng** schedule `package:cancel-expired` (02:00 hằng ngày) | BE #1506 (12-11) | vẫn tắt trên cả `main`/`develop` |
+| Link expiry Telegram trỏ về frontend | BE #1493 (12-11) | `main` |
+| `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
+| Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |
+| Resume từ `EXPIRED` giữ `EXPIRED` + subscription `PENDING_PAYMENT`; mở rộng phát hiện `heldFromExpired` | BE #1572/#1573 (12-22) | `origin/main` (local `main` thiếu) |
+| Expire slot mới có start date quá khứ khi renew + nới `keepExpiredAt` | `25ac77572` (12-22) | **chưa merge** (`hotfix/package-resume-pending-payment`) |
+| Command xoá dữ liệu `package:delete-project-packages --projectId=` (xoá period/event/subscription trong transaction) | BE #1564 (12-21) | `main` — **nguy hiểm, backup trước** |
+
+### 4.3 Ads Management (mới)
+
+- **Nghiệp vụ:** theo dõi và phân phối gói quảng cáo (`project_ads_packages`) theo tháng chạy (`running_month`), gán Performance, đánh dấu `new/doing/done/skip`, lý do skip, cảnh báo lệch gói DIGITAL, export/import Excel.
+- **BE #1534 (12-17, `develop`):** `/api/v2/ads-management` (index/store/show/update, `/dashboard` KPI + pacing banner, `/dashboard/block-reasons`, `/package-distribution`, `/setup-staff`, `/account-manager-progress`, `/package-warning`, `/skip-reasons`, `/assign-performance`, `/export`, `/import`); enum `AdsPackageStatus`, `AdsPackageSkipReason`, `AdsPackageSkipSource`.
+- **FE #143 (12-21, `develop`):** 2 trang `/ads-management`, `/ads-management/dashboard`, 13 endpoint trong `adsService`, `ADS_MANAGEMENT_PERMIS` (`index`/`create`/`update`), `FilterOption.icon` nhận `ReactNode`, 33 key i18n.
+- **`mpm-db` #144 (12-17, `develop`):** bảng `project_ads_packages` (`restrictOnDelete` với projects/packages, unique `(project_id, package_id, running_month)`, `running_month` kiểu `date` → cần chuẩn hoá ngày đầu tháng).
+- **12-22 (#1566):** bắt buộc `link_set_ads` khi chuyển gói sang `done`; `ads_package_not_run` tính theo `link_set_ads` trống thay theo status.
+- **Trùng lặp:** nhánh `feature/ads-package` (`63b4c36`) là prototype khác service/permission (`IMPORT`/`EXPORT`) — không merge nhầm.
+
+---
+
+## 5. Task, Reasons & Automation
+
+### 5.1 Nghiệp vụ
+
+Task thuộc project, do `task_type` định nghĩa form động (`extra_fields`) + deadline mặc định; thay đổi deadline phải có lý do; Automation Rule chạy trigger → điều kiện → action (tạo task, gửi Telegram, cập nhật field, tạo website draft…), có chống chạy trùng và chống self-loop.
+
+### 5.2 Thay đổi trong kỳ
+
+| Nhóm | Chi tiết | PR / ngày |
+|------|----------|-----------|
+| Deadline mặc định | `default_deadline_days` không còn ép `1` khi sửa task type (#117); khi tạo task dùng `addBusinessDaysInApiTimezone` (Thứ 2–6, UTC+7, rơi cuối tuần dời Thứ 2) (#124); command `tasks:update-deadline` tính lại theo lịch sử + `--dry-run`/`--export` (#1453). | FE 12-11, BE 12-09 |
+| Lý do đổi deadline & Reason Management | Lưu `deadline_reason_id` + `deadline_change_reason` trên `tasks`; `/task-deadline-reasons` → gom chung với priority thành `/task-reasons` (`ReasonType.PRIORITY`/`DEADLINE`, `requires_note`); `DELETE /task-reasons/{id}` bỏ param `type`; route FE `/priority-reasons` → `/reasons`; `DeadlineHistoryPopover`, `ChangeReasonDialog`; seeder `Other` + `TaskDeadlineReasonByTaskTypeSeeder`; `task:backfill-deadline-change-reason`; `deadline_history` trả `deadline_reason_id` riêng từng dòng, `reason` là chuỗi tên, chuẩn hoá timezone app. | BE #1530/#1532/#1540/#1550/#1551–#1557; FE #139/#142; `mpm-db` #138 (12-16 → 12-19) |
+| Trigger `task.created` | Event `TaskCreated` + `RunTaskCreatedAutomations` (`ShouldQueueAfterCommit` + project lock) + `AutomationEngine::handleTaskCreated`; chặn self-loop (`create_task` cùng task type), chặn `OR` kết hợp `CREATE_TASK`, cấm `TRIGGER_TASK_OUTPUT`; FE `TemplateVariableTextarea` autocomplete biến `{{...}}`. **Chuỗi revert #134→#135→#136: net effect bật**, kèm fix i18n key không chấm và sửa thay thế token giữa placeholder. | BE #1515 (12-14), #1545/#1547; FE #134–#136 |
+| Automation khác | Nhóm điều kiện search với filter `status`, đổi action `list` → `index` (#1497); expose biến `task_type` trong `AutomationContext` (#1474); action `create_website_draft` chỉ cho `task.created` (#1559); Telegram hỗ trợ forum topic `message_thread_id` (#1518). | 12-10 → 12-19 |
+| Task khác | Bulk reassign `/tasks/bulk-reassign`, Task Point `/task-points` (#106); filter đa giá trị có checkbox/avatar, tab `pending`, lịch sử hiện `reason` (#107); tab Pool tôn trọng `pool_assignment` (#113); `tab` khác `all` vào query đếm task + sửa default extra-field sau `reset()` (#138); custom field types mới (#1522); `taskMediaSyncService->syncFromUpdatePayload()` khôi phục media sync khi update (#1567). | 12-09 → 12-22 |
+
+---
+
+## 6. Activity / Call Summary & OneDrive share
+
+### 6.1 Nghiệp vụ Activity/Call Summary
+
+Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ngày/giờ, nền tảng, thời lượng, dịch vụ, trạng thái báo cáo, tóm tắt nội bộ, recap khách, cảm xúc, lịch hẹn gọi lại, file ghi âm/transcript; hỗ trợ tính giờ địa phương theo zipcode của khách và gửi recap cho khách.
+
+| Thành phần | Chi tiết | PR / ngày |
+|------------|----------|-----------|
+| Schema | Bảng `activities` (FK `project_id` cascade, `caller_id`/`created_by`/`customer_id` restrict, 4 index) + `activity_services` (2 index); `tasks.web_id` vẫn chưa merge. | `mpm-db` #137 (12-14), `364533a` chưa merge |
+| API BE | Module Activity V2 (45 file): `/api/v2/projects/{projectId}/activities`, `ActivityApiController`/`ActivityService`/`ActivityResource`, `UsZipTimezoneLookup`; cho phép dán `transcript_text` (#1531) rồi lưu thẳng vào `activities.transcript_text` (#1565); payload `recording`/`transcript` gồm `name`/`mime_type`/`url`/`download_url`, bỏ endpoint `POST .../callback` và `POST .../files` (#1560); `attachFileViewUrls()` lấy SharePoint view URL qua Graph (lỗi chỉ log warning). | BE #1513, #1531, #1560, #1565, #1568–#1570 |
+| FE | Module Activity/Call Summary (65 file, ~4.900 dòng): `/projects/{id}/activities`, `customer-recap/send`, tab `activity-list` → đổi nhãn `Call Summary`, `ActivityListTable`, `ScheduleSheet`, `@lakeshoretim/zip-to-timezone`, 82 key i18n. | FE #140/#142 (12-19) |
+
+### 6.2 OneDrive share & File Manager
+
+- **Nghiệp vụ:** ảnh bài đã `POSTED` cần share dạng `existingAccess` để khách/đối tác xem mà không tạo permission organization/anonymous mới.
+- **Thay đổi (12-09, #1454→#1455 revert, rồi #1457–#1466):** command `onedrive:convert-posted-shares-to-existing-access` (`--all`, `--project`, `--dry-run`, `--limit`, `--chunk-size`, `--export`), `ConvertPostedSharesChunkJob` trên queue `low`, giới hạn host, đồng bộ URL Canva, **không thu hồi** permission cũ; deploy VPS bỏ `composer install` khi lockfile không đổi.
+- **Khác:** `CloudStorageSyncStateStore` lưu delta sync ngoài cache (#1507); `OneDrivePathResolver` gom phân giải đường dẫn trong 1 Graph call (#1483); File Manager V2 dùng 6 bulk-job async có polling (FE #106).
+
+---
+
+## 7. Hợp đồng API, permission & schema mới cần đối chiếu
+
+| Nhóm | Cũ (12-08) | Mới (12-2026) | Nơi áp dụng |
+|------|-----------|---------------|-------------|
+| Auth | cookie access token + Bearer từ middleware | cookie refresh_token + Bearer từ Zustand; refresh trong body | FE #106, BE #1484 |
+| Permission | `skills.*`, `priority-reasons.*` | `task-skills.*`, `task-auto-assign-settings.*`, `websites.quick-login.admin|tech`, `system-settings.*`, `ads-management.index|create|update`, `users.update-skills`, `client-portal.*` | BE #1471/#1481/#1484/#1527/#1534; FE #108/#121/#143 |
+| Project filter | `has_seo_service` | `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`, `package_ids`, `assignee_ids`, `seo_ids` | FE #127, BE #1509/#1516 |
+| Reasons | `/priority-reasons`, 2 controller riêng | `/reasons`, `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` | FE #139/#142, BE #1540/#1550 |
+| Website | admin verification + quick login cũ | `/api/v2/websites/{id}/quick-login`, `can_quick_login`, scoped client portal token | BE #1499–#1504/#1526 |
+| Bảng mới | — | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings`, `task_auto_assign_settings`, `activities`, `activity_services`, `project_login_pins`, `project_client_tokens`, `project_ads_packages`, `task_deadline_reasons` + pivot, `system_settings` | `mpm-db` #131/#137/#138/#142/#143/#144; BE #1527 |
+
+---
+
+## 8. Chuỗi revert & trạng thái cuối cùng
+
+| Tính năng | Chuỗi | Kết quả cuối |
+|-----------|-------|--------------|
+| Trigger `task.created` + `TemplateVariableTextarea` | FE #134 → #135 (revert) → #136 (revert của revert) | **Bật** trên `main` + `develop`, kèm 2 fix i18n/token |
+| URL get-information | BE #1555 (frontend) → #1558 (revert về backend) → #1563 (double-revert) | **Trả URL frontend** trên `origin/main` |
+| Share OneDrive `existingAccess` | #1454 → #1455 (revert) → #1457–#1466 (làm lại, không revoke) | **Áp dụng** trên `main` |
+| Filter task/pool | #1467 → #1468 (revert) → #1469 (re-apply) | **Áp dụng** trên `main` |
+| UI block websites | #1509/#1516 (thêm) → #1559 (xoá `websites-section.blade.php`, xoá 2 migration) | **Gỡ** trên `develop` |
+
+---
+
+## 9. Rủi ro vận hành cần nhớ
+
+1. **`package:cancel-expired` vẫn tắt** từ 12-11 → expired slot không tự chuyển `pending_payment`; phải chạy tay hoặc bật lại schedule sau khi cân nhắc.
+2. **CI frontend bị xoá** (#133, `develop`) → không còn `pnpm typecheck`/`pnpm build` trên PR.
+3. **Migration `mpm-db` chỉ cập nhật `origin/main` đến 12-11**; toàn bộ schema mới nằm trên `develop`, trong đó `140948` xung đột thiết kế auto-assign và PR #142 chặn khi bảng đã có dòng.
+4. **Command ghi/xoá dữ liệu:** `package:delete-project-packages`, `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise`, `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` + backup.
+5. **Nhánh chưa merge dễ nhầm:** `feature/ads-package` (prototype trái #143), `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/task-baseline-api`+`ui` (có 474 dòng mock), `origin/feat/manual_post`, `origin/feat/website` (#144), `feature/seo-silver-gold*`, `hotfix/package-resume-pending-payment`.
+
+---
+
+## 10. Đọc tiếp
+
+- [MPM Change Log — Keep a Changelog](./mpm_change_log.md) — danh mục thay đổi theo chuẩn Keep a Changelog
+- [Nhật ký thay đổi MPM](./mpm_changelog.md) — timeline từng ngày và trạng thái nhánh
+- [MPM System Overview](./mpm_system_overview.md)
+- [MPM Frontend Architecture](./mpm_frontend_architecture.md)
+- [MPM Backend Architecture](./mpm_backend_architecture.md)
+- [MPM Domain Model](./mpm_domain_model.md)
+- [MPM API v2 Reference](./mpm_api_v2_reference.md)
+- [MPM Development Workflow](./mpm_development_workflow.md)

@@ -648,7 +648,27 @@ Auth n8n: middleware `n8n.auth` (token cấu hình trong `config/services.php`).
 
 ---
 
-## 17. Rate limit & bảo mật
+## 17. Bổ sung API 12-2026
+
+> **Cập nhật 12-2026:** các nhóm endpoint mới phát sinh sau snapshot 12-08. Trạng thái `main`/`develop` và nghiệp vụ xem [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md).
+
+| Nhóm | Method / Path | Mô tả | Trạng thái |
+|------|---------------|-------|------------|
+| Auth | `POST /api/v2/auth/refresh` | Nhận `refresh_token` **trong body**; backend **không còn set refresh cookie** (#1484) | `main` |
+| Skills | `/api/v2/skills` CRUD, `/skills/options`, `PUT /users/{id}/skills`, `PUT /users/skills/bulk` | Quản lý kỹ năng và gán hàng loạt (#1470/#1480–#1492) | `main` |
+| Auto-assign | `/api/v2/task-auto-assign-settings` CRUD | Cấu hình tự gán task theo nhóm/skill (#1470/#1533) | `main` |
+| Website | `GET /projects/{id}/websites`, `GET /websites/{id}`, `POST /websites/{id}/quick-login` | Quick login qua WPM, `can_quick_login` + log txt (#1499–#1504) | `main` |
+| Request Group | `GET /request-groups/{id}/meta` | Meta packages/addons/invoice_link/auto_renew/crm_url (#1479) | `main` |
+| System Settings | `/api/v2/system-settings` (index/store/show/update/destroy) | Cấu hình hệ thống (#1527) | `main` |
+| Reasons | `/api/v2/task-reasons` (thay `/priority-reasons`), `/task-deadline-reasons`, `DELETE /task-reasons/{id}` bỏ param `type` | Gom priority/deadline; `deadline_reason_id` trên task (#1540/#1550) | `develop` |
+| Activity | `GET/POST /projects/{projectId}/activities`, `GET/PATCH /activities/{activityId}`, `POST /activities/{activityId}/customer-recap/send` | Call Summary, upload ghi âm/transcript (`transcript_text`) (#1513/#1560/#1565) | `develop` |
+| Ads | `/api/v2/ads-management` (index/store/show/update, `/dashboard`, `/dashboard/block-reasons`, `/package-distribution`, `/setup-staff`, `/account-manager-progress`, `/package-warning`, `/skip-reasons`, `/assign-performance`, `/export`, `/import`) | Gói ads theo `running_month`, gán Performance (#1534) | `develop` |
+| Login PIN | `GET/POST /projects/{id}/login-pin`, `POST .../reset`, `POST /public/{slug}/verify-pin` | PIN 6 số lưu hash, khoá sau sai nhiều lần (401) (#1526/#1535) | `develop` |
+| Client portal | `/api/v2/client/...` qua `ClientPortalApiController` + scoped Bearer token | Thay `PublicApiController` (#1526, **breaking**) | `develop` |
+
+---
+
+## 18. Rate limit & bảo mật
 
 | Nhóm | Giới hạn |
 |------|----------|
@@ -670,8 +690,9 @@ Nguyên tắc:
 
 ---
 
-## 18. Đọc tiếp
+## 19. Đọc tiếp
 
+- [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)

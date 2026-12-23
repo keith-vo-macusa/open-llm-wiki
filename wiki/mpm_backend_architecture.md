@@ -4,12 +4,12 @@ title: "MPM Backend — Kiến trúc Laravel modular monolith"
 type: concept
 status: draft
 tags: [mpm, backend, laravel, php, modular-monolith, api, architecture]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # MPM Backend — Kiến trúc Laravel modular monolith
 
-> **Nguồn:** `E:\www\customer-macusa`, snapshot 2026-12-08. Hiến pháp code gốc: `AGENTS.md` của repo. Tài liệu nghiệp vụ chi tiết nằm trong `docs/`.
+> **Nguồn:** `E:\www\customer-macusa`, snapshot 2026-12-08; **cập nhật 12-2026** theo [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md). Hiến pháp code gốc: `AGENTS.md` của repo. Tài liệu nghiệp vụ chi tiết nằm trong `docs/`.
 
 ---
 
@@ -233,6 +233,7 @@ Không bọc thêm `data` trong `data`; Resource collection truyền trực ti�
 - Access token TTL **15 phút** ở production, **2 phút** ở local; refresh token 30 ngày.
 - Refresh endpoint đọc refresh token từ body hoặc cookie.
 - Logout revoke token và xóa cookie.
+- **Cập nhật 12-2026 (#1484, breaking):** `AuthCookie` bị xoá; login/refresh/logout/social callback **không còn set refresh cookie**; `RefreshTokenRequest` nhận `refresh_token` trong body (tạm giữ tương thích cookie cho client cũ). FE lưu refresh token ở cookie HttpOnly riêng, access token trong Zustand. Chi tiết: [mục 1](./mpm_business_changes_2026_12.md).
 
 ### 7.3 Microsoft SSO
 
@@ -363,6 +364,9 @@ Job phải **idempotent**, có `$tries`/`$backoff`; không dispatch trong transa
 | `app:review-sla-auto-publish` | 30 phút (prod) | Auto publish review |
 | `project:check-logo-health` | weekly | Kiểm tra logo |
 | `passport:purge` | daily | Dọn token hết hạn |
+| `task:auto-assign` | **21:00 `Asia/Ho_Chi_Minh`** | Tự gán task đêm theo skills + nhân sự online (#1470) |
+
+**Cập nhật 12-2026:** schedule `package:cancel-expired` (02:00 daily) bị **comment out** từ #1506 và vẫn tắt trên cả `origin/main`/`origin/develop` → expired slot không tự chuyển `pending_payment`. Các command một lần/dữ liệu mới: `tasks:update-deadline`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `task:backfill-deadline-change-reason`, `activity-log:clean-noise`, `project:export-overview`, `onedrive:convert-posted-shares-to-existing-access`, `package:delete-project-packages` (xoá dữ liệu), `PruneClientPortalTokensCommand`. Luôn chạy `--dry-run` + backup trước.
 
 ---
 

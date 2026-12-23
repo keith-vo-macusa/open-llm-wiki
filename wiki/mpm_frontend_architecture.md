@@ -4,12 +4,12 @@ title: "MPM Frontend — Kiến trúc Next.js và quy ước module"
 type: concept
 status: draft
 tags: [mpm, frontend, nextjs, react, typescript, architecture]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # MPM Frontend — Kiến trúc Next.js và quy ước module
 
-> **Nguồn:** `E:\www\mpm_fe`, snapshot 2026-12-08. Đọc kèm `README.md` của repo và [MPM System Overview](./mpm_system_overview.md).
+> **Nguồn:** `E:\www\mpm_fe`, snapshot 2026-12-08; **cập nhật 12-2026** theo [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md). Đọc kèm `README.md` của repo và [MPM System Overview](./mpm_system_overview.md).
 
 ---
 
@@ -202,7 +202,9 @@ Ví dụ thực tế:
 | `/task-types` | `task-type` | `task-types.index` |
 | `/tasks/groups` | `group` | `groups.index` |
 | `/automation-rules`, `/automation-rules/dashboard` | `automation-rule` | `automation-rules.index` |
-| `/priority-reasons` | `reason-manager` | `priority-reasons.index` |
+| `/reasons` *(cập nhật 12-2026, cũ `/priority-reasons`)* | `reason-manager` | `priority-reasons.index` |
+| `/task-auto-assign-settings` | `task` | `task-auto-assign-settings.*` |
+| `/ads-management`, `/ads-management/dashboard` | `ads-management` | `ads-management.index` |
 | `/canva-request` | `canva-request` | `canva-requests.index` |
 | `/templates` | `template` | `templates.index` |
 | `/holiday-posts`, `/holiday-posts/create` | `holiday-post` | `holiday-posts.index` |
@@ -243,7 +245,7 @@ Cấu hình chung:
 ```
 
 - Mọi request gắn header `Accept-Language` theo cookie `locale`.
-- `axiosPrivate` không tự gắn Bearer; **middleware Next.js** làm việc đó từ cookie HttpOnly.
+- **Cập nhật 12-2026 (#106):** `axiosPrivate` **tự gắn `Authorization: Bearer` từ `access_token` trong Zustand**; cookie `AUTH_TOKEN_COOKIE_NAME` giờ chứa `refresh_token`, `middleware.ts` chỉ kiểm tra cookie session, không còn gắn Bearer cho `/api/*`.
 - `axiosPrivate`: response 401 → refresh token rồi retry một lần; 403 → toast lỗi quyền; 503 → maintenance.
 
 ### 6.2 Refresh token — single-flight & cross-tab
@@ -261,13 +263,11 @@ Cấu hình chung:
 
 | Route | Chức năng |
 |-------|-----------|
-| `POST /api/auth/session` | Nhận `access_token`, set cookie HttpOnly phía FE |
-| `POST /api/auth/refresh` | Gọi upstream `/auth/refresh`, chuyển tiếp `Set-Cookie`, cập nhật access cookie |
-| `POST /api/auth/clear-session` | Xóa cookie access token |
+| `POST /api/auth/session` | Nhận `refresh_token`, set cookie HttpOnly phía FE; lưu `access_token` trong Zustand |
+| `POST /api/auth/refresh` | Gọi upstream `/auth/refresh` (body/cookie), trả `access_token` trong JSON, xoá cookie khi 400/401/403/422 |
+| `POST /api/auth/clear-session` | Xoá cookie session phía FE |
 
-`middleware.ts`:
-
-- Với `/api/*` (trừ 3 route BFF): lấy token từ cookie, gắn `Authorization: Bearer`, xóa cookie access khỏi header rồi `NextResponse.next()`.
+`middleware.ts` (**cập nhật 12-2026, #106**): chỉ kiểm tra sự tồn tại của cookie session để chuyển hướng page; **không còn gắn `Authorization: Bearer`** cho `/api/*` — việc gắn Bearer do `axiosPrivate` đảm nhiệm từ Zustand.
 - Với page:
   - `/public/*` → cho qua.
   - `/login`, `/forgot-password`, `/password/*`, `/auth/callback` → nếu đã có token thì redirect `/projects`.
@@ -319,8 +319,10 @@ Không retry mặc định để tránh nhân đôi mutation/refresh; retry nghi
 
 | Cookie | Nơi set | Mục đích | Thuộc tính |
 |--------|---------|----------|------------|
-| `AUTH_TOKEN_COOKIE_NAME` (mặc định `auth_token_dev`) | FE BFF | Access token cho middleware | HttpOnly, SameSite=Lax, Secure khi không phải dev; cookie 30 ngày, token TTL 15 phút (prod) |
-| `mpm_auth_token` / `mpm_auth_token_dev` | API | Refresh token | HttpOnly, SameSite=None khi HTTPS, 30 ngày |
+| `AUTH_TOKEN_COOKIE_NAME` (mặc định `auth_token_dev`) | FE BFF | **Cập nhật 12-2026 (#106): `refresh_token` cho phiên FE** (trước là access token cho middleware) | HttpOnly, SameSite=Lax, Secure khi không phải dev; cookie 30 ngày |
+| `mpm_auth_token` / `mpm_auth_token_dev` | API | Refresh token — **backend ngừng set từ #1484** (chỉ tương thích client cũ) | HttpOnly, SameSite=None khi HTTPS, 30 ngày |
+
+`access_token` (TTL 15 phút prod / 2 phút local) được lưu trong Zustand `auth-store`, do `axiosPrivate` gắn `Authorization: Bearer`; `rehydrateAuthStore` trả `Promise`.
 | `locale` | Server action | Ngôn ngữ | Không HttpOnly, 1 năm |
 | `sidebar_state` | UI | Trạng thái sidebar | Không HttpOnly |
 
@@ -424,12 +426,8 @@ pnpm format:check # prettier --check .
 
 ### 11.2 CI
 
-`.github/workflows/ci.yml`:
-
-- Trigger: PR vào `develop`/`main` (bỏ qua `**/*.md`, `docs/**`).
-- Node theo `.nvmrc` (24), pnpm cache.
-- Chạy `pnpm typecheck` và `pnpm build` với API URL giả.
-- **Không chạy test** vì repo không có test runner.
+- **Snapshot 12-08:** `.github/workflows/ci.yml` trigger PR vào `develop`/`main`, Node theo `.nvmrc` (24), chạy `pnpm typecheck` + `pnpm build` với API URL giả; **không chạy test** (repo không có test runner).
+- **Cập nhật 12-2026 (#133, `develop`):** file `ci.yml` **đã bị xoá** → mất quality gate tự động trên PR. Phải chạy thủ công `pnpm typecheck && pnpm lint && pnpm build` trước khi merge/deploy. Xem [2026-12-14](./mpm_changelog_2026-12-14.md).
 
 ### 11.3 Deploy
 

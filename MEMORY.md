@@ -11,6 +11,7 @@ This file records project-level context, domain knowledge, and user preferences 
 - **Maintainer / Owner:** izhubs (https://github.com/izhubs)
 - **Target Audience:** Developers, researchers, and teams who want to build a long-term knowledge base with AI assistants.
 - **Documented system:** MPM — source repos `E:\www\mpm_fe` (Next.js), `E:\www\customer-macusa` (Laravel API), `E:\www\mpm-db` (schema/migrations).
+- **Mandatory external skill catalog:** `E:\www\agentic-awesome-skills` (AAS v20.1.0, 2.872+ skills; ~344 MB, không copy toàn bộ vào repo). Theo `AGENTS.md` §3.4, mọi task/câu hỏi đều phải tìm và dùng skill phù hợp (`risk: safe|none`) từ catalog, nêu tên skill đã dùng; fallback offline là các skill đã mirror trong `.agent/skills/`.
 
 ---
 
@@ -27,4 +28,4 @@ This file records project-level context, domain knowledge, and user preferences 
 - [x] Initial repository structure and operating constitution (`AGENTS.md`).
 - [x] Zero-dependency validation script (`scripts/check_docs.py`).
 - [x] Ingest initial domain notes into `wiki/` (MPM system documentation, 2026-12-08).
-- [ ] Connect custom skills into `.agent/skills/`.
+- [x] Connect custom skills into `.agent/skills/` (`aas_skill_router` + mirrored `wiki-changelog`, `changelog-entry`, `documentation`, `documentation-templates`; full AAS catalog read externally per `AGENTS.md` §3.4).

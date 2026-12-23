@@ -4,12 +4,12 @@ title: "MPM Domain Model — Thực thể, quan hệ và luồng nghiệp vụ"
 type: concept
 status: draft
 tags: [mpm, domain, data-model, erd, postgresql, business-rules]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # MPM Domain Model — Thực thể, quan hệ và luồng nghiệp vụ
 
-> **Nguồn:** migration trong `E:\www\mpm-db`, model/service trong `E:\www\customer-macusa`, và tài liệu nghiệp vụ `E:\www\customer-macusa\docs\`. Snapshot 2026-12-08.
+> **Nguồn:** migration trong `E:\www\mpm-db`, model/service trong `E:\www\customer-macusa`, và tài liệu nghiệp vụ `E:\www\customer-macusa\docs\`. Snapshot 2026-12-08; **cập nhật 12-2026** (xem [mục 16](#16-mở-rộng-schema-12-2026) và [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md)).
 >
 > Tài liệu này mô tả **mô hình nghiệp vụ**, không liệt kê tuyệt đối mọi cột. Khi cần chi tiết migration, đọc file tương ứng.
 
@@ -125,6 +125,7 @@ new → doing → hold → doing → done
 
 - Chỉ `cancelled` mới được xóa (theo nghiệp vụ).
 - Đổi `name`, `zipcode`, `package`, `status` bắt buộc nhập **change reason**; activity log ghi lại.
+- **Cập nhật 12-2026:** bổ sung `pending_payment` (chờ thanh toán sau khi slot hết hạn, thay vì huỷ ngay); `projects` thêm `request_group_id` (liên kết request group, không FK/index); FE hiển thị badge `pending_payment`. Xem [mục 4](./mpm_business_changes_2026_12.md).
 
 ---
 
@@ -530,7 +531,7 @@ webs (project_id, domain_id, vps_id, full_url, is_main, status,
 | CanvaRequest | `pending → processing → waiting_approval → exporting → approved` | `failed` nhánh lỗi |
 | ImageCanva | `progress → approved → downloading → uploaded` | Uploaded mới dùng được |
 | ProjectPackage | `pending_activation → active → expired/superseded/cancelled/suspended` | `done` khi kết thúc |
-| Subscription | `active ↔ suspended → cancelled/done` | Slot đóng không mở lại |
+| Subscription | `active ↔ suspended → cancelled/done/pending_payment` | **Cập nhật 12-2026:** thêm `pending_payment`; resume từ hold xuất phát `EXPIRED` giữ package `EXPIRED` + subscription `PENDING_PAYMENT`, `SUSPENDED → PENDING_PAYMENT` |
 | RequestGroup | `pending → approved/rejected` | Approve qua n8n |
 | Holiday | `draft → generated → archived` | Generate tạo posts |
 | MessageSchedule | `pending → sending → done/failed/cancelled` | Chỉ pending sửa được |
@@ -577,7 +578,26 @@ Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md)
 
 ---
 
-## 16. Nguồn tài liệu nghiệp vụ chi tiết
+## 16. Mở rộng schema 12-2026
+
+> Các bảng/cột mới từ 2026-12-09 → 12-23 (nguồn `mpm-db` `develop`, một số migration còn nằm trên nhánh chưa merge). Chi tiết nghiệp vụ: [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md).
+
+| Bảng / cột | Vai trò nghiệp vụ | PR / trạng thái |
+|------------|-------------------|-----------------|
+| `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings` | Kỹ năng nhân sự + lịch sử gán + cấu hình tự gán theo task type | `mpm-db` #131 (`origin/main`) |
+| `task_auto_assign_settings`, `group_id`, `task_auto_assign_setting_id` | Tái cấu trúc auto-assign thành quan hệ cha-con theo group; **chặn chạy nếu bảng con đã có dòng** | `mpm-db` #140–#142 (`develop`, `140948` xung đột unique) |
+| `projects.request_group_id`, `webs.state`, `tasks.web_id` | Liên kết Request Group, trạng thái web, gắn task với website (`tasks.web_id` chưa merge) | `mpm-db` #132/#134 (`origin/main`), `364533a` (chưa merge) |
+| `activities`, `activity_services` | Nhật ký cuộc gọi/Activity/Call Summary theo project, có dịch vụ, recap, callback, ghi âm/transcript | `mpm-db` #137 (`develop`) |
+| `task_deadline_reasons` + pivot `task_deadline_reason_task_type`, `tasks.deadline_reason_id`, `tasks.deadline_change_reason`, `requires_note` | Lý do đổi deadline, tuỳ chọn bắt buộc ghi chú, lịch sử từng dòng | `mpm-db` #138 (`develop`, chuỗi 4 migration rename liên tục) |
+| `project_login_pins` (hash, `status`, `failed_attempts`, `locked_at`), `project_client_tokens` (hash, `expires_at`, `revoked_at`, IP/UA) | PIN đăng nhập project + scoped Bearer token cho client portal | `mpm-db` #143 (`develop`) |
+| `project_ads_packages` (`running_month`, `link_set_ads`, `status`, `skip_reason`, `skip_source`, unique `(project_id, package_id, running_month)`) | Gói quảng cáo theo tháng, gán Performance, lý do skip | `mpm-db` #144 (`develop`) |
+| `system_settings` | Cấu hình hệ thống qua `/api/v2/system-settings` | BE #1527 (`main`) |
+
+**Cập nhật trạng thái:** `ProjectStatus` và `SubscriptionStatus` thêm `pending_payment`; `ProjectPackage` giữ `EXPIRED` khi resume từ hold xuất phát từ `EXPIRED`, subscription chuyển `PENDING_PAYMENT`; `AdsPackageStatus` = `new/doing/done/skip`; `PostType::ADS` + `media_type`; trigger automation thêm `task.created`.
+
+---
+
+## 17. Nguồn tài liệu nghiệp vụ chi tiết
 
 Đọc trực tiếp trong `E:\www\customer-macusa\docs\`:
 
@@ -600,8 +620,9 @@ Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md)
 
 ---
 
-## 17. Đọc tiếp
+## 18. Đọc tiếp
 
+- [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md)
 - [MPM System Overview](./mpm_system_overview.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM API v2 Reference](./mpm_api_v2_reference.md)

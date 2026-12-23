@@ -4,12 +4,12 @@ title: "MPM System — Tổng quan kiến trúc và vận hành"
 type: concept
 status: draft
 tags: [mpm, architecture, overview, laravel, nextjs, postgresql]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # MPM System — Tổng quan kiến trúc và vận hành
 
-> **Nguồn:** tổng hợp từ `E:\www\mpm_fe`, `E:\www\customer-macusa` và `E:\www\mpm-db`, snapshot ngày 2026-12-08.
+> **Nguồn:** tổng hợp từ `E:\www\mpm_fe`, `E:\www\customer-macusa` và `E:\www\mpm-db`, snapshot ngày 2026-12-08; **cập nhật 12-2026** theo [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md).
 >
 > **Phạm vi:** toàn bộ hệ thống MPM/HRM nội bộ MAC USA ONE — không chỉ riêng một repo.
 
@@ -77,7 +77,7 @@ flowchart LR
 ### 3.1 Luồng request
 
 1. Trình duyệt gọi `https://<fe-host>/api/<resource>` (Axios `baseURL: '/api'`).
-2. `src/middleware.ts` của Next.js đọc cookie access token, gắn `Authorization: Bearer ...`, xóa cookie khỏi header gửi upstream.
+2. **Snapshot 12-08:** `src/middleware.ts` đọc cookie access token, gắn `Authorization: Bearer ...`, xóa cookie khỏi header gửi upstream. **Cập nhật 12-2026 (#106/#1484):** cookie FE giữ `refresh_token`, `access_token` nằm trong Zustand và `axiosPrivate` tự gắn Bearer; middleware chỉ kiểm tra cookie session, backend ngừng set refresh cookie.
 3. `next.config.ts` rewrite `/api/:path*` sang `NEXT_PUBLIC_API_URL`.
 4. Laravel xác thực bằng Passport guard `api`, xử lý qua Controller → FormRequest → Service → Repository → Resource.
 5. Response JSON theo envelope `{ success, message, data, ... }`.
@@ -206,7 +206,7 @@ sequenceDiagram
     FE-->>U: Vào /projects
 ```
 
-- Access token cookie do FE quản lý; refresh token cookie do API set và được BFF chuyển tiếp (host-only, HttpOnly, SameSite=None khi HTTPS).
+- Access token cookie do FE quản lý; refresh token cookie do API set và được BFF chuyển tiếp (host-only, HttpOnly, SameSite=None khi HTTPS). **Cập nhật 12-2026 (#106/#1484):** cookie FE giờ giữ `refresh_token`, access token nằm trong Zustand, backend ngừng set refresh cookie. Chi tiết: [mục 1](./mpm_business_changes_2026_12.md).
 - Access token thực tế có TTL **15 phút** ở production (2 phút ở local); cookie FE giữ tối đa 30 ngày để duy trì refresh. Refresh token sống 30 ngày.
 - Khi gặp 401, axios interceptor refresh **single-flight** trong tab và dùng **Web Locks** để tránh nhiều tab refresh cùng lúc.
 - Refresh token bị từ chối (401/400/422) mới kết thúc phiên; lỗi mạng/5xx không đăng xuất.
@@ -259,9 +259,10 @@ sequenceDiagram
 ### 8.2 Deploy
 
 - **Frontend:** push `develop`/`main` → GitHub Actions build → rsync VPS → `pm2 reload`.
-- **Backend:** push `develop`/`main` → GitHub Actions build Vite → SSH → `git reset/pull` → `composer install` → `php artisan optimize` → `queue:restart` → reload PHP-FPM.
+- **Backend:** push `develop`/`main` → GitHub Actions build Vite → SSH → `git reset/pull` → `composer install` → `php artisan optimize` → `queue:restart` → reload PHP-FPM (từ #1466 bỏ `composer install` khi lockfile không đổi).
 - Production có **2 app backend**: main app và API app (`mpm-new-api.macusaone.com`).
 - Migration **không chạy tự động** trong workflow deploy — cần chạy tay có kiểm soát.
+- **Cập nhật 12-2026:** CI typecheck/build frontend đã bị xoá trên `develop` (#133); schedule `package:cancel-expired` tắt từ #1506; `mpm-db origin/main` dừng ở 12-11 nên migration mới chỉ trên `develop`. Xem [Nhật ký thay đổi MPM](./mpm_changelog.md).
 
 Chi tiết quy trình: [MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -321,6 +322,8 @@ Các điểm dưới đây là quan sát từ code, không phải yêu cầu s�
 
 ## 12. Đọc tiếp
 
+- [Nhật ký thay đổi MPM theo ngày](./mpm_changelog.md)
+- [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
 - [MPM Domain Model](./mpm_domain_model.md)

@@ -4,7 +4,7 @@ title: Wiki Master Index
 type: concept
 status: verified
 tags: [index, navigation]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # Wiki Master Index
@@ -33,3 +33,26 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 - [laravel_rust_guide.md](./laravel_rust_guide.md): Tổng quan, cài đặt, workflow và trade-offs của Laravel Rust (beta 2026).
 - [mpm_api_v2_reference.md](./mpm_api_v2_reference.md): Hợp đồng response, auth, rate limit và danh mục endpoint API v2.
+
+---
+
+## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-23)
+
+- [mpm_change_log.md](./mpm_change_log.md): Change Log chuẩn Keep a Changelog (Added/Changed/Fixed/Removed + Breaking & Migration Notes), áp skill `wiki-changelog`/`changelog-entry`.
+- [mpm_business_changes_2026_12.md](./mpm_business_changes_2026_12.md): Tổng hợp nghiệp vụ, API/permission/command/schema mới và cách verify theo từng domain.
+- [mpm_changelog.md](./mpm_changelog.md): Mục lục timeline, trạng thái nhánh/deploy, cách follow và rủi ro xuyên suốt giữa `mpm_fe`, `customer-macusa`, `mpm-db`.
+- [mpm_changelog_2026-12-09.md](./mpm_changelog_2026-12-09.md): Đổi kiến trúc auth, Skills/Auto-assign API, OneDrive `existingAccess`, bảng auto-assign.
+- [mpm_changelog_2026-12-10.md](./mpm_changelog_2026-12-10.md): Skills → Auto-assign settings, Website API V2, `request_group_id`, bỏ refresh cookie.
+- [mpm_changelog_2026-12-11.md](./mpm_changelog_2026-12-11.md): 14 PR frontend, `start_date` từ lịch sử, tạm tắt schedule hết hạn gói, `webs.state`.
+- [mpm_changelog_2026-12-12.md](./mpm_changelog_2026-12-12.md): Undo/redo riêng cho `MultiplePostsGrid`.
+- [mpm_changelog_2026-12-13.md](./mpm_changelog_2026-12-13.md): Nhánh chưa merge Manual Post + `DateMultiplePicker`.
+- [mpm_changelog_2026-12-14.md](./mpm_changelog_2026-12-14.md): Trigger `task.created`, đổi filter project, xoá CI workflow, Activity V2, bảng `activities`.
+- [mpm_changelog_2026-12-15.md](./mpm_changelog_2026-12-15.md): Revert/khôi phục `task.created`, System Settings API, Login PIN, `seo_id` backfill.
+- [mpm_changelog_2026-12-16.md](./mpm_changelog_2026-12-16.md): Client portal scoped token, deadline reasons, custom field types, auto-assign theo nhóm.
+- [mpm_changelog_2026-12-17.md](./mpm_changelog_2026-12-17.md): Ads Management API + migration, `task_reasons`, Post `ADS`, PIN/token tables.
+- [mpm_changelog_2026-12-18.md](./mpm_changelog_2026-12-18.md): URL get-information trả frontend, lịch sử deadline/Activity.
+- [mpm_changelog_2026-12-19.md](./mpm_changelog_2026-12-19.md): Activity/Call Summary FE, Reason Management, `pending_payment`, website draft.
+- [mpm_changelog_2026-12-20.md](./mpm_changelog_2026-12-20.md): Nhánh nguồn của PR #143 (Ads Management), không có commit mainline.
+- [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md): Ads Management FE, responsive Get Info, `PENDING_PAYMENT`, command xoá package.
+- [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md): Hotfix package hold/resume, media sync, `transcript_text`, Manual Post BE (chưa merge).
+- [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md): Không có commit mới; trạng thái nhánh và việc tồn đọng.

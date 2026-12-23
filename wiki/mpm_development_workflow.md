@@ -4,12 +4,12 @@ title: "MPM Development Workflow — Setup, quality gate và quy trình phát tr
 type: sop
 status: draft
 tags: [mpm, sop, setup, workflow, git, ci-cd, testing]
-last_updated: 2026-12-08
+last_updated: 2026-12-23
 ---
 
 # MPM Development Workflow — Setup, quality gate và quy trình phát triển
 
-> **Mục đích:** SOP cho developer/agent làm việc với hệ thống MPM gồm `mpm_fe`, `customer-macusa` và `mpm-db`.
+> **Mục đích:** SOP cho developer/agent làm việc với hệ thống MPM gồm `mpm_fe`, `customer-macusa` và `mpm-db`. Cập nhật 12-2026: xem [mục 11](#11-cách-follownhánh-và-release) và [Nhật ký thay đổi MPM](./mpm_changelog.md).
 >
 > **Nguyên tắc:** làm theo code hiện tại và `AGENTS.md` của backend; khi không chắc, đọc source trước khi chạy lệnh có thể thay đổi dữ liệu.
 
@@ -40,8 +40,9 @@ last_updated: 2026-12-08
 Quy ước:
 
 - `develop` = môi trường dev; `main` = production.
-- Feature branch đặt tên theo việc: `feat/package-confirm`, `fix/task-history-timezone`.
+- Feature branch đặt tên theo việc: `feat/package-confirm`, `fix/task-history-timezone` (quy ước branch được ghi vào `AGENTS.md` của backend từ #1499).
 - Không commit trực tiếp lên `main`; tạo PR.
+- **Thực tế 12-2026:** luôn đối chiếu `origin/*` (local `main` có thể tụt hậu); `mpm_fe develop` hơn `origin/main` 13 commit và #141 chỉ có trên `origin/main`; `mpm-db origin/main` dừng ở 12-11, mọi migration mới chỉ trên `develop`. Xem [mục 11](#11-cách-follownhánh-và-release).
 
 ---
 
@@ -493,7 +494,29 @@ Quy tắc:
 
 ---
 
-## 11. Bảo trì tài liệu
+## 11. Cách follow nhánh và release
+
+| Repo | Nguồn chuẩn | Ghi chú 12-2026 |
+|------|-------------|-----------------|
+| `mpm_fe` | `origin/main` (prod), `origin/develop` (dev) | `develop` hơn `origin/main` 13 commit; #141 chỉ trên `origin/main` |
+| `customer-macusa` | `origin/main` (hotfix), `origin/develop` (feature) | Hotfix `pending_payment` vào `main` trước rồi merge ngược |
+| `mpm-db` | `origin/develop` | `origin/main` dừng ở 12-11; migration mới chỉ trên `develop` |
+
+Quy trình follow: `git fetch --prune` → đọc `git log origin/main origin/develop --date=short --since=<ngày cuối>` → `git show --stat` + diff thực tế (subject có thể sai) → phân loại `main` / `develop` / `chưa merge` → ghi vào [Nhật ký thay đổi MPM](./mpm_changelog.md) và [Nghiệp vụ & thay đổi chi tiết](./mpm_business_changes_2026_12.md).
+
+**Cảnh báo quality gate 12-2026:** PR #133 đã xoá `.github/workflows/ci.yml` trên `develop` của `mpm_fe` → không còn `pnpm typecheck`/`pnpm build` tự động trên PR. Phải chạy thủ công cả 3 lệnh trước khi merge/deploy:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+**Command ghi/xoá dữ liệu cần `--dry-run` + backup:** `package:delete-project-packages`, `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise`, `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`.
+
+---
+
+## 12. Bảo trì tài liệu
 
 - Code thay đổi hợp đồng API → cập nhật [MPM API v2 Reference](./mpm_api_v2_reference.md).
 - Schema/domain thay đổi → cập nhật [MPM Domain Model](./mpm_domain_model.md).
@@ -503,8 +526,10 @@ Quy tắc:
 
 ---
 
-## 12. Đọc tiếp
+## 13. Đọc tiếp
 
+- [Nhật ký thay đổi MPM](./mpm_changelog.md)
+- [MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026](./mpm_business_changes_2026_12.md)
 - [MPM System Overview](./mpm_system_overview.md)
 - [MPM Frontend Architecture](./mpm_frontend_architecture.md)
 - [MPM Backend Architecture](./mpm_backend_architecture.md)
