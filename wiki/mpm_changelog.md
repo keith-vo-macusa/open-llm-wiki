@@ -93,7 +93,9 @@ Local `main` của cả 3 repo đều có thể tụt hậu `origin/main` → lu
 
 Trong kỳ 2026-12-09 → 12-23: `mpm_fe` #103–#153, `customer-macusa` #1452–#1577, `mpm-db` #130–#147, `wpm` #616–#623. Ngày tính theo **commit date**, không phải ngày merge.
 
-> **Tự động hoá:** job `MPM wiki hourly changelog sync` (`aut_2a1293bca001gP2a28yjVMvGiU`, mỗi 1 giờ, `Asia/Bangkok`) fetch 5 repo, bỏ qua nếu không có commit mới trên `origin/main`/`origin/develop`, ngược lại cập nhật nhật ký + [Change Log](./mpm_change_log.md), chạy `check_docs.py` rồi tự commit/push. Có thể tạm dừng qua automation `pause`.
+> **Tự động hoá (local, đang tạm dừng):** job `MPM wiki hourly changelog sync` (`aut_2a1293bca001gP2a28yjVMvGiU`, mỗi 1 giờ, `Asia/Bangkok`) fetch 5 repo, bỏ qua nếu không có commit mới trên `origin/main`/`origin/develop`, ngược lại cập nhật nhật ký + [Change Log](./mpm_change_log.md), chạy `check_docs.py` rồi tự commit/push. Có thể tạm dừng qua automation `pause`.
+>
+> **Tự động hoá (cloud, GitHub Actions):** `.github/workflows/mpm-wiki-sync.yml` + `scripts/sync_mpm_changelog.py` chạy cron `0 * * * *` (UTC) hoặc `workflow_dispatch`, dùng AI API OpenAI-compatible (mặc định OpenCode: `AI_BASE_URL=https://opencode.ai/zen/v1`, `AI_MODEL=opencode-go/hy4-flash`) để đọc diff thực tế và cập nhật wiki, sau đó validate bằng `check_docs.py` rồi commit/push. Cần 2 secret: `AI_API_KEY` (key OpenCode) và `MPM_REPOS_TOKEN` (PAT đọc 5 repo private); có thể đổi `AI_BASE_URL`/`AI_MODEL`/`AI_API_FORMAT` qua repository variables. Không lưu key trong repo.
 
 ### 4.3 Đọc theo mục đích
 

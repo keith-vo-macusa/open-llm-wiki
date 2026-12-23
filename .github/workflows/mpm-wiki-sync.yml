@@ -1,0 +1,40 @@
+name: MPM Wiki Hourly Sync
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: mpm-wiki-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Sync MPM changelog into wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      AI_API_KEY: ${{ secrets.AI_API_KEY }}
+      AI_BASE_URL: ${{ vars.AI_BASE_URL || 'https://opencode.ai/zen/v1' }}
+      AI_MODEL: ${{ vars.AI_MODEL || 'opencode-go/hy4-flash' }}
+      AI_API_FORMAT: ${{ vars.AI_API_FORMAT || 'openai' }}
+      MPM_REPOS_TOKEN: ${{ secrets.MPM_REPOS_TOKEN }}
+
+    steps:
+      - name: Checkout wiki
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run changelog sync
+        run: python scripts/sync_mpm_changelog.py
