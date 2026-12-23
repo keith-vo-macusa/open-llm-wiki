@@ -248,6 +248,8 @@ Public:
 | GET | `/client/{slug}/marketing/post` | Bài marketing |
 | GET | `/client/{slug}/seo` | SEO |
 
+Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_client_portal.md).
+
 ---
 
 ## 6. Task

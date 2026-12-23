@@ -10,7 +10,7 @@ This file records project-level context, domain knowledge, and user preferences 
 - **Purpose:** A clean, minimal, local-first starter template for human-AI collaborative knowledge management.
 - **Maintainer / Owner:** izhubs (https://github.com/izhubs)
 - **Target Audience:** Developers, researchers, and teams who want to build a long-term knowledge base with AI assistants.
-- **Documented system:** MPM — source repos `E:\www\mpm_fe` (Next.js), `E:\www\customer-macusa` (Laravel API), `E:\www\mpm-db` (schema/migrations).
+- **Documented system:** MPM — source repos `E:\www\mpm_fe` (Next.js), `E:\www\customer-macusa` (Laravel API), `E:\www\mpm-db` (schema/migrations), `E:\www\clients-macusaone` (Next.js client portal), `E:\www\wpm` (Laravel web ops, shared DB).
 - **Mandatory external skill catalog:** `E:\www\agentic-awesome-skills` (AAS v20.1.0, 2.872+ skills; ~344 MB, không copy toàn bộ vào repo). Theo `AGENTS.md` §3.4, mọi task/câu hỏi đều phải tìm và dùng skill phù hợp (`risk: safe|none`) từ catalog, nêu tên skill đã dùng; fallback offline là các skill đã mirror trong `.agent/skills/`.
 
 ---
