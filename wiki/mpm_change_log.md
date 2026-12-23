@@ -26,7 +26,7 @@ last_updated: 2026-12-23
 - **Permissions:** Renamed `skills.*` → `task-skills.*`; added `task-auto-assign-settings.*`, `websites.quick-login.*`, `system-settings.*`, `ads-management.*`. (#108, #1471, #1527, #1534) `[main/develop]` — *Migration:* reseed permissions and run `permission:cache-reset`.
 - **Project filters:** Replaced `has_seo_service` with `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`. (#127) `[main]` — *Migration:* update saved views and API clients.
 - **Reasons API:** Merged `/priority-reasons` into `/task-reasons`; `DELETE` dropped `type`; tasks now use `deadline_reason_id`. (#139, #142, #1540, #1550) `[develop]` — *Migration:* update clients and run `task:backfill-deadline-change-reason`.
-- **Package schedule:** Disabled daily `package:cancel-expired` (#1506), then **re-enabled at 02:00** to sweep stuck/legacy expired slots into `pending_payment` without AM notifications. (#1578) `[main]` — *Migration:* expired slots now auto-transition on `main`; `develop` still has the schedule commented out.
+- **Package schedule:** Disabled daily `package:cancel-expired` (#1506), then **re-enabled at 02:00** to sweep stuck/legacy expired slots into `pending_payment` without AM notifications. (#1578, `0a1e142a3`) `[main/develop]` — *Migration:* expired slots now auto-transition on both branches.
 - **Invoice required:** Purchase and renew APIs now require `invoice_link` or `invoice_file` (`required_without`). (#1580) `[main]` — *Migration:* clients must send an invoice link or file or receive 422.
 - **Activity media storage:** Moved activity recordings/transcripts from File Manager items to Spatie Media Library; added 4 `activities.*` permissions and `POST .../activities/files`. (#1582) `[develop]` — *Migration:* reseed permissions, update FE upload flow, migrate existing file links.
 - **Schema split:** `mpm-db origin/main` stopped at 12-11; new tables live only on `develop`. (#138–#144) `[develop]` — *Migration:* `2026_12_16_140948` conflicts with parent-child auto-assign design; PR #142 aborts if settings rows exist.
@@ -71,6 +71,7 @@ last_updated: 2026-12-23
 - Added `PENDING` to `TaskBoardTab` enum on the backend. (#1579) `[main]`
 - Added `POST /projects/{projectId}/activities/files`, `ActivityMediaResource`, and `activities.index|create|show|update` permissions. (#1582) `[develop]`
 - Added caller avatar (`UserAvatarResource`) to `ActivityResource`. (#1583, #1584) `[develop]`
+- Removed `confirm_remove_services` gate; omitted activity services with content are now deleted automatically. (#1585) `[develop]`
 
 ### Changed
 

@@ -366,7 +366,7 @@ Job phải **idempotent**, có `$tries`/`$backoff`; không dispatch trong transa
 | `passport:purge` | daily | Dọn token hết hạn |
 | `task:auto-assign` | **21:00 `Asia/Ho_Chi_Minh`** | Tự gán task đêm theo skills + nhân sự online (#1470) |
 
-**Cập nhật 12-2026:** schedule `package:cancel-expired` (02:00 daily) tạm tắt từ #1506, **đã bật lại trên `origin/main`** từ #1578 (dọn slot `ACTIVE` kẹt/legacy → `pending_payment`, không gửi AM notification); trên `origin/develop` vẫn comment-out. Các command một lần/dữ liệu mới: `tasks:update-deadline`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `task:backfill-deadline-change-reason`, `activity-log:clean-noise`, `project:export-overview`, `onedrive:convert-posted-shares-to-existing-access`, `package:delete-project-packages` (xoá dữ liệu), `PruneClientPortalTokensCommand`. Luôn chạy `--dry-run` + backup trước.
+**Cập nhật 12-2026:** schedule `package:cancel-expired` (02:00 daily) tạm tắt từ #1506, **đã bật lại từ #1578** (dọn slot `ACTIVE` kẹt/legacy → `pending_payment`, không gửi AM notification) và có trên cả `origin/main` lẫn `origin/develop` qua merge `0a1e142a3`. Các command một lần/dữ liệu mới: `tasks:update-deadline`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `task:backfill-deadline-change-reason`, `activity-log:clean-noise`, `project:export-overview`, `onedrive:convert-posted-shares-to-existing-access`, `package:delete-project-packages` (xoá dữ liệu), `PruneClientPortalTokensCommand`. Luôn chạy `--dry-run` + backup trước.
 
 ---
 

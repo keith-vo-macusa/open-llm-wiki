@@ -45,7 +45,7 @@ last_updated: 2026-12-23
 
 ## 4. Điểm cần lưu ý
 
-- Schedule `package:cancel-expired` lúc này vẫn tắt từ [12-11](./mpm_changelog_2026-12-11.md); đã bật lại trên `origin/main` ngày [12-23](./mpm_changelog_2026-12-23.md) qua #1578.
+- Schedule `package:cancel-expired` lúc này vẫn tắt từ [12-11](./mpm_changelog_2026-12-11.md); đã bật lại ngày [12-23](./mpm_changelog_2026-12-23.md) qua #1578 + merge `0a1e142a3`, hiện bật trên cả `main` và `develop`.
 - `hotfix/package-resume-pending-payment` (`25ac77572`) **đã merge** vào `origin/main` qua #1574; phần mở rộng cho toàn bộ kết quả renew tiếp tục ở #1577 ngày [12-23](./mpm_changelog_2026-12-23.md).
 
 ---

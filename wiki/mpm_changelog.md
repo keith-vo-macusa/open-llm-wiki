@@ -33,7 +33,7 @@ last_updated: 2026-12-23
 | 2026-12-20 | Chỉ có nhánh nguồn của PR #143 (Ads Management) | [mpm_changelog_2026-12-20.md](./mpm_changelog_2026-12-20.md) |
 | 2026-12-21 | Ads Management FE (#143–#148), PIN reset, `web_id` trên task, responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
-| 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media library (#1582–#1584), ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
+| 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 
 ---
 
@@ -42,7 +42,7 @@ last_updated: 2026-12-23
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
 | `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `3e24401` (12-23, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop`; local `main` thua nhiều commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `0e8eaa36b` (12-23, #1581) | `68269c137` (12-23, #1584) | `main` hơn #1578–#1581; `develop` mang #1575/#1576/#1582–#1584 nhưng chưa merge main nên schedule vẫn tắt |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `0e8eaa36b` (12-23, #1581) | `0a1e142a3` (12-23, merge `main`) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `8d6f8ee` (12-22, #147) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `4699b6a2` (12-23, #623) | `13c85312` (12-21, #620) | `main` hơn #622/#623 (business hours ↔ `<br>`, push web-info, import web page content, GMB map link) |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -53,7 +53,7 @@ last_updated: 2026-12-23
 
 1. **Đổi hợp đồng xác thực (12-09 / 12-10):** cookie HttpOnly giờ chứa `refresh_token`, `access_token` nằm trong zustand; backend ngừng set refresh cookie (`AuthCookie` bị xoá), `RefreshTokenRequest` đọc `refresh_token` từ body; middleware Next không còn tự gắn `Bearer`. Xem [2026-12-09](./mpm_changelog_2026-12-09.md) và [2026-12-10](./mpm_changelog_2026-12-10.md).
 2. **CI frontend bị gỡ (12-14):** `ff91431` (#133, `develop`) xoá `.github/workflows/ci.yml` → không còn `pnpm typecheck`/`pnpm build` trên PR, trong khi #140/#143 thêm ~8.000 dòng. Nên khôi phục quality gate trước khi đưa `develop` lên `main`.
-3. **Chuỗi `pending_payment` & daily sweep (12-11 → 12-23):** slot hết hạn chuyển từ `CANCELLED` sang `PENDING_PAYMENT`; schedule `package:cancel-expired` (02:00) tạm tắt từ #1506 và **đã bật lại trên `origin/main`** qua #1578 (không gửi AM notification, chỉ expire period/slot + sync project status), nhưng `origin/develop` vẫn comment-out; #1571–#1574/#1577/#1580 và FE #154 đã lên `main`. Từ 12-23 purchase/renew API cũng bắt buộc `invoice_link` hoặc `invoice_file` (#1580).
+3. **Chuỗi `pending_payment` & daily sweep (12-11 → 12-23):** slot hết hạn chuyển từ `CANCELLED` sang `PENDING_PAYMENT`; schedule `package:cancel-expired` (02:00) tạm tắt từ #1506 và **đã bật lại qua #1578, hiện bật trên cả `main` và `develop`** (`0a1e142a3`; không gửi AM notification, chỉ expire period/slot + sync project status); #1571–#1574/#1577/#1580/#1581 và FE #154 đã lên `main`. Từ 12-23 purchase/renew API bắt buộc `invoice_link` hoặc `invoice_file` (#1580), và mọi user có quyền xem project được xác nhận hoá đơn (#1581).
 4. **Chuỗi revert:** `task.created` + `TemplateVariableTextarea` bị revert rồi khôi phục (#134→#135→#136, net effect: bật); URL get-information trả frontend → revert → double-revert (#1555→#1558→#1563, net effect: trả URL frontend); filter task #1467→#1468→#1469; share `existingAccess` #1454→#1455 rồi làm lại #1457–#1466.
 5. **Hợp đồng API/permission đổi nhiều:** `/priority-reasons` → `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` thay reason text, `skills.*` → `task-skills.*`, `task-auto-assign-settings.*`, `has_seo_service` → `has_seo_web_service`/`has_seo_map_service`/`has_pos_service`, `websites.quick-login.admin|tech`, `ads-management.index|create|update`, `system-settings.*`, `ProjectStatus::PENDING_PAYMENT`, `PostType::ADS`. Cần đối chiếu FE/BE trước deploy.
 6. **Schema & migration rủi ro:** PR #142 (`18e4467`) chặn chạy nếu `task_type_auto_assign_settings` đã có dòng; migration `140948` xung đột thiết kế với unique toàn cục `task_type_id`; chuỗi rename deadline reason `021034`→`084242`→`084243`→`085136` phải chạy liên tục; `mpm-db` `origin/main` đang bỏ lỡ toàn bộ migration từ 12-14. Chi tiết trong [2026-12-16](./mpm_changelog_2026-12-16.md).

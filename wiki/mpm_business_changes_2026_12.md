@@ -105,7 +105,7 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | Thay đổi | PR / ngày | Trạng thái |
 |----------|-----------|------------|
 | Thêm `SubscriptionStatus::PENDING_PAYMENT`, `ProjectStatus::PENDING_PAYMENT`; `PackageExpiryService` chuyển slot hết hạn sang `pending_payment` thay `cancelled`; `SubscriptionSyncService` dẫn xuất status/label dự án | BE #1505 (12-11, `develop`) → #1564 (`main`, 12-21); FE `a98be70`/`9236cc1` (12-19) | `main` |
-| Schedule `package:cancel-expired` (02:00 hằng ngày): tạm dừng #1506 → **bật lại #1578** để dọn slot `ACTIVE` kẹt/legacy (expire period, slot → `pending_payment`, sync project status; **không gửi AM notification** trên `main`) | BE #1506 (12-11), #1578 (12-23) | bật trên `origin/main`; `origin/develop` vẫn comment-out |
+| Schedule `package:cancel-expired` (02:00 hằng ngày): tạm dừng #1506 → **bật lại #1578** để dọn slot `ACTIVE` kẹt/legacy (expire period, slot → `pending_payment`, sync project status; **không gửi AM notification**) | BE #1506 (12-11), #1578 + merge `0a1e142a3` (12-23) | bật trên cả `origin/main` và `origin/develop` |
 | Bắt buộc `invoice_link` **hoặc** `invoice_file` khi mua/gia hạn qua API (`required_without`) + feature test | BE #1580 (12-23) | `origin/main` |
 | FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23), merge `3e24401` | `origin/main` + `origin/develop` |
 | Xác nhận hoá đơn: mọi user có quyền xem project (kể cả `show-any`) được `confirmInvoice`/`confirmAllInvoices`, không chỉ AM | BE #1581 (12-23) | `origin/main` |
@@ -161,7 +161,7 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | API BE | Module Activity V2 (45 file): `/api/v2/projects/{projectId}/activities`, `ActivityApiController`/`ActivityService`/`ActivityResource`, `UsZipTimezoneLookup`; cho phép dán `transcript_text` (#1531) rồi lưu thẳng vào `activities.transcript_text` (#1565); payload `recording`/`transcript` gồm `name`/`mime_type`/`url`/`download_url`, bỏ endpoint `POST .../callback` và `POST .../files` (#1560); `attachFileViewUrls()` lấy SharePoint view URL qua Graph (lỗi chỉ log warning). | BE #1513, #1531, #1560, #1565, #1568–#1570 |
 | FE | Module Activity/Call Summary (65 file, ~4.900 dòng): `/projects/{id}/activities`, `customer-recap/send`, tab `activity-list` → đổi nhãn `Call Summary`, `ActivityListTable`, `ScheduleSheet`, `@lakeshoretim/zip-to-timezone`, 82 key i18n. | FE #140/#142 (12-19) |
 | FE form edit & validation | #151–#153: submit edit qua `POST` multipart `_method: PATCH` + `action: 'report'`; tách mode validate `schedule` (tạo mới) / `report` (sửa: bắt buộc `call_status`, `next_action`, bỏ bắt buộc `recording`/`transcript` khi `ANSWERED`); hiện đồng thời file + `transcript_text`; preview audio/video/text, nút `Save and send recap`, map lỗi 422 file. | FE #151–#153 (12-22) |
-| BE media library & permissions | #1582 chuyển recording/transcript từ File Manager item sang **Spatie Media Library** (`ActivityFileKind`, `ActivityMediaResource`, `ActivityMediaPathGenerator`, `PendingMediaPathGenerator`), thêm `POST /api/v2/projects/{projectId}/activities/files`, gắn `media_ids` lúc create/update, 4 permission `activities.index|create|show|update`; #1583/#1584 thêm caller avatar qua `UserAvatarResource`. | BE #1582–#1584 (12-23, `develop`) |
+| BE media library & permissions | #1582 chuyển recording/transcript từ File Manager item sang **Spatie Media Library** (`ActivityFileKind`, `ActivityMediaResource`, `ActivityMediaPathGenerator`, `PendingMediaPathGenerator`), thêm `POST /api/v2/projects/{projectId}/activities/files`, gắn `media_ids` lúc create/update, 4 permission `activities.index|create|show|update`; #1583/#1584 thêm caller avatar qua `UserAvatarResource`; #1585 bỏ `confirm_remove_services` (xoá dịch vụ có nội dung tự động khi bị bỏ khỏi payload). | BE #1582–#1585 (12-23, `develop`) |
 
 ### 6.2 OneDrive share & File Manager
 
@@ -201,7 +201,7 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 
 ## 9. Rủi ro vận hành cần nhớ
 
-1. **Schedule `package:cancel-expired` đã bật lại trên `origin/main`** (#1578, 02:00, không gửi AM notification) nhưng **vẫn tắt trên `origin/develop`** → cần merge `main` → `develop` để đồng bộ; purchase/renew giờ từ chối 422 nếu thiếu cả `invoice_link` lẫn `invoice_file` (#1580).
+1. **Schedule `package:cancel-expired` đã bật lại** (#1578, 02:00, không gửi AM notification) trên cả `main` và `develop` (`0a1e142a3`) → expired slot tự chuyển `pending_payment` hằng ngày; purchase/renew từ chối 422 nếu thiếu cả `invoice_link` lẫn `invoice_file` (#1580).
 2. **CI frontend bị xoá** (#133, `develop`) → không còn `pnpm typecheck`/`pnpm build` trên PR.
 3. **Migration `mpm-db` chỉ cập nhật `origin/main` đến 12-11**; toàn bộ schema mới nằm trên `develop`, trong đó `140948` xung đột thiết kế auto-assign và PR #142 chặn khi bảng đã có dòng.
 4. **Command ghi/xoá dữ liệu:** `package:delete-project-packages`, `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise`, `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` + backup.

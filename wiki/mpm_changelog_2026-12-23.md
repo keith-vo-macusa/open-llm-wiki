@@ -35,6 +35,8 @@ last_updated: 2026-12-23
 - **`4aad247c3` · PR #1582 (`561f0c661`) · `origin/develop`** — Chuyển file ghi âm/transcript của Activity từ File Manager item sang **Spatie Media Library**: `ActivityFileKind` (`recording`/`transcript`), `ActivityFileConstant`, `ActivityMediaResource`, `UploadActivityFileRequest`, route mới `POST /api/v2/projects/{projectId}/activities/files` (`uploadFile`), path generator OneDrive `ActivityMediaPathGenerator`/`PendingMediaPathGenerator`, `ActivityPolicy`, 4 permission `activities.index|create|show|update` + seeder; cho phép gắn `media_ids` khi tạo/sửa activity (25 file, ~1.200 dòng, kèm test).
 - **`108b40cc7` · PR #1583 (`026e3ef87`) · `origin/develop`** — `ActivityResource` bổ sung avatar của caller.
 - **`6773dc5dc` · PR #1584 (`68269c137`) · `origin/develop`** — Đổi caller avatar sang `UserAvatarResource` và eager-load đúng repository + test.
+- **`23bb266c3` · PR #1585 (`c13420860`) · `origin/develop`** — Bỏ yêu cầu `confirm_remove_services`: khi cập nhật Activity, dịch vụ có nội dung bị bỏ khỏi payload `services` sẽ tự động xoá thay vì trả 422; xoá `ActivityService::hasContent()`, `confirmRemove` trong `syncServices()` và cập nhật test.
+- **`0a1e142a3` · merge `origin/main` → `origin/develop` · develop** — Đưa #1578–#1581 vào `develop`; **schedule `package:cancel-expired` (02:00) giờ bật trên cả `main` lẫn `develop`**.
 
 ## 3. `mpm-db` (Schema & command)
 
@@ -57,7 +59,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `f9fa23f` (23/12, #154) | `3e24401` (23/12, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop` |
-| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `68269c137` (23/12, #1584) | `main` hơn #1578–#1581; `develop` mang #1575/#1576/#1582–#1584 nhưng chưa merge main nên schedule vẫn comment-out |
+| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `0a1e142a3` (23/12, merge `main`) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585; schedule bật trên cả hai nhánh |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -68,7 +70,7 @@ Các commit này đã lên `origin/main` và được merge vào `origin/develop
 2. Đối chiếu hợp đồng FE `develop` (#144–#153) với BE `develop` trước merge: `web_id`, `/package-warnings`, login PIN reset, cấu trúc auto-assign settings, `action: 'report'` khi edit Activity.
 3. Rà soát rủi ro BE #1575 (bỏ `can('view', $project)` khi tạo ads package) và #1576 (job tự tạo `ProjectAdsPackage` lúc 00:00 ngày 1, phụ thuộc catalog MAIN/DIGITAL active).
 4. Xem lại `mpm-db` `2026_12_16_140948` (xung đột unique auto-assign) trước khi đưa migration lên `main`; khôi phục CI frontend (#133).
-5. Merge `origin/main` → `origin/develop` cho `customer-macusa` (#1578–#1581) để đồng bộ schedule `package:cancel-expired`, yêu cầu hoá đơn và quyền xác nhận hoá đơn; `mpm_fe` đã xong (#154/#141 qua `3e24401`).
+5. `mpm_fe` (#154/#141 qua `3e24401`) và `customer-macusa` (#1578–#1581 qua `0a1e142a3`) đã đồng bộ `main` → `develop`; còn lại cần đối chiếu #1534/#1575/#1576/#1582–#1585 (media library, permission `activities.*`, bỏ `confirm_remove_services`) trước đưa `develop` lên production.
 6. FE #151–#153 cần cập nhật theo BE #1582: upload file Activity qua `POST .../activities/files` + gắn `media_ids`, và seed 4 permission `activities.*`.
 
 ---
