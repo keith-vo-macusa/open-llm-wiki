@@ -283,7 +283,7 @@ cancelled   → (terminal)
 | `extra_fields` | JSONB định nghĩa form động |
 | `subtask_templates` | JSONB mẫu subtask tự sinh |
 | `default_title`, `default_deadline_days`, `default_assignees`, `default_assigning_group_id`, `hidden_fields`, `auto_complete_parent` | Rule mặc định |
-| `hide_website` | `boolean default(false)`, sau `hide_attachment`; ẩn field website trên form task (`mpm-db` #148, BE #1587, `develop`) |
+| `show_website` | `boolean default(false)`, sau `hide_attachment`; **hiện field website trên form task** — thay `hide_website` bằng đảo giá trị `NOT hide_website` (`mpm-db` #150, BE #1595, `develop`) |
 
 Task type của Daily Post không phải cột `task_types`; cấu hình qua `config/task.php` (env `TASK_DAILY_POST_TASK_TYPE_ID`, mặc định 80).
 

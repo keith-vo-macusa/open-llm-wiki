@@ -268,6 +268,7 @@ Modules/
 
 - **TemplateImporter**: import page Elementor từ website nguồn sang website đích; yêu cầu cả hai web có Mac Menu license active; hỗ trợ site settings, colors, image state.
 - **MacMenuImport**: parse CSV menu → JSON categories/items; import vào Mac Menu Engine qua endpoint WordPress `wp-json/mac-menu/v1/import/json?auth_key=...`.
+- **MAC Menu editor/export (PR #624, 24/12, `main` → `develop` #625):** `sortCategoriesById()` / `sortMacMenuRowsByCategoryId()` sắp category theo **`id` tăng dần** trên tab Editor (Handsontable) và **CSV export**; Edit/Preview vẫn sort theo `order`. Export gọi `syncActiveViewToState()` trước khi lấy rows.
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 

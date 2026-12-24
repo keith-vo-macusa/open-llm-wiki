@@ -297,7 +297,7 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | GET | `/task-types/assignees/users` | User assignee |
 | GET | `/task-types/assignees/groups` | Group assignee |
 
-> **Payload V1/V2 (`develop`, #1587):** `POST`/`PUT`/`PATCH` `/task-types` chấp nhận `hide_website` (`nullable|boolean`, mặc định `false`) và `extra_fields.*.width` (`nullable|integer|min:0`); `TaskTypeResource` V1/V2 + `/task-types/{id}/form-config` trả `hide_website`. Cột DB `task_types.hide_website` thêm qua `mpm-db` #148.
+> **Payload V1/V2 (`develop`, #1587/#1595):** `POST`/`PUT`/`PATCH` `/task-types` chấp nhận **`show_website`** (`nullable|boolean`, mặc định `false`; **đã thay `hide_website` với giá trị đảo** qua #1595) và `extra_fields.*.width` (`nullable|integer|min:0`); `TaskTypeResource` V1/V2 + `/task-types/{id}/form-config` trả `show_website`. DB: `mpm-db` #148 thêm `hide_website`, #150 rename đảo sang `show_website`. FE #157 gửi `show_website`, `extra_fields[].width` (1–4, mặc định 4) và `show_process` cho `MAC_MENU`.
 
 ### 6.3 Dashboard
 
@@ -540,6 +540,11 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | GET | `/roles/{role}` | Chi tiết |
 | PUT/PATCH | `/roles/{role}` | Sửa |
 | DELETE | `/roles/{role}` | Xóa |
+
+> **`develop`, #1592:** tên role được chuẩn hoá `UPPER_SNAKE_CASE` khi tạo/sửa; unique kiểm tra theo dạng chuẩn (bắt trùng cả seed có dấu cách như `MEDIA MANAGER`); role seed `UserRole::SUPER_ADMIN` bị chặn xem/sửa/xoá qua `findById()` (403). `GET /users/options` hỗ trợ `group` (FE #158 dùng `group=PERFORMANCE&roles[]=PERFORMANCE`).
+
+| Method | Path | Mô tả |
+|--------|------|-------|
 | GET | `/permissions` | Toàn bộ permission |
 | GET | `/permissions/me` | Permission của user hiện tại |
 
@@ -661,7 +666,7 @@ Auth n8n: middleware `n8n.auth` (token cấu hình trong `config/services.php`).
 | Auth | `POST /api/v2/auth/refresh` | Nhận `refresh_token` **trong body**; backend **không còn set refresh cookie** (#1484) | `main` |
 | Skills | `/api/v2/skills` CRUD, `/skills/options`, `PUT /users/{id}/skills`, `PUT /users/skills/bulk` | Quản lý kỹ năng và gán hàng loạt (#1470/#1480–#1492) | `main` |
 | Auto-assign | `/api/v2/task-auto-assign-settings` CRUD | Cấu hình tự gán task theo nhóm/skill (#1470/#1533) | `main` |
-| Website | `GET /projects/{id}/websites`, `GET /websites/{id}`, `POST /websites/{id}/quick-login` | Quick login qua WPM, `can_quick_login` + log txt (#1499–#1504) | `main` |
+| Website | `GET /projects/{id}/websites`, `GET /websites/{id}`, **`PATCH /websites/{id}`**, `POST /websites/{id}/quick-login` | Quick login qua WPM, `can_quick_login` + log txt (#1499–#1504); `PATCH` cập nhật web design (`color_template`, `web_layout`, `menu_web`, `content`, `web_page_content`) theo field permission `projects.info.edit` + `ActivityLogTrait`/`SUBJECT_WEB` (#1586, #1591, `mpm-db` #149) | `main` / `develop` (`PATCH` chỉ `develop`) |
 | Request Group | `GET /request-groups/{id}/meta` | Meta packages/addons/invoice_link/auto_renew/crm_url (#1479) | `main` |
 | System Settings | `/api/v2/system-settings` (index/store/show/update/destroy) | Cấu hình hệ thống (#1527) | `main` |
 | Reasons | `/api/v2/task-reasons` (thay `/priority-reasons`), `/task-deadline-reasons`, `DELETE /task-reasons/{id}` bỏ param `type` | Gom priority/deadline; `deadline_reason_id` trên task (#1540/#1550), `mpm-db` #145 gộp bảng | `develop` |

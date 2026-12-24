@@ -42,6 +42,9 @@ last_updated: 2026-12-24
 - **Dual Price Rate location:** Moved `dp_rate_amount`/`dp_rate_unit` from Web & Design to Core Info form and `UpdateCoreInfoRequest`. (#155) `[develop]` — *Migration:* verify field permissions and update clients sending update-core-info payload.
 - **Activity upload limits removed:** Dropped 500 MB cap, extension/MIME whitelist, and `ActivityFileConstant`; pending files now use `activity_pending_attachments`. (#1588) `[develop]` — *Migration:* enforce size/type limits at PHP or proxy and clean abandoned pending media.
 - **Ads package resolution:** Replaced digital subscription/label matching with `digitalPackageLetter()` mapped to active MAIN catalog `code`; max one row per project/month. (#1589) `[develop]` — *Migration:* seed matching DIGITAL MAIN codes and include `PENDING_PAYMENT` projects.
+- **Task type website flag renamed:** Replaced `hide_website` with inverted `show_website` (`default(false)`) across V1/V2 APIs, `form-config`, and DB. (#1595, `mpm-db` #150) `[develop]` — *Migration:* flip boolean values, drop `hide_website`, update clients; run #148 then #150 in order.
+- **Website design API & column:** Added `PATCH /api/v2/websites/{id}` and nullable JSON `webs.web_page_content` plus `ActivityLogTrait` history. (#1586, #1591, `mpm-db` #149) `[develop]` — *Migration:* run migration, then `website:backfill-web-page-content` from `projects.web_page_content`.
+- **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
 
 ### Added
 
@@ -79,7 +82,10 @@ last_updated: 2026-12-24
 - Added multi-file Activity recording/transcript upload with progress, retry, and removal. (#155) `[develop]`
 - Added inline customer creation from the Activity call detail combobox. (#155) `[develop]`
 - Added `empty`/`footer` keyword-aware slots to `ComboboxSelect` and `ComboboxMultiSelect`. (#155) `[develop]`
-- Added `task_types.hide_website` column and `extra_fields.*.width` validation to Task Type APIs V1/V2. (#1587, `mpm-db` #148) `[develop]`
+- Added `task_types.show_website` (renamed from `hide_website`) and `extra_fields.*.width` to Task Type APIs V1/V2. (#1587, #1595, `mpm-db` #148/#150) `[develop]`
+- Added `PATCH /api/v2/websites/{id}` for web design fields and `website:backfill-web-page-content` command. (#1586, #1591, `mpm-db` #149) `[develop]`
+- Added 4-column extra-field layout, `Mention` token picker, and `show_process` for `MAC_MENU` fields. (#157) `[develop]`
+- Added `group` filter to `UserSelect`/`useUserOptions` for `PERFORMANCE` user lists. (#158) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -117,6 +123,9 @@ last_updated: 2026-12-24
 - Changed monthly ads generation to include `PENDING_PAYMENT` projects. (#1589) `[develop]`
 - Changed `MultiplePostsGrid` clipboard handling to escape/align mapped fields and preserve line breaks. (#156) `[develop]`
 - Changed Activity media removal to detach into `detached` collection and allow re-attaching same ID. (#1590) `[develop]`
+- Changed `SubscriptionSyncService::deriveProjectDates()` so `end_date` follows pending-payment and closed slots. (#1593) `[main/develop]`
+- Changed `RoleApiController` to `RoleService` and normalized role names on create/update. (#1592) `[develop]`
+- Changed MAC Menu Editor/CSV export to sort categories by `id`, leaving Edit/Preview by `order`. (#624) `[wpm main/develop]`
 
 ### Fixed
 
@@ -141,6 +150,9 @@ last_updated: 2026-12-24
 - Fixed inactive task attachment Remove button and deduplicated `media_ids` from `file.id`. (#155) `[develop]`
 - Fixed initial task tab filters by resolving structural defaults without delayed URL sync. (#155) `[develop]`
 - Fixed Activity edit page title to include `activityId` and refresh instead of redirecting. (#155) `[develop]`
+- Fixed role creation accepting canonical duplicates of spaced seed role names. (#1592) `[develop]`
+- Fixed stale project `end_date` when expired slots move to `pending_payment`. (#1593) `[main]`
+- Fixed ads performance user selection to filter by `PERFORMANCE` role and group. (#158) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
