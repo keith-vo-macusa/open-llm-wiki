@@ -116,6 +116,7 @@ last_updated: 2026-12-24
 - Changed Ads create and monthly generation to resolve DIGITAL packages from catalog code. (#1589) `[develop]`
 - Changed monthly ads generation to include `PENDING_PAYMENT` projects. (#1589) `[develop]`
 - Changed `MultiplePostsGrid` clipboard handling to escape/align mapped fields and preserve line breaks. (#156) `[develop]`
+- Changed Activity media removal to detach into `detached` collection and allow re-attaching same ID. (#1590) `[develop]`
 
 ### Fixed
 

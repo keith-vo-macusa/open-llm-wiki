@@ -9,7 +9,7 @@ last_updated: 2026-12-24
 
 # Nhật ký thay đổi MPM — 2026-12-24
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Trang ghi 2 đợt fetch ngày 24/12: **đợt 1** `mpm_fe` #155 (`3d91ba6`); **đợt 2** `mpm_fe` #156 (`4fbab8b`), `customer-macusa` #1587/#1588/#1589 (`2563bac7f`), `mpm-db` #148 (`35e74b0`). `wpm` và `clients-macusaone` không đổi. Mọi nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Trang ghi 3 đợt fetch ngày 24/12: **đợt 1** `mpm_fe` #155 (`3d91ba6`); **đợt 2** `mpm_fe` #156 (`4fbab8b`), `customer-macusa` #1587/#1588/#1589 (`2563bac7f`), `mpm-db` #148 (`35e74b0`); **đợt 3** `customer-macusa` #1590 (`fe04d70ee`). `wpm` và `clients-macusaone` không đổi. Mọi nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -72,7 +72,14 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 
 - Migration `2026_12_23_000000_add_hide_website_to_task_types_table.php`: thêm `task_types.hide_website` boolean `default(false)` sau `hide_attachment`, có guard `hasTable`/`hasColumn`; `down()` drop column. Khớp BE #1587. `origin/main` vẫn `ce2fe30` (11/12).
 
-### 2.4 Các repo còn lại
+### 2.4 Đợt 3 — `customer-macusa` `fe04d70ee` · PR #1590 (`264a0dd9a`) · `origin/develop`
+
+- **Bỏ xoá file khi gỡ recording/transcript khỏi Activity:** thay vì `$media->delete()`, `ActivityService::syncMediaOfKind()` gọi `$activity->detachMedia($media)` → đổi `collection_name` sang `Activity::DETACHED_COLLECTION = 'detached'` (vẫn giữ `model_type`/`model_id` trỏ tới Activity, **không xoá row `media` lẫn file vật lý** trên disk); thêm collection `detached` dùng chung `task_media_disk`.
+- `guardAttachableMedia()` cho phép **gắn lại chính `media.id` đã detach** nếu trùng `Activity`, cùng `activity_id` và cùng `kind`; file của Activity khác vẫn bị chặn `fileAlreadyAttached()`.
+- Test cập nhật/bổ sung: thay `recording_media_ids` bằng id mới, gửi mảng rỗng, hoặc gắn lại id cũ đều giữ file tồn tại và không tạo row `pending_media`.
+- **Rủi ro:** file detached tích lũy vô hạn trên `public`/`onedrive` nếu không có job dọn; cần chính sách retention trước production.
+
+### 2.5 Các repo còn lại
 
 `wpm` (`4699b6a2` / `13c85312`) và `clients-macusaone` (`b3a3f28` / `827df9a`): **không có commit mới** trên `main`/`develop`.
 
@@ -81,7 +88,7 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `f9fa23f` (23/12, #154) | `4fbab8b` (24/12, #156) | #144–#156 chỉ trên `develop` |
-| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `2563bac7f` (24/12, #1589) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585/#1587–#1589 |
+| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `fe04d70ee` (24/12, #1590) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585/#1587–#1590 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `35e74b0` (24/12, #148) | `main` tụt 16 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -95,6 +102,7 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 5. `mpm-db` `origin/main` vẫn dừng 12-11; migration `2026_12_16_140948` xung đột unique auto-assign chưa xử lý; migration #148 (`hide_website`) chỉ mới trên `develop`.
 6. Rà soát rủi ro #1588 (bỏ mọi giới hạn extension/MIME/500 MB khi upload Activity) trước production: nên chặn ở proxy/PHP (`upload_max_filesize`) và cân nhắc whitelist lại nếu không muốn nhận file tuỳ ý; collection tạm mới `activity_pending_attachments` cần có quy trình dọn file abandoned.
 7. Đối chiếu FE với BE #1587 (`task_types.hide_website`, `extra_fields.*.width`) và #1589 (Ads resolve theo `digitalPackageLetter()` + bao gồm `PENDING_PAYMENT`, tối đa 1 gói/project/tháng) trước merge `develop` → `main`.
+8. #1590 giữ lại `media` + file vật lý trong collection `detached` khi gỡ file Activity: cần job retention/dọn file detached (đặc biệt trên OneDrive) để tránh tích lũy dung lượng; FE không cần đổi gì vì `media.id` cũ có thể gắn lại.
 
 ---
 [← 2026-12-23](./mpm_changelog_2026-12-23.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

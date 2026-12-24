@@ -34,7 +34,7 @@ last_updated: 2026-12-24
 | 2026-12-21 | Ads Management FE (#143–#148), PIN reset, `web_id` trên task, responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
-| 2026-12-24 | FE #155/#156 (Activity media, Ads, Core Info, clipboard/wrap), BE #1587–#1589 (`hide_website`, bỏ giới hạn upload Activity, Ads resolve theo chữ cái gói), `mpm-db` #148 (`hide_website`) | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
+| 2026-12-24 | FE #155/#156 (Activity media, Ads, Core Info, clipboard/wrap), BE #1587–#1590 (`hide_website`, bỏ giới hạn upload, Ads resolve theo chữ cái gói, detach media), `mpm-db` #148 | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
 
 ---
 
@@ -43,7 +43,7 @@ last_updated: 2026-12-24
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
 | `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `4fbab8b` (12-24, #156) | Đã đồng bộ #141/#154; #144–#156 chỉ trên `develop`; local `main` thua nhiều commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `0e8eaa36b` (12-23, #1581) | `2563bac7f` (12-24, #1589) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585/#1587–#1589 |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `0e8eaa36b` (12-23, #1581) | `fe04d70ee` (12-24, #1590) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585/#1587–#1590 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `35e74b0` (12-24, #148) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `4699b6a2` (12-23, #623) | `13c85312` (12-21, #620) | `main` hơn #622/#623 (business hours ↔ `<br>`, push web-info, import web page content, GMB map link) |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -64,6 +64,7 @@ last_updated: 2026-12-24
 10. **WIP trong FE #155 & chuyển field Dual Price Rate (12-24):** `dp_rate_amount`/`dp_rate_unit` dời từ Web & Design sang Core Info (`CORE_INFO_FIELDS`, `UpdateCoreInfoRequest`) → rà soát field permission và payload backend; `/call-summary` chỉ render `test`, `activity/views/list.txt` là bản nháp, nút `Edit` trên `WebsiteItem` chưa có handler, CI frontend vẫn bị tắt (#133). Chưa nên đưa `develop` lên production khi chưa dọn các đoạn này.
 11. **Upload Activity không giới hạn (BE #1588, 12-24):** xoá `ActivityFileConstant` (500 MB + whitelist extension/MIME), set `media-library.max_file_size = PHP_INT_MAX`, dùng collection tạm `activity_pending_attachments` (tránh `onlyKeepLatest(20)`); chỉ còn chặn ở PHP/proxy, cần quy trình dọn file abandoned và cân nhắc whitelist trước production.
 12. **Task type & Ads resolve (BE #1587/#1589 + `mpm-db` #148, 12-24):** `task_types.hide_website` + `extra_fields.*.width` lên cả API V1/V2 (chờ FE đọc); Ads create và job tháng giờ resolve `package_id` từ `project->digitalPackageLetter()` khớp `code` catalog DIGITAL MAIN active (bỏ subscription/`PackageLabelMatcherService`), job thêm `PENDING_PAYMENT`, tối đa 1 gói/project/tháng — trước merge cần kiểm tra catalog có đủ code `C`/`F`... và FE không còn gửi `package_id`.
+13. **Detached Activity media (BE #1590, 12-24):** bỏ file khi gỡ recording/transcript → chuyển sang collection `detached`, giữ row `media` + file vật lý và cho phép gắn lại cùng `media.id`/`kind`; cần job dọn file detached trên `public`/OneDrive trước production.
 
 ---
 
