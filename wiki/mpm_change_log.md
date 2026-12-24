@@ -1,15 +1,15 @@
 ---
 id: mpm_change_log
-title: "MPM Change Log — Keep a Changelog (2026-12-09 → 2026-12-23)"
+title: "MPM Change Log — Keep a Changelog (2026-12-09 → 2026-12-24)"
 type: research
 status: draft
 tags: [mpm, changelog, keep-a-changelog, release-notes, 2026-12]
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # MPM Change Log
 
-> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm` (main & develop), phạm vi 2026-12-09 → 2026-12-23 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08; cập nhật lần 2 sau khi fetch `origin/main`/`origin/develop`).
+> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm` (main & develop), phạm vi 2026-12-09 → 2026-12-24 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08; cập nhật theo từng lần fetch `origin/main`/`origin/develop`).
 >
 > **Định dạng:** áp [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) theo `changelog-entry` + phân loại/ghi chú migration theo `wiki-changelog` + quality gate của `documentation`/`documentation-templates`. Chưa có tag/version phát hành trong khoảng này nên dùng `[Unreleased]`; không tự gán số version hay ngày release.
 >
@@ -38,6 +38,8 @@ last_updated: 2026-12-23
 - **Schema rename (`mpm-db`):** Merged `task_deadline_reasons` into `task_reasons` (unique `(name, type)`), added `tasks.web_id`, `tasks.automation_rule_id`, `posts.media_type`, `activities.transcript_text`; made `webs.full_url`/`domain_id` nullable. (#136, #139, #145–#147) `[develop]` — *Migration:* update old references to dropped tables/columns; `down()` of nullable change fails with draft websites.
 - **Backdated renew:** Automatically expired backdated periods on renew, moving project/subscription to `PENDING_PAYMENT`. (#1574, #1577) `[main]` — *Migration:* clients must handle projects flipping to `pending_payment` after renew.
 - **WPM push web-info:** Added WordPress push endpoints with TLS verification disabled in `fetchOldWebInfoValues()`. (#616) `[wpm main]` — *Migration:* enable certificate verification and review `setInfo` permission vs `wpm.webs.check.info`.
+- **Activity FE contract:** Switched to JSON create/`PATCH` edit with `recording_media_ids`/`transcript_media_ids`, plus `POST .../activities/files`. (#155) `[develop]` — *Migration:* align backend `PATCH`, `recordings`/`transcripts` arrays, and `activities.*` permissions.
+- **Dual Price Rate location:** Moved `dp_rate_amount`/`dp_rate_unit` from Web & Design to Core Info form and `UpdateCoreInfoRequest`. (#155) `[develop]` — *Migration:* verify field permissions and update clients sending update-core-info payload.
 
 ### Added
 
@@ -72,6 +74,9 @@ last_updated: 2026-12-23
 - Added `POST /projects/{projectId}/activities/files`, `ActivityMediaResource`, and `activities.index|create|show|update` permissions. (#1582) `[develop]`
 - Added caller avatar (`UserAvatarResource`) to `ActivityResource`. (#1583, #1584) `[develop]`
 - Removed `confirm_remove_services` gate; omitted activity services with content are now deleted automatically. (#1585) `[develop]`
+- Added multi-file Activity recording/transcript upload with progress, retry, and removal. (#155) `[develop]`
+- Added inline customer creation from the Activity call detail combobox. (#155) `[develop]`
+- Added `empty`/`footer` keyword-aware slots to `ComboboxSelect` and `ComboboxMultiSelect`. (#155) `[develop]`
 
 ### Changed
 
@@ -97,6 +102,12 @@ last_updated: 2026-12-23
 - Changed `keepExpiredAt` and expired-slot cleanup to expire backdated renew periods across all results. (#1574, #1577) `[main]`
 - Changed WPM web-info mapping to lowercase emails, `tel:` booking fallback, active-only socials, and `map-link` key. (#619, #621) `[wpm main]`
 - Changed WPM business hours to convert stored line breaks to `<br>` in `WebInfoValuesMapper` and back to newlines in project update preview. (#622, #623) `[wpm main]`
+- Changed Activity create/edit to JSON with `PATCH` edit and media ID arrays. (#155) `[develop]`
+- Changed Activity validation to require services and call result only for main create. (#155) `[develop]`
+- Changed ads create form to omit `package_id` and require valid `link_set_ads` for `DONE`. (#155) `[develop]`
+- Changed ads list filter to drop `project_id` and rename `Performance` to `PM Set`. (#155) `[develop]`
+- Changed Web & Design section to hide when empty and show website copy/edit controls. (#155) `[develop]`
+- Changed `useUploadProgress` to animated phases and async `complete()` resolution. (#155) `[develop]`
 
 ### Fixed
 
@@ -118,6 +129,9 @@ last_updated: 2026-12-23
 - Fixed ads create to resolve active MAIN/DIGITAL package automatically and include project name in mismatch warnings. (#1575) `[develop]`
 - Fixed `_method` typo in Activity edit form and required `call_status` validation. (#152) `[develop]`
 - Fixed stuck/legacy expired subscription slots by re-enabling the daily sweep. (#1578) `[main]`
+- Fixed inactive task attachment Remove button and deduplicated `media_ids` from `file.id`. (#155) `[develop]`
+- Fixed initial task tab filters by resolving structural defaults without delayed URL sync. (#155) `[develop]`
+- Fixed Activity edit page title to include `activityId` and refresh instead of redirecting. (#155) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed

@@ -4,7 +4,7 @@ title: Wiki Master Index
 type: concept
 status: verified
 tags: [index, navigation]
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # Wiki Master Index
@@ -40,7 +40,7 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 ---
 
-## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-23)
+## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-24)
 
 - [mpm_change_log.md](./mpm_change_log.md): Change Log chuẩn Keep a Changelog (Added/Changed/Fixed/Removed + Breaking & Migration Notes), áp skill `wiki-changelog`/`changelog-entry`.
 - [mpm_business_changes_2026_12.md](./mpm_business_changes_2026_12.md): Tổng hợp nghiệp vụ, API/permission/command/schema mới và cách verify theo từng domain.
@@ -60,3 +60,4 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 - [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md): Ads Management FE, responsive Get Info, `PENDING_PAYMENT`, command xoá package.
 - [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md): Hotfix package hold/resume, media sync, `transcript_text`, Manual Post BE (chưa merge).
 - [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md): Không có commit mới; trạng thái nhánh và việc tồn đọng.
+- [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md): FE #155 — Activity media upload + PATCH JSON, Ads bỏ `package_id`, Dual Price Rate sang Core Info, Task attachment & tab filter, upload progress.

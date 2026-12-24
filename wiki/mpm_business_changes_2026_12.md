@@ -4,12 +4,12 @@ title: "MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026"
 type: research
 status: draft
 tags: [mpm, business, changelog, release, api, permissions, 2026-12]
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
 # MPM — Nghiệp vụ & thay đổi chi tiết tháng 12/2026
 
-> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` trong khoảng 2026-12-09 → 2026-12-23, đối chiếu với snapshot 2026-12-08 tại [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md) và [MPM API v2 Reference](./mpm_api_v2_reference.md).
+> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` trong khoảng 2026-12-09 → 2026-12-24, đối chiếu với snapshot 2026-12-08 tại [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md) và [MPM API v2 Reference](./mpm_api_v2_reference.md).
 >
 > **Mục đích:** giải thích **nghiệp vụ đang chạy ra sao** và **thay đổi gì** theo từng domain, kèm API/permission/command/schema để verify. Nhật ký ngày-by-day nằm ở [Nhật ký thay đổi MPM](./mpm_changelog.md). Cách theo dõi nhánh/release nằm ở [mục Cách follow](./mpm_changelog.md) và [mục 11 của MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -160,8 +160,9 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | Schema | Bảng `activities` (FK `project_id` cascade, `caller_id`/`created_by`/`customer_id` restrict, 4 index) + `activity_services` (2 index) + `activities.transcript_text` (`longText nullable`); `tasks.web_id` **đã merge** vào `develop` (#136). | `mpm-db` #137 (12-14), #147 (12-22), #136 (12-19) |
 | API BE | Module Activity V2 (45 file): `/api/v2/projects/{projectId}/activities`, `ActivityApiController`/`ActivityService`/`ActivityResource`, `UsZipTimezoneLookup`; cho phép dán `transcript_text` (#1531) rồi lưu thẳng vào `activities.transcript_text` (#1565); payload `recording`/`transcript` gồm `name`/`mime_type`/`url`/`download_url`, bỏ endpoint `POST .../callback` và `POST .../files` (#1560); `attachFileViewUrls()` lấy SharePoint view URL qua Graph (lỗi chỉ log warning). | BE #1513, #1531, #1560, #1565, #1568–#1570 |
 | FE | Module Activity/Call Summary (65 file, ~4.900 dòng): `/projects/{id}/activities`, `customer-recap/send`, tab `activity-list` → đổi nhãn `Call Summary`, `ActivityListTable`, `ScheduleSheet`, `@lakeshoretim/zip-to-timezone`, 82 key i18n. | FE #140/#142 (12-19) |
-| FE form edit & validation | #151–#153: submit edit qua `POST` multipart `_method: PATCH` + `action: 'report'`; tách mode validate `schedule` (tạo mới) / `report` (sửa: bắt buộc `call_status`, `next_action`, bỏ bắt buộc `recording`/`transcript` khi `ANSWERED`); hiện đồng thời file + `transcript_text`; preview audio/video/text, nút `Save and send recap`, map lỗi 422 file. | FE #151–#153 (12-22) |
+| FE form edit & validation | #151–#153: submit edit qua `POST` multipart `_method: PATCH` + `action: 'report'`; tách mode validate `schedule` / `report`; hiện đồng thời file + `transcript_text`; preview audio/video/text, nút `Save and send recap`, map lỗi 422 file. **#155 thay thế hợp đồng này:** create/edit gửi JSON, edit dùng `PATCH`, `variant: 'create'` chỉ bắt buộc `services` + `call_result` trên form tạo chính, `ScheduleSheet` dùng `variant: 'schedule'`. | FE #151–#153 (12-22), #155 (12-24) |
 | BE media library & permissions | #1582 chuyển recording/transcript từ File Manager item sang **Spatie Media Library** (`ActivityFileKind`, `ActivityMediaResource`, `ActivityMediaPathGenerator`, `PendingMediaPathGenerator`), thêm `POST /api/v2/projects/{projectId}/activities/files`, gắn `media_ids` lúc create/update, 4 permission `activities.index|create|show|update`; #1583/#1584 thêm caller avatar qua `UserAvatarResource`; #1585 bỏ `confirm_remove_services` (xoá dịch vụ có nội dung tự động khi bị bỏ khỏi payload). | BE #1582–#1585 (12-23, `develop`) |
+| FE media upload & customer | **#155:** `recording_media_ids`/`transcript_media_ids` (`number[]`) thay `File`; detail đọc `recordings`/`transcripts` (`FileResponse[]`); upload nhiều file tự động qua `POST .../activities/files` (`kind`, `file`) với progress/retry/xoá; tạo customer ngay trong `FormCallDetailSection` qua `NewCustomerModal` và gán `customer_id`. | FE #155 (12-24, `develop`) |
 
 ### 6.2 OneDrive share & File Manager
 
@@ -180,9 +181,10 @@ Ghi nhận từng cuộc gọi/tương tác với khách hàng theo project: ng�
 | Project filter | `has_seo_service` | `has_seo_web_service`, `has_seo_map_service`, `has_pos_service`, `package_ids`, `assignee_ids`, `seo_ids` | FE #127, BE #1509/#1516 |
 | Reasons | `/priority-reasons`, 2 controller riêng | `/reasons`, `/task-reasons`, `DELETE` bỏ param `type`, `deadline_reason_id` | FE #139/#142, BE #1540/#1550 |
 | Website | admin verification + quick login cũ | `/api/v2/websites/{id}/quick-login`, `can_quick_login`, scoped client portal token; `tasks.web_id`, `webs` design columns + nullable `full_url`/`domain_id` | BE #1499–#1504/#1526; `mpm-db` #136/#139 |
-| Ads | `/ads-management/package-warning`, yêu cầu `package_id` + `can('view', $project)` | `/ads-management/package-warnings`, service tự resolve MAIN/DIGITAL package, `AssignPerformanceRequest` chỉ `items[]`; job sinh hàng tháng | FE #148, BE #1575/#1576 |
+| Ads | `/ads-management/package-warning`, yêu cầu `package_id` + `can('view', $project)` | `/ads-management/package-warnings`, service tự resolve MAIN/DIGITAL package, `AssignPerformanceRequest` chỉ `items[]`; job sinh hàng tháng; FE create bỏ `package_id`, edit bắt buộc URL `link_set_ads` khi `DONE`, bỏ filter `project_id` | FE #148/#155, BE #1575/#1576 |
 | Auto-assign | `{task_type_id, skill_id, is_enabled}` | `{name, group_id, task_types[], is_enabled}`, lọc `group_id`/`task_type_id` | FE #150, BE #1533 |
-| Activity files | File Manager item relations | Spatie Media Library + `POST /projects/{projectId}/activities/files` + `media_ids`; caller avatar `UserAvatarResource` | BE #1582–#1584 |
+| Activity files | File Manager item relations | Spatie Media Library + `POST /projects/{projectId}/activities/files` + `media_ids`; caller avatar `UserAvatarResource`; FE gửi JSON create/`PATCH` edit + `recording_media_ids`/`transcript_media_ids` | BE #1582–#1584, FE #155 |
+| Dual Price Rate | `dp_rate_amount`/`dp_rate_unit` trong Web & Design | Dời sang Core Info (`CORE_INFO_FIELDS`, `UpdateCoreInfoRequest`, toggle `%`/`$`) | FE #155 |
 | Bảng/cột mới | — | `skills`, `skill_user`, `task_auto_assignments`, `task_type_auto_assign_settings`, `task_auto_assign_settings`, `activities` (+ `transcript_text`), `activity_services`, `project_login_pins`, `project_client_tokens`, `project_ads_packages`, `task_reasons` + pivot (gom dari `priority_reasons` + `task_deadline_reasons`), `system_settings`, `tasks.web_id`, `tasks.automation_rule_id`, `posts.media_type` | `mpm-db` #131/#136/#137/#138/#139/#142/#143/#144/#145/#146/#147; BE #1527 |
 
 ---

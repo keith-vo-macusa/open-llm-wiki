@@ -1,15 +1,15 @@
 ---
 id: mpm_changelog
-title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-23"
+title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-24"
 type: concept
 status: draft
 tags: [mpm, changelog, daily, index, git]
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 ---
 
-# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-23
+# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-24
 
-> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-23.
+> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-24.
 >
 > **Cách đọc:** mỗi ngày là một trang riêng, gộp đủ 3 repo. `main` = đã lên `origin/main`; `develop` = chỉ có trên `origin/develop`; `chưa merge` = còn trên nhánh feature/hotfix. Commit merge trùng lặp đã khử; số PR lấy từ merge commit. Ngày tính theo commit date.
 
@@ -34,14 +34,15 @@ last_updated: 2026-12-23
 | 2026-12-21 | Ads Management FE (#143–#148), PIN reset, `web_id` trên task, responsive Get Info (#141), `PENDING_PAYMENT` + command xoá package | [mpm_changelog_2026-12-21.md](./mpm_changelog_2026-12-21.md) |
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
+| 2026-12-24 | FE #155: Activity upload `media_ids` + `PATCH` JSON, Ads bỏ `package_id`, Dual Price Rate sang Core Info, sửa Task attachment & tab filter, upload progress | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
 
 ---
 
-## 2. Trạng thái nhánh tại 2026-12-23 (sau fetch mới nhất)
+## 2. Trạng thái nhánh tại 2026-12-24 (sau fetch mới nhất)
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `3e24401` (12-23, merge `main`) | Đã đồng bộ #141/#154; #144–#153 vẫn chỉ trên `develop`; local `main` thua nhiều commit |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `3d91ba6` (12-24, #155) | Đã đồng bộ #141/#154; #144–#155 chỉ trên `develop`; local `main` thua nhiều commit |
 | `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `0e8eaa36b` (12-23, #1581) | `0a1e142a3` (12-23, merge `main`) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `8d6f8ee` (12-22, #147) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `4699b6a2` (12-23, #623) | `13c85312` (12-21, #620) | `main` hơn #622/#623 (business hours ↔ `<br>`, push web-info, import web page content, GMB map link) |
@@ -59,7 +60,8 @@ last_updated: 2026-12-23
 6. **Schema & migration rủi ro:** PR #142 (`18e4467`) chặn chạy nếu `task_type_auto_assign_settings` đã có dòng; migration `140948` xung đột thiết kế với unique toàn cục `task_type_id`; chuỗi rename deadline reason `021034`→`084242`→`084243`→`085136` phải chạy liên tục; `mpm-db` `origin/main` đang bỏ lỡ toàn bộ migration từ 12-14. Chi tiết trong [2026-12-16](./mpm_changelog_2026-12-16.md).
 7. **Command ghi/xoá dữ liệu:** `package:delete-project-packages --projectId=` (xoá period/event/subscription), `tasks:update-deadline`, `task:backfill-deadline-change-reason`, `package:sync-start-date-from-history`, `seo:backfill-project-seo-id`, `activity-log:clean-noise` (dry-run mặc định), `onedrive:convert-posted-shares-to-existing-access`, `task:auto-assign`, `project:export-overview`. Luôn `--dry-run` và backup trước khi chạy production.
 8. **Nhánh chưa merge đáng chú ý:** `origin/feat/manual_post`, `feature/task-baseline-api` + `feature/task-baseline-ui`, `feature/seo-silver-gold*`, `origin/feat/preview-post` (mở modal test với ảnh `picsum.photos`), `feature/ads-package` (prototype trùng/trái #143). Đã merge vào `develop`: `origin/feat/website` (#144), `hotfix/package-resume-pending-payment` (#1574), `feature/add-column-web-to-task-table` (#136), `feature/project-web-design-block` (#139), `update/migrate_transcript_text` (#147).
-9. **Ads & Activity contract mới (12-21 → 12-23):** FE #148 đổi `/package-warning` → `/package-warnings`, #150 đổi payload auto-assign, #151–#153 đổi form edit Activity (`_method: PATCH`, `action: 'report'`, mode validate); BE #1575 bỏ `can('view', $project)` khi tạo ads package và tự resolve `package_id`, #1576 tự tạo `ProjectAdsPackage` hàng tháng lúc 00:00 ngày 1; **#1582 chuyển file Activity sang Spatie Media Library + 4 permission `activities.*` + route upload mới**; `mpm-db` #145 gộp `task_deadline_reasons` vào `task_reasons`. Đối chiếu FE/BE/DB và seed permission trước merge `develop` → `main`.
+9. **Ads & Activity contract mới (12-21 → 12-24):** FE #148 đổi `/package-warning` → `/package-warnings`, #150 đổi payload auto-assign, #151–#153 đổi form edit Activity (`_method: PATCH`, `action: 'report'`, mode validate), **#155 đã theo kịp BE #1582**: create/edit Activity gửi JSON (`recording_media_ids`/`transcript_media_ids`, edit dùng `PATCH`), upload riêng `POST .../activities/files` với `kind` + `file`, đọc `recordings`/`transcripts`; FE #155 cũng bỏ `package_id` ở form create Ads và bắt buộc URL `link_set_ads` khi `DONE`. BE #1575 bỏ `can('view', $project)` khi tạo ads package và tự resolve `package_id`, #1576 tự tạo `ProjectAdsPackage` hàng tháng lúc 00:00 ngày 1; `mpm-db` #145 gộp `task_deadline_reasons` vào `task_reasons`. Đối chiếu FE/BE/DB và seed permission trước merge `develop` → `main`.
+10. **WIP trong FE #155 & chuyển field Dual Price Rate (12-24):** `dp_rate_amount`/`dp_rate_unit` dời từ Web & Design sang Core Info (`CORE_INFO_FIELDS`, `UpdateCoreInfoRequest`) → rà soát field permission và payload backend; `/call-summary` chỉ render `test`, `activity/views/list.txt` là bản nháp, nút `Edit` trên `WebsiteItem` chưa có handler, CI frontend vẫn bị tắt (#133). Chưa nên đưa `develop` lên production khi chưa dọn các đoạn này.
 
 ---
 
