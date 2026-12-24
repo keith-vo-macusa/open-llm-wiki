@@ -297,6 +297,8 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | GET | `/task-types/assignees/users` | User assignee |
 | GET | `/task-types/assignees/groups` | Group assignee |
 
+> **Payload V1/V2 (`develop`, #1587):** `POST`/`PUT`/`PATCH` `/task-types` chấp nhận `hide_website` (`nullable|boolean`, mặc định `false`) và `extra_fields.*.width` (`nullable|integer|min:0`); `TaskTypeResource` V1/V2 + `/task-types/{id}/form-config` trả `hide_website`. Cột DB `task_types.hide_website` thêm qua `mpm-db` #148.
+
 ### 6.3 Dashboard
 
 | Method | Path | Mô tả |
@@ -663,8 +665,8 @@ Auth n8n: middleware `n8n.auth` (token cấu hình trong `config/services.php`).
 | Request Group | `GET /request-groups/{id}/meta` | Meta packages/addons/invoice_link/auto_renew/crm_url (#1479) | `main` |
 | System Settings | `/api/v2/system-settings` (index/store/show/update/destroy) | Cấu hình hệ thống (#1527) | `main` |
 | Reasons | `/api/v2/task-reasons` (thay `/priority-reasons`), `/task-deadline-reasons`, `DELETE /task-reasons/{id}` bỏ param `type` | Gom priority/deadline; `deadline_reason_id` trên task (#1540/#1550), `mpm-db` #145 gộp bảng | `develop` |
-| Activity | `GET/POST /projects/{projectId}/activities`, `POST /projects/{projectId}/activities/files`, `GET/PATCH /activities/{activityId}`, `POST /activities/{activityId}/customer-recap/send` | Call Summary; #1582 chuyển file sang Spatie Media Library (`ActivityMediaResource`, `media_ids`) + permissions `activities.*`; **FE #155** gửi JSON `recording_media_ids`/`transcript_media_ids`, upload riêng multipart `kind` + `file` lên `.../activities/files`, edit dùng `PATCH` JSON (bỏ multipart `_method: PATCH`), đọc `recordings`/`transcripts` mảng `FileResponse` (#1513/#1560/#1565/#151–#153/#1582/#155) | `develop` |
-| Ads | `/api/v2/ads-management` (index/store/show/update, `/dashboard`, `/dashboard/block-reasons`, `/package-distribution`, `/setup-staff`, `/account-manager-progress`, **`/package-warnings`**, `/skip-reasons`, `/assign-performance`, `/export`, `/import`) | Gói ads theo `running_month`; create tự resolve `package_id` (#1534/#148/#1575); job `project:generate-monthly-ads-packages` (#1576) | `develop` |
+| Activity | `GET/POST /projects/{projectId}/activities`, `POST /projects/{projectId}/activities/files`, `GET/PATCH /activities/{activityId}`, `POST /activities/{activityId}/customer-recap/send` | Call Summary; #1582 chuyển file sang Spatie Media Library (`ActivityMediaResource`, `media_ids`) + permissions `activities.*`; **FE #155** gửi JSON `recording_media_ids`/`transcript_media_ids`, upload riêng multipart `kind` + `file` lên `.../activities/files`, edit dùng `PATCH` JSON (bỏ multipart `_method: PATCH`), đọc `recordings`/`transcripts` mảng `FileResponse`; **#1588 bỏ giới hạn 500 MB/extension/MIME**, collection tạm `activity_pending_attachments` (#1513/#1560/#1565/#151–#153/#1582/#155/#1588) | `develop` |
+| Ads | `/api/v2/ads-management` (index/store/show/update, `/dashboard`, `/dashboard/block-reasons`, `/package-distribution`, `/setup-staff`, `/account-manager-progress`, **`/package-warnings`**, `/skip-reasons`, `/assign-performance`, `/export`, `/import`) | Gói ads theo `running_month`; create tự resolve `package_id` từ `digitalPackageLetter()` khớp catalog MAIN/DIGITAL active (#1534/#148/#1575/#1589); job `project:generate-monthly-ads-packages` (#1576/#1589, gồm `DOING` + `PENDING_PAYMENT`, tối đa 1 gói/project/tháng) | `develop` |
 | Login PIN | `GET/POST /projects/{id}/login-pin`, `POST .../reset`, `POST /public/{slug}/verify-pin` | PIN 6 số lưu hash, khoá sau sai nhiều lần (401) (#1526/#1535); FE #145 reset PIN + OTP | `develop` |
 | Task website | `web_id` trên task create/update/detail | Chọn website theo project (#146/#149); `mpm-db` #136 | `develop` |
 | Client portal | `/api/v2/client/...` qua `ClientPortalApiController` + scoped Bearer token | Thay `PublicApiController` (#1526, **breaking**) | `develop` |

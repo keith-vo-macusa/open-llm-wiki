@@ -40,6 +40,8 @@ last_updated: 2026-12-24
 - **WPM push web-info:** Added WordPress push endpoints with TLS verification disabled in `fetchOldWebInfoValues()`. (#616) `[wpm main]` — *Migration:* enable certificate verification and review `setInfo` permission vs `wpm.webs.check.info`.
 - **Activity FE contract:** Switched to JSON create/`PATCH` edit with `recording_media_ids`/`transcript_media_ids`, plus `POST .../activities/files`. (#155) `[develop]` — *Migration:* align backend `PATCH`, `recordings`/`transcripts` arrays, and `activities.*` permissions.
 - **Dual Price Rate location:** Moved `dp_rate_amount`/`dp_rate_unit` from Web & Design to Core Info form and `UpdateCoreInfoRequest`. (#155) `[develop]` — *Migration:* verify field permissions and update clients sending update-core-info payload.
+- **Activity upload limits removed:** Dropped 500 MB cap, extension/MIME whitelist, and `ActivityFileConstant`; pending files now use `activity_pending_attachments`. (#1588) `[develop]` — *Migration:* enforce size/type limits at PHP or proxy and clean abandoned pending media.
+- **Ads package resolution:** Replaced digital subscription/label matching with `digitalPackageLetter()` mapped to active MAIN catalog `code`; max one row per project/month. (#1589) `[develop]` — *Migration:* seed matching DIGITAL MAIN codes and include `PENDING_PAYMENT` projects.
 
 ### Added
 
@@ -77,6 +79,8 @@ last_updated: 2026-12-24
 - Added multi-file Activity recording/transcript upload with progress, retry, and removal. (#155) `[develop]`
 - Added inline customer creation from the Activity call detail combobox. (#155) `[develop]`
 - Added `empty`/`footer` keyword-aware slots to `ComboboxSelect` and `ComboboxMultiSelect`. (#155) `[develop]`
+- Added `task_types.hide_website` column and `extra_fields.*.width` validation to Task Type APIs V1/V2. (#1587, `mpm-db` #148) `[develop]`
+- Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
 
@@ -108,6 +112,10 @@ last_updated: 2026-12-24
 - Changed ads list filter to drop `project_id` and rename `Performance` to `PM Set`. (#155) `[develop]`
 - Changed Web & Design section to hide when empty and show website copy/edit controls. (#155) `[develop]`
 - Changed `useUploadProgress` to animated phases and async `complete()` resolution. (#155) `[develop]`
+- Changed Activity upload to accept any extension/MIME and sizes above 500 MB. (#1588) `[develop]`
+- Changed Ads create and monthly generation to resolve DIGITAL packages from catalog code. (#1589) `[develop]`
+- Changed monthly ads generation to include `PENDING_PAYMENT` projects. (#1589) `[develop]`
+- Changed `MultiplePostsGrid` clipboard handling to escape/align mapped fields and preserve line breaks. (#156) `[develop]`
 
 ### Fixed
 

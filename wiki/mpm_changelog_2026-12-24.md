@@ -9,7 +9,7 @@ last_updated: 2026-12-24
 
 # Nhật ký thay đổi MPM — 2026-12-24
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Đợt cập nhật này ghi nhận commit mới duy nhất trên `mpm_fe origin/develop` (`3e24401` → `3d91ba6`, PR #155, 24/12); 4 repo còn lại không đổi `main`/`develop`. Mọi nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Trang ghi 2 đợt fetch ngày 24/12: **đợt 1** `mpm_fe` #155 (`3d91ba6`); **đợt 2** `mpm_fe` #156 (`4fbab8b`), `customer-macusa` #1587/#1588/#1589 (`2563bac7f`), `mpm-db` #148 (`35e74b0`). `wpm` và `clients-macusaone` không đổi. Mọi nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -55,17 +55,34 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 
 **Trạng thái nhánh:** `mpm_fe origin/main` = `f9fa23f` (23/12, #154); `origin/develop` = `3d91ba6` (24/12, #155). #155 **chỉ có trên `develop`**.
 
-## 2. Các repo còn lại
+## 2. Đợt 2 — commit mới các repo ngày 24/12
 
-`customer-macusa` (`0e8eaa36b` / `0a1e142a3`), `mpm-db` (`ce2fe30` / `8d6f8ee`), `wpm` (`4699b6a2` / `13c85312`), `clients-macusaone` (`b3a3f28` / `827df9a`): **không có commit mới** trên `main`/`develop`.
+### 2.1 `mpm_fe` — `4fbab8b` · PR #156 · `origin/develop`
+
+- `MultiplePostsGrid` dùng lại helper clipboard có sẵn (`escapeClipboardCell`, `isPasteableField`, `mapClipboardCellsToFields` từ `@/shared/lib/ag-grid`): **escape khi copy**, paste map theo field của cột hiển thị bắt đầu từ ô focus (trước lọc riêng danh sách cột pasteable → lệch cột khi có cột trung gian không pasteable), vẫn parse `schedule_date`/`schedule_time`.
+- Bỏ `wrapText: true`, đổi sang `cellStyle: { whiteSpace: 'pre-wrap' }` + `content-start` để giữ xuống dòng `Alt+Enter` từ Excel thay vì bị gộp; xoá import `useState` thừa trong create-ads-package-form.
+
+### 2.2 `customer-macusa` — `origin/develop`
+
+- **`d56ccaf35` · PR #1588 (`df47a35d7`, merge)** — **Bỏ toàn bộ giới hạn định dạng/kích thước** khi upload file Activity: xoá `ActivityFileConstant` (500 MB, danh sách extension/MIME), bỏ `max:512000` và kiểm tra extension trong `UploadActivityFileRequest` (vẫn yêu cầu `project_folder_id` nếu `TASK_MEDIA_DISK=onedrive`), bỏ `acceptsMimeTypes` trên collection `recordings`/`transcripts`, set `media-library.max_file_size = PHP_INT_MAX` trong `ActivityServiceProvider`; đổi collection tạm sang `PendingMedia::ACTIVITY_PENDING_COLLECTION = 'activity_pending_attachments'` để **không bị `onlyKeepLatest(20)`** dọn như `pending_attachments`. Giờ chỉ còn giới hạn cấu hình PHP (`upload_max_filesize`/`post_max_size`) và disk.
+- **`66cb17d94` · PR #1587** — Thêm `hide_website` (boolean, default `false`) vào `task_types` + fillable/casts `TaskType`, Store/UpdateRequest **V1 & V2**, `TaskTypeResource` V1/V2 và `TaskFormLookups::taskTypeConfigForJs`; cho phép `extra_fields.*.width` (`nullable|integer|min:0`) trên cả V1/V2; thêm test V1 mới và mở rộng test V2 dùng `CreatesFullSchema`. FE cần đọc `hide_website` để ẩn field website và `extra_fields.*.width` để đặt độ rộng.
+- **`2563bac7f` · PR #1589** — **Đổi resolve gói DIGITAL theo chữ cái gói thay vì subscription**: thêm `PackageRepository::getActiveMainByCategoryCode()` + `PackageService::getActiveMainByCode()` (map `UPPER(TRIM(code)) → Package`, lọc `type=MAIN`, `is_active=true`, `category.code=DIGITAL`); `ProjectAdsPackageService::create()` và `GenerateMonthlyAdsPackagesService` bỏ lookup `ProjectPackage` / `PackageLabelMatcherService`, dùng `project->has_digital_service` + `project->digitalPackageLetter()` để lấy đúng 1 `package_id` từ catalog (422 nếu không khớp). Job hàng tháng mở rộng từ `doing()` sang **`DOING` + `PENDING_PAYMENT`**, mỗi project tối đa 1 row/tháng (trước có thể nhiều row nếu nhiều subscription active).
+
+### 2.3 `mpm-db` — `35e74b0` · PR #148 (`439081d`, 23/12) · `origin/develop`
+
+- Migration `2026_12_23_000000_add_hide_website_to_task_types_table.php`: thêm `task_types.hide_website` boolean `default(false)` sau `hide_attachment`, có guard `hasTable`/`hasColumn`; `down()` drop column. Khớp BE #1587. `origin/main` vẫn `ce2fe30` (11/12).
+
+### 2.4 Các repo còn lại
+
+`wpm` (`4699b6a2` / `13c85312`) và `clients-macusaone` (`b3a3f28` / `827df9a`): **không có commit mới** trên `main`/`develop`.
 
 ## 3. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `f9fa23f` (23/12, #154) | `3d91ba6` (24/12, #155) | #155 (Activity media, Ads, Dual Price Rate, task/upload) chỉ trên `develop` |
-| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `0a1e142a3` (23/12, merge `main`) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585 |
-| `mpm-db` | `ce2fe30` (11/12, #135) | `8d6f8ee` (22/12, #147) | `main` tụt 15 commit migration |
+| `mpm_fe` | `f9fa23f` (23/12, #154) | `4fbab8b` (24/12, #156) | #144–#156 chỉ trên `develop` |
+| `customer-macusa` | `0e8eaa36b` (23/12, #1581) | `2563bac7f` (24/12, #1589) | Đã đồng bộ #1578–#1581; `develop` mang thêm #1575/#1576/#1582–#1585/#1587–#1589 |
+| `mpm-db` | `ce2fe30` (11/12, #135) | `35e74b0` (24/12, #148) | `main` tụt 16 commit migration |
 | `wpm` | `4699b6a2` (23/12, #623) | `13c85312` (21/12, #620) | `main` hơn #622/#623 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
@@ -75,7 +92,9 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 2. **Ads FE #155 ↔ BE #1575:** form create không còn gửi `package_id`; form edit chặn `DONE` thiếu `link_set_ads` URL hợp lệ — khớp rule `url` của backend.
 3. **Dual Price Rate:** trên `develop`, `dp_rate_amount`/`dp_rate_unit` chỉ còn sửa được ở Core Info sheet; verify field permission `canViewField`/`canEditField` cho 2 field này và payload `UpdateCoreInfoRequest` ở backend.
 4. Xem lại #155 các đoạn WIP (`/call-summary` render `test`, `list.txt`, nút `Edit` trên `WebsiteItem` chưa gắn handler) trước khi merge `develop` → `main`; khôi phục CI frontend (#133).
-5. `mpm-db` `origin/main` vẫn dừng 12-11; migration `2026_12_16_140948` xung đột unique auto-assign chưa xử lý.
+5. `mpm-db` `origin/main` vẫn dừng 12-11; migration `2026_12_16_140948` xung đột unique auto-assign chưa xử lý; migration #148 (`hide_website`) chỉ mới trên `develop`.
+6. Rà soát rủi ro #1588 (bỏ mọi giới hạn extension/MIME/500 MB khi upload Activity) trước production: nên chặn ở proxy/PHP (`upload_max_filesize`) và cân nhắc whitelist lại nếu không muốn nhận file tuỳ ý; collection tạm mới `activity_pending_attachments` cần có quy trình dọn file abandoned.
+7. Đối chiếu FE với BE #1587 (`task_types.hide_website`, `extra_fields.*.width`) và #1589 (Ads resolve theo `digitalPackageLetter()` + bao gồm `PENDING_PAYMENT`, tối đa 1 gói/project/tháng) trước merge `develop` → `main`.
 
 ---
 [← 2026-12-23](./mpm_changelog_2026-12-23.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

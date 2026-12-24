@@ -283,10 +283,11 @@ cancelled   → (terminal)
 | `extra_fields` | JSONB định nghĩa form động |
 | `subtask_templates` | JSONB mẫu subtask tự sinh |
 | `default_title`, `default_deadline_days`, `default_assignees`, `default_assigning_group_id`, `hidden_fields`, `auto_complete_parent` | Rule mặc định |
+| `hide_website` | `boolean default(false)`, sau `hide_attachment`; ẩn field website trên form task (`mpm-db` #148, BE #1587, `develop`) |
 
 Task type của Daily Post không phải cột `task_types`; cấu hình qua `config/task.php` (env `TASK_DAILY_POST_TASK_TYPE_ID`, mặc định 80).
 
-Kiểu extra field: `text`, `number`, `date`, `select`, `select_multiple`, `checkbox`, `radio`, `textarea`, `social`, `canva_request`. Mỗi field có `input_output`, `required`, `required_for_done`, `show_when`, `default`.
+Kiểu extra field: `text`, `number`, `date`, `select`, `select_multiple`, `checkbox`, `radio`, `textarea`, `social`, `canva_request`. Mỗi field có `input_output`, `required`, `required_for_done`, `show_when`, `default`, `width` (`integer >= 0` từ BE #1587, API V1/V2).
 
 ### 7.3 Assignee & group
 
