@@ -9,7 +9,7 @@ last_updated: 2026-12-25
 
 # Nhật ký thay đổi MPM — 2026-12-25
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 4 đợt fetch: **đợt 1** `customer-macusa` #1598 (path OneDrive, **đã bị thay ở đợt 4**); **đợt 2** #1599 (gom thông báo dự án); **đợt 3** `mpm_fe` `dec587c` + `customer-macusa` #1600/#1601; **đợt 4** `customer-macusa` #1602 (tách permission website) + #1603/#1604 (di chuyển file Activity vào thư mục tên activity). `mpm-db`, `wpm`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 5 đợt fetch: **đợt 1** #1598 (path OneDrive, bị thay ở đợt 4); **đợt 2** #1599; **đợt 3** `mpm_fe` `dec587c` + #1600/#1601; **đợt 4** #1602/#1603/#1604; **đợt 5** `customer-macusa` #1605/#1606 (`main`, merge `develop`) + #1607 (lịch sử gói & rollback giao dịch). `mpm-db`, `wpm`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -65,17 +65,32 @@ last_updated: 2026-12-25
 - Thêm `ActivityMediaFolderService::moveToActivityFolder()`: chạy **sau `DB::transaction` commit** trong `createForProject`/`updateForProject` (`moveMediaAndReload()` + reload activity để trả URL cuối), chọn media collection `recordings`/`transcripts` chưa có `activity_folder_name`, sanitize `$activity->name` bằng `ProjectFolderNameSanitizer`, dùng `Storage::move()` (OneDrive metadata move, **không upload lại**), xoá thư mục `Pending` sau khi move.
 - Chịu lỗi mềm: move lỗi chỉ log warning (`ActivityException::mediaMoveFailed()` 500 cho API, không làm fail lưu activity), file giữ ở `Call/Pending` và **sẽ thử lại ở lần lưu Activity sau**; `moveFile()` kiểm tra `exists(targetPath)` khi lỗi để xử lý trường hợp file đã move nhưng chưa kịp save custom property. Có test idempotency, sanitize tên, retry và giữ pending khi lỗi.
 
-## 6. Trạng thái nhánh tại thời điểm ghi
+## 8. Đợt 5 — `customer-macusa` #1605/#1606 (`main`) & #1607 (`develop`)
+
+### 8.1 `629db983e` · PR #1605 + `11e51e606` · PR #1606 · `origin/main` (đã merge vào `develop`)
+
+- **`ProjectPackageOverviewService::buildCyclesSummary()`** sửa anchor hợp đồng: duyệt lineage **theo `id` giảm dần bắt đầu từ period hiện tại** (trước cắt ở cycle 1 đầu tiên theo thứ tự mới nhất → sai khi period backdated), rồi `unique()` theo `cycle_number`.
+- **Làm rõ thông báo lỗi validation gói** trên `PackageDurationCalculator`, `PackageHoldService`, `PackageResolver`, `SubscriptionAutoRenewService`, `SubscriptionRenewalService`, `PackageRenewalRuleValidator` (kèm tên gói, trạng thái, ngày, đơn vị hợp lệ).
+- **Invariant renewable mới:** `SubscriptionRenewalService::replacePeriod()` chặn **`keepExpiredAt` cùng `autoRenew = true`**, và chặn **start date mới sớm hơn `started_at` của period hiện tại**; `assertRenewAction()` chặn upgrade/downgrade sang chính gói cũ, đổi type/category; `assertCancellable()` sửa thông báo one-time main.
+
+### 8.2 `ee234180d` · PR #1607 (`420b7f405`, merge `feature/package-history-edit-and-rollback`) · `origin/develop`
+
+- **API mới (V1 + V2):** `DELETE /api/v{1,2}/project-package-events/{event}/rollback` → `ProjectPackageApiController::rollbackEvent()`, permission **`project_packages.rollback`** (`Permission::ROLLBACK_PROJECT_PACKAGE`), `ProjectPackagePolicy::rollbackEvent()` (admin/super admin hoặc có permission + view project).
+- **`PackageTransactionRollbackService`:** chỉ rollback **giao dịch cuối cùng** trên slot (`lockForUpdate` event/period/slot); chỉ nhận event `CREATED`/`RENEWED`/`UPGRADED`/`DOWNGRADED`/`CANCELLED`; chặn nếu có period mới hơn hoặc event supersede trung gian. Với `CREATED` (hoặc transition không có predecessor) xoá event/period/slot; với `CANCELLED`/transition khôi phục `from_status` của period trước, xoá `ended_at`/`close_reason` và map status slot (`EXPIRED` → `PENDING_PAYMENT`, `SUSPENDED` → `SUSPENDED`, else `ACTIVE`); sau đó `syncFromActivePackages(..., 'Rolled back last package transaction')`.
+- **Siết sửa lịch sử (`PackageHistoryEditor` + `UpdateProjectPackageEventRequest`):** bỏ `event_type` khỏi danh sách cột/request được sửa; chặn đổi ngày của period `SUPERSEDED`; tự tính lại `duration_days = max(1, diffInDays(started_at, expired_at))`; cập nhật `ProjectSubscription.started_at` nếu sửa `started_at` của period đầu tiên; gọi `syncFromActivePackages()` sau commit khi ngày thay đổi. `historyForProject()` đổi tên thành `getProjectPackageHistory()`.
+- **`Permission` constants:** đổi `priority-reasons.*` → `task-reasons.*`, bổ sung `ads-management.index|create|update|import|export`, `activities.index|create|show|update`, `project_packages.rollback`.
+
+## 9. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `f9fa23f` (23/12, #154) | `f005747` (25/12, `dec587c`) | #144–#158 + `dec587c` chỉ trên `develop` |
-| `customer-macusa` | `495f6b22c` (24/12, #1597 revert #1596) | `3c1e28477` (25/12, #1604) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598/#1599/#1600/#1601/#1602/#1603/#1604 |
+| `customer-macusa` | `f2addd391` (25/12, #1606) | `420b7f405` (25/12, #1607) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `346709e` (24/12, #150) | `main` tụt 18 commit migration |
 | `wpm` | `bdd0e020` (24/12, #624) | `d2da33ec` (24/12, #625) | `develop` đã merge `main` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 7. Việc tồn đọng
+## 10. Việc tồn đọng
 
 1. **Đợt 4 thay thế #1598:** chạy seeder `FieldPermissionSeeder` để tạo màn hình `projects.info.website.edit` trước khi dùng `PATCH /api/v2/websites/{id}`; client gửi `color_template`/`web_layout`/`content`/`menu_web`/`web_page_content` sang project update API V2/legacy sẽ bị bỏ qua (xoá rule) → chuyển sang `PATCH /api/v2/websites/{id}`.
 2. Với OneDrive: chạy `FieldPermissionSeeder`, rà soát file Activity cũ ở `Call/{media_id}` / `Call/Record` / `Call/Transcript` cần di chuyển sang `Call/{activity_folder_name}` hoặc gắn `activity_folder_name`; mới upload vào `Call/Pending/{media_id}` rồi tự move sau khi lưu activity. Nếu tên activity sanitize trống hoặc move lỗi, file nằm lại `Pending` chờ lần lưu sau.
@@ -83,7 +98,9 @@ last_updated: 2026-12-25
 4. #1599 đổi class job `NotifyProjectChangeJob` → `SendProjectChangeNotificationJob` và nhãn `CANCELLED` → `"Cancel"`; kiểm tra cron/queue/worker nào gọi trực tiếp tên job cũ hoặc so khớp chuỗi `"Cancelled"` trước deploy. Verify thông báo Telegram sau gom (status đổi → 1 thông báo toàn dự án; cùng status nhiều dịch vụ → 1 thông báo scope gộp) và không có notify cho transaction rollback.
 5. `dec587c` thay đổi rule sinh tên Activity (không còn call type) và khoá `call_status` khi edit → đối chiếu với rule nghiệp vụ BR-13 / BE trước merge `develop` → `main`; kiểm tra `get_page` default dạng `{{...}}` với list template variable mới (4 social token).
 6. #1600 chỉ link mã dự án trong thông báo Telegram → cập nhật nếu có tài liệu/hướng dẫn mong link vào tên dự án.
-7. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, `PATCH /api/v2/websites/{id}`, retention file `detached`, CI frontend #133, migration `mpm-db origin/main`.
+7. #1607 thêm permission `project_packages.rollback` → reseed permissions trước khi dùng `DELETE .../rollback`; endpoint rollback **xoá dữ liệu lịch sử/period** (chỉ giao dịch cuối), cần xác nhận người dùng & audit rõ ràng trước khi mở cho non-admin. Verify `PackageHistoryEditor` không còn chấp nhận `event_type`.
+8. #1605/#1606 chặn `keepExpiredAt` khi `autoRenew` bật và chặn start date trước `started_at` hiện tại → đối chiếu FE form renew/gia hạn để hiển thị lỗi mới.
+9. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, `PATCH /api/v2/websites/{id}`, retention file `detached`, CI frontend #133, migration `mpm-db origin/main`.
 
 ---
 [← 2026-12-24](./mpm_changelog_2026-12-24.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

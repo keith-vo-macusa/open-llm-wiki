@@ -35,7 +35,7 @@ last_updated: 2026-12-25
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 | 2026-12-24 | FE #155–#158 (Activity media, Ads, Core Info, clipboard, task grid/website/PM), BE #1586–#1595 (`show_website`, bỏ giới hạn upload, Ads resolve, detach media, website design API, role canonical, `end_date`), `mpm-db` #148–#150, `wpm` #624/#625 | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
-| 2026-12-25 | BE #1598→#1603/#1604 path OneDrive Activity, #1599/#1600 gom & link thông báo, #1601 docs, #1602 tách permission website; FE `dec587c` đổi tên Activity/khoá call status/get_page template | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
+| 2026-12-25 | BE #1598→#1603/#1604 path OneDrive Activity, #1599/#1600 gom & link thông báo, #1601 docs, #1602 tách permission website, #1605/#1606 invariant renew, #1607 rollback giao dịch gói; FE `dec587c` | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 
 ---
 
@@ -44,7 +44,7 @@ last_updated: 2026-12-25
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
 | `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `f005747` (12-25, `dec587c`) | Đã đồng bộ #141/#154; #144–#158 + `dec587c` chỉ trên `develop`; local `main` thua nhiều commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `495f6b22c` (12-24, #1597 revert #1596) | `3c1e28477` (12-25, #1604) | `develop` đã merge #1593; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598/#1599/#1600–#1604 |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `f2addd391` (12-25, #1606) | `420b7f405` (12-25, #1607) | `develop` đã merge #1593 + #1605/#1606; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `346709e` (12-24, #150) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `bdd0e020` (12-24, #624) | `d2da33ec` (12-24, #625) | `develop` đã merge `main` (#622/#623/#624) |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -71,6 +71,7 @@ last_updated: 2026-12-25
 16. **Project change notification coalescing (BE #1599/#1600, 12-25):** đổi `NotifyProjectChangeJob` → `SendProjectChangeNotificationJob`, gom mọi notice trong cùng transaction qua `ProjectChangeNotificationCollector` + `DB::afterCommit`/`afterRollBack` (status đổi → 1 notice toàn dự án; cùng status → gộp dịch vụ theo `web`/`digital`/`seo`); nhãn `ProjectStatus::CANCELLED` đổi `'Cancelled'` → `'Cancel'`; #1600 chỉ link mã dự án trong thông báo Telegram. Cần rà soát caller/queue dùng tên job cũ và chuỗi `"Cancelled"` trước deploy.
 17. **Activity name & call status lock (FE `dec587c`, 12-25):** `buildActivityName` bỏ ghép `call_type`, chỉ dùng label dịch vụ + zipcode/project; edit Activity khoá `call_status` nếu đã lưu và chặn `openScheduleFlow`; create đổi check-mode sang `report`; `get_page` hỗ trợ default dạng `{{...}}` từ template variable + 4 token social. Đối chiếu rule BR-13/BE trước merge.
 18. **Tách permission website (BE #1602, 12-25):** `PATCH /api/v2/websites/{id}` dùng screen `projects.info.website.edit` (5 field `color_template`, `web_layout`, `content`, `menu_web`, `web_page_content`); `UpdateProjectRequest` V2 + legacy **xoá** các field này → bắt buộc chạy `FieldPermissionSeeder` và chuyển client sang endpoint website trước merge `develop` → `main`.
+19. **Renew invariants & rollback giao dịch gói (BE #1605/#1606 `main`, #1607 `develop`, 12-25):** cấm `keepExpiredAt` khi `autoRenew` bật, cấm start date trước `started_at` hiện tại, anchor cycle summary theo id giảm dần từ period hiện tại; #1607 thêm `DELETE /api/v{1,2}/project-package-events/{event}/rollback` + permission `project_packages.rollback` (xoá event/period/slot hoặc khôi phục trạng thái trước, chỉ giao dịch cuối) và siết sửa lịch sử (bỏ `event_type`, chặn đổi ngày `SUPERSEDED`). Reseed permission và cẩn thận với endpoint rollback mang tính xoá dữ liệu.
 
 ---
 

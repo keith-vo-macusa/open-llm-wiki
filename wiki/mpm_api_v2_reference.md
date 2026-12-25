@@ -434,7 +434,10 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | POST | `/projects/{project}/packages/confirm-all-invoices` | Xác nhận hàng loạt |
 | GET | `/project-packages/{projectPackage}/history` | Lịch sử kỳ |
 | POST | `/project-packages/{projectPackage}/confirm-invoice` | Xác nhận hóa đơn |
-| POST | `/project-package-events/{event}` | Cập nhật event |
+| POST | `/project-package-events/{event}` | Cập nhật event (`event_type` không còn sửa được, #1607) |
+| DELETE | `/project-package-events/{event}/rollback` | **Rollback giao dịch cuối** trên slot: xoá event/period/slot hoặc khôi phục trạng thái trước, cần permission `project_packages.rollback` (#1607, `develop`; route V1 tương tự) |
+
+> **Renew invariants (`develop`, #1605/#1606):** `buildCyclesSummary()` anchor từ period hiện theo `id` giảm dần (sửa backdated); cấm `keepExpiredAt` khi `autoRenew = true`, cấm start date trước `started_at` hiện tại; thông báo lỗi validation chi tiết hơn.
 
 ---
 

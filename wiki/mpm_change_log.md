@@ -47,6 +47,8 @@ last_updated: 2026-12-25
 - **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
 - **OneDrive Activity media path:** Superseded #1598 (`Call/Record`/`Call/Transcript`); uploads now wait in `Call/Pending/{media_id}` and move to `Call/{activity_name}` after save via `ActivityMediaFolderService`. (#1603, #1604) `[develop]` — *Migration:* backfill existing OneDrive files and seed `activity_folder_name` before enabling `onedrive` disk.
 - **Website field permissions split:** `PATCH /api/v2/websites/{id}` now uses `projects.info.website.edit`; five web design fields removed from `UpdateProjectRequest` V2/legacy. (#1602) `[develop]` — *Migration:* run `FieldPermissionSeeder` and move clients to the website endpoint.
+- **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
+- **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
 ### Added
@@ -91,6 +93,7 @@ last_updated: 2026-12-25
 - Added `group` filter to `UserSelect`/`useUserOptions` for `PERFORMANCE` user lists. (#158) `[develop]`
 - Added four `project.main_location.socials.*` template tokens and Scramble body docs for website update. (`dec587c`, #1601) `[develop]`
 - Added `ActivityMediaFolderService` moving approved OneDrive media into sanitized activity folders. (#1603, #1604) `[develop]`
+- Added `project_packages.rollback` permission and latest-transaction rollback endpoint for V1/V2. (#1607) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -136,6 +139,8 @@ last_updated: 2026-12-25
 - Changed Telegram project notice to link only the project code, not the name. (#1600) `[develop]`
 - Changed website design field permission screen to `projects.info.website.edit`. (#1602) `[develop]`
 - Changed OneDrive Activity path generation to `Call/Pending/{media_id}` before activity save. (#1603, #1604) `[develop]`
+- Changed cycle summary to anchor from the current period and deduplicate by cycle number. (#1605) `[main/develop]`
+- Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed Activity name generation to omit call types, and switched create form check mode to `report`. (`dec587c`) `[develop]`
 
 ### Fixed
@@ -168,6 +173,7 @@ last_updated: 2026-12-25
 - Fixed activity edit error states and locked `call_status` when already saved. (`dec587c`) `[develop]`
 - Fixed `get_page` extra-field defaults resolved from template variables. (`dec587c`) `[develop]`
 - Fixed failed OneDrive activity media moves so saves succeed and retry on next save. (#1604) `[develop]`
+- Fixed unclear package renewal, hold, and auto-renew validation error messages. (#1606) `[main/develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
