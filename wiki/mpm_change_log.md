@@ -19,6 +19,8 @@ last_updated: 2026-12-25
 
 ## [Unreleased]
 
+> **Milestone 2026-12-25:** `develop` đã được promote lên `main` trên cả 3 repo MPM (`mpm_fe` #163, `customer-macusa` #1549, `mpm-db` #151) → mọi mục ghi `[develop]` phía dưới nay **có hiệu lực trên `[main/develop]`** (riêng `wpm` #626 vẫn chỉ trên `develop`). Deploy theo thứ tự migration DB → backend (seed permission, queue worker) → frontend.
+
 ### ⚠️ Breaking & Migration Notes
 
 - **Auth cookie/token:** Changed to HttpOnly refresh cookie + in-memory access token; refresh now requires `refresh_token` in body. (#106, #1484) `[main]` — *Migration:* clients must send `refresh_token` in body and stop reading backend `Set-Cookie`.
@@ -97,6 +99,7 @@ last_updated: 2026-12-25
 - Added `project_packages.rollback` permission and latest-transaction rollback endpoint for V1/V2. (#1607) `[develop]`
 - Added `create_website_draft` automation action and `GET /api/v1/projects/{project}/websites` in WPM. (#159, WPM #626) `[develop]`
 - Added `OrganizeActivityFilesJob` with per-activity `WithoutOverlapping` guard. (#1611) `[develop]`
+- Added `ACTIVITY_PERMIS` page/tab guards and upload-busy context for activity forms. (#162) `[main/develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -186,6 +189,7 @@ last_updated: 2026-12-25
 - Fixed WPM `TaskException` responses to return HTTP 400 instead of generic 500. (WPM #626) `[develop]`
 - Fixed OneDrive duplicate folder/file name collisions when organizing activity media. (#1610) `[develop]`
 - Fixed activity save timeouts on large uploads by queueing file moves after commit. (#1611) `[develop]`
+- Fixed activity save racing with in-progress media uploads. (#162) `[main/develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
