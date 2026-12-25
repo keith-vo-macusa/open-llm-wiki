@@ -9,7 +9,7 @@ last_updated: 2026-12-25
 
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
 
-> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/develop` `1debbcbf`, 25/12).
+> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `13eab6d1`, 25/12).
 > **Trạng thái repo:** branch `main` HEAD `4699b6a2` (#623); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
 > **Đọc kèm:** [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md), [MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -269,7 +269,8 @@ Modules/
 - **TemplateImporter**: import page Elementor từ website nguồn sang website đích; yêu cầu cả hai web có Mac Menu license active; hỗ trợ site settings, colors, image state.
 - **MacMenuImport**: parse CSV menu → JSON categories/items; import vào Mac Menu Engine qua endpoint WordPress `wp-json/mac-menu/v1/import/json?auth_key=...`.
 - **MAC Menu editor/export (PR #624, 24/12, `main` → `develop` #625):** `sortCategoriesById()` / `sortMacMenuRowsByCategoryId()` sắp category theo **`id` tăng dần** trên tab Editor (Handsontable) và **CSV export**; Edit/Preview vẫn sort theo `order`. Export gọi `syncActiveViewToState()` trước khi lấy rows.
-- **Website lifecycle draft & task integration (PR #626, 25/12, `develop`):** enum `WebsiteState` (`draft/build/live/suspended/cancelled/deleted`), `WebsiteLifecycleService` (~763 dòng) đảm bảo 1 website `draft` cho task, kế thừa `web_id` theo `parent_task_id`/`triggered_by_task_id`, bắt buộc chọn website khi complete nhóm `TASK_CODES_REQUIRING_WEB_ID`, đồng bộ state/profile/dual price và rollback state khi mở lại task; automation action mới `create_website_draft` (`CreateWebsiteDraftActionExecutor`, chỉ `task.created`); endpoint `GET /api/v1/projects/{project}/websites` cho selector; UI task create/edit/board và `web-card.blade.php` hiển thị/chọn website.
+- **Website lifecycle draft & task integration (PR #626 → #627, 25/12, `main`):** enum `WebsiteState` (`draft/build/live/suspended/cancelled/deleted`), `WebsiteLifecycleService` (~767 dòng) đảm bảo 1 website `draft` cho task, kế thừa `web_id` theo `parent_task_id`/`triggered_by_task_id`, bắt buộc chọn website khi complete nhóm `TASK_CODES_REQUIRING_WEB_ID`, đồng bộ state/profile/dual price và rollback state khi mở lại task; automation action mới `create_website_draft` (`CreateWebsiteDraftActionExecutor`, chỉ `task.created`); endpoint `GET /api/v1/projects/{project}/websites` cho selector; UI task create/edit/board và `web-card.blade.php` hiển thị/chọn website.
+- **PHP 8.2 compatibility (PR #628, 25/12, `main`):** bỏ typed class constants (`public const string`/`public const array` → `public const`) trong `TaskTypeCode`, `WebTeamActionDesign`, `WebsiteLifecycle`; thay `json_validate()` bằng `json_decode()` + `json_last_error()`.
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 

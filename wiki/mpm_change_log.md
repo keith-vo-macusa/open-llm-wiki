@@ -100,6 +100,7 @@ last_updated: 2026-12-25
 - Added `create_website_draft` automation action and `GET /api/v1/projects/{project}/websites` in WPM. (#159, WPM #626) `[develop]`
 - Added `OrganizeActivityFilesJob` with per-activity `WithoutOverlapping` guard. (#1611) `[develop]`
 - Added `ACTIVITY_PERMIS` page/tab guards and upload-busy context for activity forms. (#162) `[main/develop]`
+- Added `website:copy-project-design-to-main` one-off command to migrate legacy projects fields. (#1612) `[main]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -146,6 +147,7 @@ last_updated: 2026-12-25
 - Changed website design field permission screen to `projects.info.website.edit`. (#1602) `[develop]`
 - Changed OneDrive Activity path generation to `Call/Pending/{media_id}` before activity save. (#1603, #1604) `[develop]`
 - Changed cycle summary to anchor from the current period and deduplicate by cycle number. (#1605) `[main/develop]`
+- Changed WPM website lifecycle draft to ship on `main` and drop PHP 8.3-only syntax for PHP 8.2. (WPM #627, #628) `[wpm main]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
@@ -190,6 +192,8 @@ last_updated: 2026-12-25
 - Fixed OneDrive duplicate folder/file name collisions when organizing activity media. (#1610) `[develop]`
 - Fixed activity save timeouts on large uploads by queueing file moves after commit. (#1611) `[develop]`
 - Fixed activity save racing with in-progress media uploads. (#162) `[main/develop]`
+- Fixed Web URL state badge to follow `is_web_live` instead of `website.state`. (#164) `[main]`
+- Fixed PHP 8.2 incompatibility from typed constants and `json_validate()`. (WPM #628) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed

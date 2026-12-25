@@ -9,7 +9,7 @@ last_updated: 2026-12-25
 
 # Nhật ký thay đổi MPM — 2026-12-25
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 9 đợt fetch: các đợt 1–8 như dưới đây, **đợt 9 (milestone)**: `develop` → `main` trên cả 3 repo MPM (`mpm_fe` #163, `customer-macusa` #1549, `mpm-db` #151) + FE #162 (`1e2fcdd`, permission guard & upload busy state). `wpm`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 10 đợt fetch: các đợt 1–8 như dưới đây, **đợt 9 (milestone)** `develop` → `main` cả 3 repo MPM + FE #162, **đợt 10** hotfix trực tiếp trên `main` của `mpm_fe` #164, `customer-macusa` #1612, `wpm` #627/#628. `mpm-db`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -151,10 +151,10 @@ last_updated: 2026-12-25
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `f0fa251` (25/12, #163) | `1e2fcdd` (25/12, #162) | **Đồng bộ** (`main` = nội dung `develop`) |
-| `customer-macusa` | `9d12f0c95` (25/12, #1549) | `8f7e95b11` (25/12, #1611) | **Đồng bộ** (`main` = nội dung `develop`) |
+| `mpm_fe` | `de6972a` (25/12, #164) | `1e2fcdd` (25/12, #162) | `main` hơn #164 (`develop` cần merge ngược) |
+| `customer-macusa` | `8285f6fc8` (25/12, #1612) | `8f7e95b11` (25/12, #1611) | `main` hơn command copy thiết kế web (`develop` cần merge ngược) |
 | `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | **Đồng bộ** (`main` = nội dung `develop`) |
-| `wpm` | `bdd0e020` (24/12, #624) | `1debbcbf` (25/12, #626) | #626 chỉ trên `develop` |
+| `wpm` | `13eab6d1` (25/12, #628) | `1debbcbf` (25/12, #626) | `main` đã merge #627/#628 (`develop` cần merge ngược) |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ## 17. Việc tồn đọng
@@ -174,6 +174,23 @@ last_updated: 2026-12-25
 13. #1611 chuyển organize file sang `OrganizeActivityFilesJob` → response Activity trả URL `Call/Pending` cho tới khi job xong; FE cần reload Activity (hoặc poll) để lấy URL cuối, và đảm bảo queue worker chạy `WithoutOverlapping` đúng key `activity-files:{id}`.
 14. **Milestone 25/12 (đã lên `main`):** deploy theo thứ tự `mpm-db` #151 (18 migration, lưu ý `2026_12_16_140948` xung đột unique auto-assign & #150 invert `hide_website` → `show_website`) → `customer-macusa` #1549 (chạy `FieldPermissionSeeder`/`PermissionSeeder`, đảm bảo queue worker cho `OrganizeActivityFilesJob`, `TASK_MEDIA_DISK` và backfill file OneDrive cũ) → `mpm_fe` #163; **CI frontend vẫn bị tắt (#133)** và WPM #626 vẫn chỉ trên `develop`.
 15. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, CI frontend #133.
+
+## 18. Đợt 10 — hotfix trực tiếp trên `main` (25/12, fetch mới nhất)
+
+### 18.1 `mpm_fe` — `f0fa251` → `de6972a` · PR #164 (`cc32b56`) · `origin/main`
+
+- `WebsiteItem`: badge trạng thái ở dòng **Web URL** đổi từ `website.state` sang **`website.is_web_live ? <WebsiteStateBadge state="live" /> : null`** → chỉ hiện badge `Live` khi website thực live, không còn phản ánh `state` (`draft`/`build`/`suspended`...). Chưa merge ngược vào `develop`.
+
+### 18.2 `customer-macusa` — `9d12f0c95` → `8285f6fc8` · PR #1612 (`5009eebee`, `[skip ci]`) · `origin/main`
+
+- Thêm one-off command **`php artisan website:copy-project-design-to-main`** (`CopyProjectWebDesignToMainWebsiteCommand`): copy 7 field `color_template`, `web_layout`, `menu_web`, `content`, `web_page_content`, `dp_show_web`, `dp_reason` từ `projects` sang bản `webs.is_main = true`; tuỳ chọn `--dry-run`, `--chunk=200`, `--project=`, `--only-empty`; bỏ nguồn `null`, chỉ update field khác nhau qua `WebsiteService::update()`, không xoá/sửa `projects`. Chưa merge ngược vào `develop`.
+
+### 18.3 `wpm` — `bdd0e020` → `13eab6d1` · PR #627 + #628 · `origin/main`
+
+- **#627 (`6eacc8c9`):** merge `develop` (#626 website lifecycle draft + task integration, 45 file) lên `main`.
+- **#628 (`d2e45b5c`, hotfix PHP 8.2):** bỏ typed class constants (`public const string` / `public const array` → `public const`) trong `TaskTypeCode`, `WebTeamActionDesign`, `WebsiteLifecycle`; thay `json_validate()` (PHP 8.3) bằng `json_decode()` + `json_last_error()` trong `WebsiteLifecycleService::decodeValidJsonString()` → tương thích PHP 8.2. `develop` chưa có hotfix này.
+
+> **Lưu ý nhánh:** sau đợt 10, `main` hơn `develop` trên `mpm_fe`, `customer-macusa`, `wpm` → cần merge ngược `main` → `develop` để tránh mất hotfix ở lần release sau.
 
 ---
 [← 2026-12-24](./mpm_changelog_2026-12-24.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

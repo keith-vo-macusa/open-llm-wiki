@@ -35,7 +35,7 @@ last_updated: 2026-12-25
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 | 2026-12-24 | FE #155–#158 (Activity media, Ads, Core Info, clipboard, task grid/website/PM), BE #1586–#1595 (`show_website`, bỏ giới hạn upload, Ads resolve, detach media, website design API, role canonical, `end_date`), `mpm-db` #148–#150, `wpm` #624/#625 | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
-| 2026-12-25 | **Phát hành `develop` → `main` cả 3 repo** (FE #163, BE #1549, DB #151); FE #162 permission guard/upload busy; các PR 25/12 (OneDrive, website API, renew/rollback, WPM #626) | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
+| 2026-12-25 | **Phát hành `develop` → `main` cả 3 repo** (FE #163, BE #1549, DB #151); FE #162 permission guard/upload busy; hotfix `main`: FE #164, BE #1612 (command copy design), WPM #627/#628 (PHP 8.2) | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 
 ---
 
@@ -43,10 +43,10 @@ last_updated: 2026-12-25
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f0fa251` (12-25, #163) | `1e2fcdd` (12-25, #162) | **Đã đồng bộ** `main`/`develop` (#144–#162 lên `main`); local `main` vẫn tụt hậu `origin/main` |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `9d12f0c95` (12-25, #1549) | `8f7e95b11` (12-25, #1611) | **Đã đồng bộ** `main`/`develop` (#1575/#1576/#1582–#1611 lên `main`) |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `de6972a` (12-25, #164) | `1e2fcdd` (12-25, #162) | `main` hơn #164 (badge `is_web_live`), cần merge ngược `develop` |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `8285f6fc8` (12-25, #1612) | `8f7e95b11` (12-25, #1611) | `main` hơn command `website:copy-project-design-to-main`, cần merge ngược `develop` |
 | `mpm-db` | `d9759ff` (11-12, #113) | `fd7a659` (12-25, #151) | `346709e` (12-24, #150) | **Đã đồng bộ** `main`/`develop`; 18 migration 12-14 → 12-24 đã lên `main` |
-| `wpm` | — | `bdd0e020` (12-24, #624) | `1debbcbf` (12-25, #626) | #626 (website lifecycle draft) chỉ trên `develop` |
+| `wpm` | — | `13eab6d1` (12-25, #628) | `1debbcbf` (12-25, #626) | `main` đã merge #627/#628 (PHP 8.2), cần merge ngược `develop` |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---
@@ -75,6 +75,7 @@ last_updated: 2026-12-25
 20. **Website lifecycle draft 3 chiều (FE #159/#160, BE #1608/#1609, WPM #626, 12-25):** cùng thêm action `create_website_draft` (chỉ `task.created`), `dp_show_web`/`dp_reason` trên `PATCH /api/v2/websites/{id}` + permission `projects.info.website.edit`, automation chỉ ghi profile vào `Web` khi task có `web_id`, WPM `WebsiteLifecycleService` quản lý draft→build→live và bắt buộc chọn website trước khi complete; BE #1609 đưa file `detached` sang `Trash` FileManager + 1 `OneDriveDeltaSyncJob`; FE #160 chuyển hẳn Web Design form/layout sang `PATCH /websites/{id}` và bỏ 3 field URL khỏi form; BE #1610 giữ folder đầu tiên của activity và đánh số trùng tên folder/file OneDrive. Đối chiếu hợp đồng 3 repo + reseed permission trước merge.
 21. **Organize Activity files bất đồng bộ (BE #1611, 12-25):** `ActivityService` dispatch `OrganizeActivityFilesJob` (`afterCommit`, `WithoutOverlapping`, 5 tries) thay gọi trực tiếp `ActivityMediaFolderService` → response vẫn trả URL `Call/Pending` tới khi job chạy xong; FE cần reload/poll Activity và queue worker phải available.
 22. **Milestone 25/12 — develop → main + FE #162:** cả 3 repo MPM đã đồng bộ `main`/`develop` (FE #163 `f0fa251`, BE #1549 `9d12f0c95`, DB #151 `fd7a659`) → mọi mục `[develop]` trước đây nay có trên `main`; deploy theo thứ tự `mpm-db` → `customer-macusa` (seed permission, queue worker) → `mpm_fe`; CI frontend vẫn tắt (#133). FE #162 thêm `ACTIVITY_PERMIS` guard cho trang/tab Activity và chặn Save khi còn media upload (`ActivityMediaUploadBusyProvider`).
+23. **Hotfix trực tiếp trên `main` (đợt 10, 25/12):** `mpm_fe` #164 đổi badge Web URL theo `is_web_live`; `customer-macusa` #1612 thêm `website:copy-project-design-to-main`; `wpm` #627 (merge #626 lên `main`) + #628 bỏ cú pháp PHP 8.3 (typed class constants, `json_validate`) để tương thích PHP 8.2. Cả 3 hotfix **chưa có trên `develop`** → merge ngược `main` → `develop` trước release kế tiếp.
 
 ---
 
@@ -84,9 +85,9 @@ last_updated: 2026-12-25
 
 | Repo | Nhánh cần theo dõi | Ý nghĩa |
 |------|--------------------|---------|
-| `mpm_fe` | `origin/main` (prod), `origin/develop` | Từ 25/12 **đã đồng bộ** qua #163 (`main` = nội dung `develop`) |
-| `customer-macusa` | `origin/main`, `origin/develop` | Từ 25/12 **đã đồng bộ** qua #1549 (merge `develop` → `main`) |
-| `mpm-db` | `origin/main`, `origin/develop` | Từ 25/12 **đã đồng bộ** qua #151; `origin/main` không còn tụt 18 migration |
+| `mpm_fe` | `origin/main` (prod), `origin/develop` | #163 đã đưa `develop` → `main`, sau đó #164 hotfix trực tiếp trên `main` (cần merge ngược) |
+| `customer-macusa` | `origin/main`, `origin/develop` | #1549 đã đưa `develop` → `main`, sau đó #1612 thêm command copy design trên `main` (cần merge ngược) |
+| `mpm-db` | `origin/main`, `origin/develop` | #151 đã đồng bộ; `origin/main` không còn tụt 18 migration |
 
 Local `main` của cả 3 repo đều có thể tụt hậu `origin/main` → luôn `git fetch --prune` và đối chiếu `origin/*` trước khi kết luận trạng thái deploy. Nhánh `feature/*`, `hotfix/*`, `origin/feat/*` chỉ được ghi chú mục "chưa merge", không coi là đã phát hành.
 
