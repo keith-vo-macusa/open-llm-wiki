@@ -1,15 +1,15 @@
 ---
 id: mpm_change_log
-title: "MPM Change Log — Keep a Changelog (2026-12-09 → 2026-12-24)"
+title: "MPM Change Log — Keep a Changelog (2026-12-09 → 2026-12-25)"
 type: research
 status: draft
 tags: [mpm, changelog, keep-a-changelog, release-notes, 2026-12]
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 ---
 
 # MPM Change Log
 
-> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm` (main & develop), phạm vi 2026-12-09 → 2026-12-24 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08; cập nhật theo từng lần fetch `origin/main`/`origin/develop`).
+> **Nguồn:** `git log` + diff của `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db` và `E:\www\wpm` (main & develop), phạm vi 2026-12-09 → 2026-12-25 (sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08; cập nhật theo từng lần fetch `origin/main`/`origin/develop`).
 >
 > **Định dạng:** áp [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) theo `changelog-entry` + phân loại/ghi chú migration theo `wiki-changelog` + quality gate của `documentation`/`documentation-templates`. Chưa có tag/version phát hành trong khoảng này nên dùng `[Unreleased]`; không tự gán số version hay ngày release.
 >
@@ -45,6 +45,7 @@ last_updated: 2026-12-24
 - **Task type website flag renamed:** Replaced `hide_website` with inverted `show_website` (`default(false)`) across V1/V2 APIs, `form-config`, and DB. (#1595, `mpm-db` #150) `[develop]` — *Migration:* flip boolean values, drop `hide_website`, update clients; run #148 then #150 in order.
 - **Website design API & column:** Added `PATCH /api/v2/websites/{id}` and nullable JSON `webs.web_page_content` plus `ActivityLogTrait` history. (#1586, #1591, `mpm-db` #149) `[develop]` — *Migration:* run migration, then `website:backfill-web-page-content` from `projects.web_page_content`.
 - **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
+- **OneDrive Activity media path:** Changed from `Call/{media_id}/` to `Call/Record/` or `Call/Transcript/` by `activity_file_kind`. (#1598) `[develop]` — *Migration:* backfill old OneDrive files and prevent same-name overwrites before enabling `onedrive` disk.
 
 ### Added
 
@@ -126,6 +127,7 @@ last_updated: 2026-12-24
 - Changed `SubscriptionSyncService::deriveProjectDates()` so `end_date` follows pending-payment and closed slots. (#1593) `[main/develop]`
 - Changed `RoleApiController` to `RoleService` and normalized role names on create/update. (#1592) `[develop]`
 - Changed MAC Menu Editor/CSV export to sort categories by `id`, leaving Edit/Preview by `order`. (#624) `[wpm main/develop]`
+- Changed `ActivityMediaPathGenerator` to group OneDrive files by kind folder instead of media ID. (#1598) `[develop]`
 
 ### Fixed
 
