@@ -110,6 +110,7 @@ SUSPENDED → PENDING_PAYMENT (transition mới)
 | FE hiển thị `PENDING_PAYMENT` cho project & package (badge `special`, i18n `"Pending payment"`) | FE #154 (12-23), merge `3e24401` | `origin/main` + `origin/develop` |
 | Xác nhận hoá đơn: mọi user có quyền xem project (kể cả `show-any`) được `confirmInvoice`/`confirmAllInvoices`, không chỉ AM | BE #1581 (12-23) | `origin/main` |
 | Link expiry Telegram trỏ về frontend | BE #1493 (12-11) | `main` |
+| **Gom thông báo thay đổi project sau commit (25/12):** `NotifyProjectChangeJob` → `SendProjectChangeNotificationJob` + `ProjectChangeNotificationCollector` (`scoped`, `DB::afterCommit`/`afterRollBack`); status đổi → 1 notice toàn dự án, cùng status → gộp dịch vụ `web`/`digital`/`seo`; `ProjectStatus::label()` đổi nhãn `CANCELLED` → `"Cancel"`; `ProjectAccountManagerToken::UNASSIGNED_NAMES` (`unkown am`, `unknown am`) | BE #1599 (25/12, `develop`) | `develop` |
 | `start_date` từ toàn bộ lịch sử mua | BE #1495 (12-11) | `main` |
 | Cho phép hold ở `ACTIVE`/`PENDING_ACTIVATION`/`EXPIRED`; mở `SUSPENDED → PENDING_PAYMENT` | BE #1571 (12-22) | `main` |
 | Resume từ `EXPIRED` giữ `EXPIRED` + subscription `PENDING_PAYMENT`; mở rộng phát hiện `heldFromExpired` | BE #1572/#1573 (12-22) | `origin/main` (local `main` thiếu) |

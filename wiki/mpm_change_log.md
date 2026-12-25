@@ -46,6 +46,7 @@ last_updated: 2026-12-25
 - **Website design API & column:** Added `PATCH /api/v2/websites/{id}` and nullable JSON `webs.web_page_content` plus `ActivityLogTrait` history. (#1586, #1591, `mpm-db` #149) `[develop]` — *Migration:* run migration, then `website:backfill-web-page-content` from `projects.web_page_content`.
 - **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
 - **OneDrive Activity media path:** Changed from `Call/{media_id}/` to `Call/Record/` or `Call/Transcript/` by `activity_file_kind`. (#1598) `[develop]` — *Migration:* backfill old OneDrive files and prevent same-name overwrites before enabling `onedrive` disk.
+- **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
 ### Added
 
@@ -128,6 +129,7 @@ last_updated: 2026-12-25
 - Changed `RoleApiController` to `RoleService` and normalized role names on create/update. (#1592) `[develop]`
 - Changed MAC Menu Editor/CSV export to sort categories by `id`, leaving Edit/Preview by `order`. (#624) `[wpm main/develop]`
 - Changed `ActivityMediaPathGenerator` to group OneDrive files by kind folder instead of media ID. (#1598) `[develop]`
+- Changed project change notices to coalesce per transaction and dispatch only after commit. (#1599) `[develop]`
 
 ### Fixed
 
@@ -155,6 +157,7 @@ last_updated: 2026-12-25
 - Fixed role creation accepting canonical duplicates of spaced seed role names. (#1592) `[develop]`
 - Fixed stale project `end_date` when expired slots move to `pending_payment`. (#1593) `[main]`
 - Fixed ads performance user selection to filter by `PERFORMANCE` role and group. (#158) `[develop]`
+- Fixed duplicate Telegram project notices within one transaction and discarded notices on rollback. (#1599) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed

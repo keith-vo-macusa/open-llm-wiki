@@ -35,7 +35,7 @@ last_updated: 2026-12-25
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 | 2026-12-24 | FE #155–#158 (Activity media, Ads, Core Info, clipboard, task grid/website/PM), BE #1586–#1595 (`show_website`, bỏ giới hạn upload, Ads resolve, detach media, website design API, role canonical, `end_date`), `mpm-db` #148–#150, `wpm` #624/#625 | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
-| 2026-12-25 | BE #1598 đổi path OneDrive Activity sang `Call/Record` / `Call/Transcript` (rủi ro ghi đè cùng tên) | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
+| 2026-12-25 | BE #1598 đổi path OneDrive Activity sang `Call/Record` / `Call/Transcript`; #1599 gom thông báo dự án sau commit + đổi tên job + nhãn `Cancel` | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 
 ---
 
@@ -44,7 +44,7 @@ last_updated: 2026-12-25
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
 | `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `6690ce5` (12-24, #158) | Đã đồng bộ #141/#154; #144–#158 chỉ trên `develop`; local `main` thua nhiều commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `495f6b22c` (12-24, #1597 revert #1596) | `393509ac8` (12-25, #1598) | `develop` đã merge #1593; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598 |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `495f6b22c` (12-24, #1597 revert #1596) | `60c9897a6` (12-25, #1599) | `develop` đã merge #1593; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598/#1599 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `346709e` (12-24, #150) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `bdd0e020` (12-24, #624) | `d2da33ec` (12-24, #625) | `develop` đã merge `main` (#622/#623/#624) |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -68,6 +68,7 @@ last_updated: 2026-12-25
 13. **Detached Activity media (BE #1590, 12-24):** bỏ file khi gỡ recording/transcript → chuyển sang collection `detached`, giữ row `media` + file vật lý và cho phép gắn lại cùng `media.id`/`kind`; cần job dọn file detached trên `public`/OneDrive trước production.
 14. **Website design, role & subscription dates (12-24):** `webs.web_page_content` + `PATCH /api/v2/websites/{id}` + `SUBJECT_WEB` history (`#1586/#1591`, `mpm-db` #149), chạy `website:backfill-web-page-content` sau migration; role name chuẩn `UPPER_SNAKE_CASE` + chặn canonical duplicate và bảo vệ `SUPER_ADMIN` (#1592); #1593 (`main`, merge vào `develop`) đổi `end_date` theo `deriveProjectDates()` để phản ánh slot `pending_payment`/đóng.
 15. **OneDrive Activity path (BE #1598, 12-25):** path đổi `{project_folder_id}/Call/{media_id}/` → `Call/Record/` hoặc `Call/Transcript/` theo `activity_file_kind`; cùng tên file trong cùng loại **ghi đè nhau** trên OneDrive, file cũ cần backfill/di chuyển, và media thiếu `activity_file_kind` ném lỗi `match`. Chỉ ảnh hưởng khi `TASK_MEDIA_DISK=onedrive`.
+16. **Project change notification coalescing (BE #1599, 12-25):** đổi `NotifyProjectChangeJob` → `SendProjectChangeNotificationJob`, gom mọi notice trong cùng transaction qua `ProjectChangeNotificationCollector` + `DB::afterCommit`/`afterRollBack` (status đổi → 1 notice toàn dự án; cùng status → gộp dịch vụ theo `web`/`digital`/`seo`); nhãn `ProjectStatus::CANCELLED` đổi `'Cancelled'` → `'Cancel'`. Cần rà soát caller/queue dùng tên job cũ và chuỗi `"Cancelled"` trước deploy.
 
 ---
 
