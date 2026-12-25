@@ -9,7 +9,7 @@ last_updated: 2026-12-25
 
 # Nhật ký thay đổi MPM — 2026-12-25
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 7 đợt fetch: **đợt 1** #1598 (bị thay ở đợt 4); **đợt 2** #1599; **đợt 3** `mpm_fe` `dec587c` + #1600/#1601; **đợt 4** #1602/#1603/#1604; **đợt 5** #1605/#1606/#1607; **đợt 6** `mpm_fe` #159, `customer-macusa` #1608/#1609, `wpm` #626; **đợt 7** `mpm_fe` #160 + fix i18n, `customer-macusa` #1610 (đánh số trùng tên folder/file OneDrive). `mpm-db`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 8 đợt fetch: **đợt 1** #1598 (bị thay ở đợt 4); **đợt 2** #1599; **đợt 3** `mpm_fe` `dec587c` + #1600/#1601; **đợt 4** #1602/#1603/#1604; **đợt 5** #1605/#1606/#1607; **đợt 6** `mpm_fe` #159, `customer-macusa` #1608/#1609, `wpm` #626; **đợt 7** `mpm_fe` #160 + fix i18n, `customer-macusa` #1610; **đợt 8** `mpm_fe` `1b1a485` (dọn field URL + #161 layout cột), `customer-macusa` #1611 (`OrganizeActivityFilesJob`). `mpm-db`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -117,18 +117,30 @@ last_updated: 2026-12-25
   - `resolveFolderName()`: activity giữ nguyên folder đã gán cho file đầu tiên (kể cả khi đổi tên activity); nếu chưa có, lấy `ProjectFolderNameSanitizer::sanitize(activity.name)` rồi thêm `(1)`, `(2)`... nếu activity khác trong cùng project đã dùng tên đó (so sánh `mb_strtolower` vì OneDrive không phân biệt hoa/thường).
   - Khi target file name đã có (`OneDrive 409 nameAlreadyExists`): `moveUnderNumberedName()` đổi tên thành `call 1.mp3`, `call 2.mp3`... (tối đa 3 lần, liệt kê lại thư mục mỗi lần để tránh race) và `$media->saveQuietly()` để media observer không rename file ở path cũ; `moveFile()` giờ trả `bool` phân biệt *đã move ở lần trước* (source gone) vs *file khác cùng tên* (source còn); `moveToTrash()` dùng `moveFileOrFail()`.
 
-## 13. Trạng thái nhánh tại thời điểm ghi
+## 14. Đợt 8 — 25/12 (fetch mới nhất)
+
+### 14.1 `mpm_fe` — `4bfb04e` → `1b1a485` · `origin/develop`
+
+- `1b1a485`: xoá nốt `domain_url`/`web_demo_url`/`web_live_url` khỏi `mapProjectToWebDesignFormValues()` (dọn sau #160).
+- `c5530c7` · PR #161: sửa căn phải cột `Projects` trong `reason-block.tsx` (`text-right`) và đặt `size: 110` cho 3 cột số trong `setup-staff.tsx` của Ads dashboard.
+
+### 14.2 `customer-macusa` — `579cfbfd7` → `8f7e95b11` · PR #1611 (`a1e353ff1`, merge `update/move_file_in_job`) · `origin/develop`
+
+- **Chuyển tổ chức file Activity sang queue:** thêm `OrganizeActivityFilesJob` (`$tries = 5`, `$backoff = 30s`, `$timeout = 600s`, `WithoutOverlapping("activity-files:{id}")` releaseAfter 30s / expireAfter 660s, log lỗi khi failed); `ActivityService::createForProject()`/`updateForProject()` bỏ gọi trực tiếp `ActivityMediaFolderService::organizeFiles()` + reload, thay bằng `OrganizeActivityFilesJob::dispatch($activity->id)->afterCommit()` và trả `$activity` ngay.
+- **Lý do:** mỗi file tốn nhiều Graph call tuần tự → save nhiều file vượt request time limit; job idempotent (service chỉ xử lý file chưa move). **Hệ quả:** trước khi job chạy xong, URL file trong response vẫn trỏ `Call/Pending` → client phải reload Activity để lấy URL cuối.
+
+## 15. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `f9fa23f` (23/12, #154) | `4bfb04e` (25/12, #160) | #144–#158 + `dec587c` + #159/#160 chỉ trên `develop` |
-| `customer-macusa` | `f2addd391` (25/12, #1606) | `579cfbfd7` (25/12, #1610) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607/#1608/#1609/#1610 |
+| `mpm_fe` | `f9fa23f` (23/12, #154) | `1b1a485` (25/12, #161) | #144–#158 + `dec587c` + #159/#160/#161 chỉ trên `develop` |
+| `customer-macusa` | `f2addd391` (25/12, #1606) | `8f7e95b11` (25/12, #1611) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607/#1608/#1609/#1610/#1611 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `346709e` (24/12, #150) | `main` tụt 18 commit migration |
 | `wpm` | `bdd0e020` (24/12, #624) | `1debbcbf` (25/12, #626) | #626 chỉ trên `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 14. Việc tồn đọng
+## 16. Việc tồn đọng
 
 1. **Đợt 4 thay thế #1598:** chạy seeder `FieldPermissionSeeder` để tạo màn hình `projects.info.website.edit` trước khi dùng `PATCH /api/v2/websites/{id}`; client gửi `color_template`/`web_layout`/`content`/`menu_web`/`web_page_content` sang project update API V2/legacy sẽ bị bỏ qua (xoá rule) → chuyển sang `PATCH /api/v2/websites/{id}`.
 2. Với OneDrive: chạy `FieldPermissionSeeder`, rà soát file Activity cũ ở `Call/{media_id}` / `Call/Record` / `Call/Transcript` cần di chuyển sang `Call/{activity_folder_name}` hoặc gắn `activity_folder_name`; mới upload vào `Call/Pending/{media_id}` rồi tự move sau khi lưu activity. Nếu tên activity sanitize trống hoặc move lỗi, file nằm lại `Pending` chờ lần lưu sau.
@@ -142,7 +154,8 @@ last_updated: 2026-12-25
 10. `#1609` chuyển file `detached` vào `Trash` của FileManager → rà soát policy/retention 30 ngày và tránh xung đột tên khi restore (suffix `{media id}`).
 11. #160 (FE) + #1608/#1602 (BE) + #626 (WPM) đã khớp luồng qua `PATCH /api/v2/websites/{id}` và `create_website_draft`; kiểm tra field permission `projects.info.website.edit` sau khi bỏ `domain_url`/`web_demo_url`/`web_live_url` khỏi form Web Design, và verify i18n key mới của automation.
 12. #1610 (BE) giữ folder đầu tiên của activity (kể cả sau rename) và đánh số trùng tên folder/file OneDrive → kiểm tra khả năng tương thích với FileManager restore/dọn `Trash` và `OneDriveDeltaSyncJob`.
-13. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, CI frontend #133, migration `mpm-db origin/main`.
+13. #1611 chuyển organize file sang `OrganizeActivityFilesJob` → response Activity trả URL `Call/Pending` cho tới khi job xong; FE cần reload Activity (hoặc poll) để lấy URL cuối, và đảm bảo queue worker chạy `WithoutOverlapping` đúng key `activity-files:{id}`.
+14. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, CI frontend #133, migration `mpm-db origin/main`.
 
 ---
 [← 2026-12-24](./mpm_changelog_2026-12-24.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

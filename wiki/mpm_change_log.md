@@ -96,6 +96,7 @@ last_updated: 2026-12-25
 - Added `ActivityMediaFolderService` moving approved OneDrive media into sanitized activity folders. (#1603, #1604) `[develop]`
 - Added `project_packages.rollback` permission and latest-transaction rollback endpoint for V1/V2. (#1607) `[develop]`
 - Added `create_website_draft` automation action and `GET /api/v1/projects/{project}/websites` in WPM. (#159, WPM #626) `[develop]`
+- Added `OrganizeActivityFilesJob` with per-activity `WithoutOverlapping` guard. (#1611) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -146,6 +147,7 @@ last_updated: 2026-12-25
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
 - Changed OneDrive activity media folders/files to use numbered names on duplicates. (#1610) `[develop]`
+- Changed activity media organizing to run asynchronously in `OrganizeActivityFilesJob`. (#1611) `[develop]`
 - Changed FE Web Design form and layout editor to call `PATCH /websites/{id}` per website. (#160) `[develop]`
 - Changed WPM task completion to resolve `web_id` and sync website state/profile/dual pricing. (WPM #626) `[develop]`
 - Changed Activity name generation to omit call types, and switched create form check mode to `report`. (`dec587c`) `[develop]`
@@ -183,6 +185,7 @@ last_updated: 2026-12-25
 - Fixed unclear package renewal, hold, and auto-renew validation error messages. (#1606) `[main/develop]`
 - Fixed WPM `TaskException` responses to return HTTP 400 instead of generic 500. (WPM #626) `[develop]`
 - Fixed OneDrive duplicate folder/file name collisions when organizing activity media. (#1610) `[develop]`
+- Fixed activity save timeouts on large uploads by queueing file moves after commit. (#1611) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
