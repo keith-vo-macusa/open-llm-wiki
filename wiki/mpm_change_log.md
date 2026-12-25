@@ -45,7 +45,8 @@ last_updated: 2026-12-25
 - **Task type website flag renamed:** Replaced `hide_website` with inverted `show_website` (`default(false)`) across V1/V2 APIs, `form-config`, and DB. (#1595, `mpm-db` #150) `[develop]` — *Migration:* flip boolean values, drop `hide_website`, update clients; run #148 then #150 in order.
 - **Website design API & column:** Added `PATCH /api/v2/websites/{id}` and nullable JSON `webs.web_page_content` plus `ActivityLogTrait` history. (#1586, #1591, `mpm-db` #149) `[develop]` — *Migration:* run migration, then `website:backfill-web-page-content` from `projects.web_page_content`.
 - **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
-- **OneDrive Activity media path:** Changed from `Call/{media_id}/` to `Call/Record/` or `Call/Transcript/` by `activity_file_kind`. (#1598) `[develop]` — *Migration:* backfill old OneDrive files and prevent same-name overwrites before enabling `onedrive` disk.
+- **OneDrive Activity media path:** Superseded #1598 (`Call/Record`/`Call/Transcript`); uploads now wait in `Call/Pending/{media_id}` and move to `Call/{activity_name}` after save via `ActivityMediaFolderService`. (#1603, #1604) `[develop]` — *Migration:* backfill existing OneDrive files and seed `activity_folder_name` before enabling `onedrive` disk.
+- **Website field permissions split:** `PATCH /api/v2/websites/{id}` now uses `projects.info.website.edit`; five web design fields removed from `UpdateProjectRequest` V2/legacy. (#1602) `[develop]` — *Migration:* run `FieldPermissionSeeder` and move clients to the website endpoint.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
 ### Added
@@ -89,6 +90,7 @@ last_updated: 2026-12-25
 - Added 4-column extra-field layout, `Mention` token picker, and `show_process` for `MAC_MENU` fields. (#157) `[develop]`
 - Added `group` filter to `UserSelect`/`useUserOptions` for `PERFORMANCE` user lists. (#158) `[develop]`
 - Added four `project.main_location.socials.*` template tokens and Scramble body docs for website update. (`dec587c`, #1601) `[develop]`
+- Added `ActivityMediaFolderService` moving approved OneDrive media into sanitized activity folders. (#1603, #1604) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -132,6 +134,8 @@ last_updated: 2026-12-25
 - Changed `ActivityMediaPathGenerator` to group OneDrive files by kind folder instead of media ID. (#1598) `[develop]`
 - Changed project change notices to coalesce per transaction and dispatch only after commit. (#1599) `[develop]`
 - Changed Telegram project notice to link only the project code, not the name. (#1600) `[develop]`
+- Changed website design field permission screen to `projects.info.website.edit`. (#1602) `[develop]`
+- Changed OneDrive Activity path generation to `Call/Pending/{media_id}` before activity save. (#1603, #1604) `[develop]`
 - Changed Activity name generation to omit call types, and switched create form check mode to `report`. (`dec587c`) `[develop]`
 
 ### Fixed
@@ -163,6 +167,7 @@ last_updated: 2026-12-25
 - Fixed duplicate Telegram project notices within one transaction and discarded notices on rollback. (#1599) `[develop]`
 - Fixed activity edit error states and locked `call_status` when already saved. (`dec587c`) `[develop]`
 - Fixed `get_page` extra-field defaults resolved from template variables. (`dec587c`) `[develop]`
+- Fixed failed OneDrive activity media moves so saves succeed and retry on next save. (#1604) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
