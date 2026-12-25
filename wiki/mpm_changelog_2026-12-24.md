@@ -114,7 +114,11 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 
 - **`4d630ec1` · PR #624** — MAC Menu: thêm `sortCategoriesById()` / `sortMacMenuRowsByCategoryId()` trong `mac-menu-rows.js`; **Editor (HOT) tab và CSV export sort category theo `id` tăng dần** (trước theo `order`), còn Edit/Preview vẫn sort theo `order`; `rowsToCategories()` trong editor gọi `sortCategoriesByOrder`, export gọi `syncActiveViewToState()` trước khi lấy rows. `origin/develop` merge `main` qua #625 (`d2da33ec`), kéo luôn #622/#623 đã ghi ở trang 23/12.
 
-### 3.6 Các repo còn lại
+### 3.6 Chuỗi revert trên `customer-macusa origin/main` (phát hiện lần fetch sau)
+
+- `87ee2070a` · PR #1596 → `5f5fd270b` · PR #1597 (`495f6b22c`, merge `revert-1596-hotfix/post-pending-payment-autopost`): #1596 cho phép auto-post / post-now với project `PENDING_PAYMENT` ở `SocialAutoPostService`, `Modules/Post/.../SocialPostNowService` và `app/Services/Post/AutoPost/SocialPostNowService`; **#1597 revert toàn bộ 3 file chỉ 3 phút sau** → `git diff c76ae854b..495f6b22c` **rỗng, net effect = 0**. Không đổi nghiệp vụ, chỉ cập nhật baseline nhánh; không ghi bullet Added/Changed/Fixed.
+
+### 3.7 Các repo còn lại
 
 `clients-macusaone` (`b3a3f28` / `827df9a`): **không có commit mới**.
 
@@ -123,7 +127,7 @@ PR gộp nhiều chỉnh sửa (67 file, +1588/−1045), trọng tâm là **đ�
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `f9fa23f` (23/12, #154) | `6690ce5` (24/12, #158) | #144–#158 chỉ trên `develop` |
-| `customer-macusa` | `c76ae854b` (24/12, #1593) | `d1325ed65` (24/12, #1595) | `develop` đã merge #1593; mang thêm #1575/#1576/#1582–#1585/#1586/#1587–#1595 |
+| `customer-macusa` | `495f6b22c` (24/12, #1597 revert #1596) | `d1325ed65` (24/12, #1595) | `develop` đã merge #1593; mang thêm #1575/#1576/#1582–#1585/#1586/#1587–#1595 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `346709e` (24/12, #150) | `main` tụt 18 commit migration |
 | `wpm` | `bdd0e020` (24/12, #624) | `d2da33ec` (24/12, #625) | `develop` đã merge `main` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
