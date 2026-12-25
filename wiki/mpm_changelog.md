@@ -35,7 +35,7 @@ last_updated: 2026-12-25
 | 2026-12-22 | Auto-assign settings (#150), Activity form (#151–#153), hotfix package #1574, media sync, `transcript_text`, validation Activity | [mpm_changelog_2026-12-22.md](./mpm_changelog_2026-12-22.md) |
 | 2026-12-23 | Expire backdated renew (#1577), daily sweep (#1578), hoá đơn (#1580/#1581), FE `pending_payment` (#154), Activity media (#1582–#1585) + merge main→develop, ads tháng (#1576), WPM push web-info | [mpm_changelog_2026-12-23.md](./mpm_changelog_2026-12-23.md) |
 | 2026-12-24 | FE #155–#158 (Activity media, Ads, Core Info, clipboard, task grid/website/PM), BE #1586–#1595 (`show_website`, bỏ giới hạn upload, Ads resolve, detach media, website design API, role canonical, `end_date`), `mpm-db` #148–#150, `wpm` #624/#625 | [mpm_changelog_2026-12-24.md](./mpm_changelog_2026-12-24.md) |
-| 2026-12-25 | BE #1598→#1603/#1604 path OneDrive, #1599/#1600 thông báo, #1601/#1602/#1608 website API & permission, #1605–#1607 renew/rollback, #1609 file → Trash; FE `dec587c`/#159, WPM #626 website lifecycle draft | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
+| 2026-12-25 | BE #1598→#1603/#1604/#1609/#1610 path OneDrive, #1599/#1600 thông báo, #1601/#1602/#1608 website API & permission, #1605–#1607 renew/rollback; FE `dec587c`/#159/#160, WPM #626 website lifecycle draft | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 
 ---
 
@@ -43,8 +43,8 @@ last_updated: 2026-12-25
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `612e916` (12-25, #159) | Đã đồng bộ #141/#154; #144–#158 + `dec587c` + #159 chỉ trên `develop`; local `main` thua nhiều commit |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `f2addd391` (12-25, #1606) | `6cb89e4b9` (12-25, #1609) | `develop` đã merge #1593 + #1605/#1606; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607/#1608/#1609 |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `f9fa23f` (12-23, #154) | `4bfb04e` (12-25, #160) | Đã đồng bộ #141/#154; #144–#158 + `dec587c` + #159/#160 chỉ trên `develop`; local `main` thua nhiều commit |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `f2addd391` (12-25, #1606) | `579cfbfd7` (12-25, #1610) | `develop` đã merge #1593 + #1605/#1606; mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607/#1608/#1609/#1610 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ce2fe30` (12-11, #135) | `346709e` (12-24, #150) | `origin/main` dừng ở 12-11; mọi migration từ 12-14 chỉ có trên `develop` |
 | `wpm` | — | `bdd0e020` (12-24, #624) | `1debbcbf` (12-25, #626) | #626 (website lifecycle draft) chỉ trên `develop` |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -72,7 +72,7 @@ last_updated: 2026-12-25
 17. **Activity name & call status lock (FE `dec587c`, 12-25):** `buildActivityName` bỏ ghép `call_type`, chỉ dùng label dịch vụ + zipcode/project; edit Activity khoá `call_status` nếu đã lưu và chặn `openScheduleFlow`; create đổi check-mode sang `report`; `get_page` hỗ trợ default dạng `{{...}}` từ template variable + 4 token social. Đối chiếu rule BR-13/BE trước merge.
 18. **Tách permission website (BE #1602, 12-25):** `PATCH /api/v2/websites/{id}` dùng screen `projects.info.website.edit` (5 field `color_template`, `web_layout`, `content`, `menu_web`, `web_page_content`); `UpdateProjectRequest` V2 + legacy **xoá** các field này → bắt buộc chạy `FieldPermissionSeeder` và chuyển client sang endpoint website trước merge `develop` → `main`.
 19. **Renew invariants & rollback giao dịch gói (BE #1605/#1606 `main`, #1607 `develop`, 12-25):** cấm `keepExpiredAt` khi `autoRenew` bật, cấm start date trước `started_at` hiện tại, anchor cycle summary theo id giảm dần từ period hiện tại; #1607 thêm `DELETE /api/v{1,2}/project-package-events/{event}/rollback` + permission `project_packages.rollback` (xoá event/period/slot hoặc khôi phục trạng thái trước, chỉ giao dịch cuối) và siết sửa lịch sử (bỏ `event_type`, chặn đổi ngày `SUPERSEDED`). Reseed permission và cẩn thận với endpoint rollback mang tính xoá dữ liệu.
-20. **Website lifecycle draft 3 chiều (FE #159, BE #1608/#1609, WPM #626, 12-25):** cùng thêm action `create_website_draft` (chỉ `task.created`), `dp_show_web`/`dp_reason` trên `PATCH /api/v2/websites/{id}` + permission `projects.info.website.edit`, automation chỉ ghi profile vào `Web` khi task có `web_id`, WPM `WebsiteLifecycleService` quản lý draft→build→live và bắt buộc chọn website trước khi complete; BE #1609 đưa file `detached` sang `Trash` FileManager + 1 `OneDriveDeltaSyncJob`. Đối chiếu hợp đồng 3 repo + reseed permission trước merge.
+20. **Website lifecycle draft 3 chiều (FE #159/#160, BE #1608/#1609, WPM #626, 12-25):** cùng thêm action `create_website_draft` (chỉ `task.created`), `dp_show_web`/`dp_reason` trên `PATCH /api/v2/websites/{id}` + permission `projects.info.website.edit`, automation chỉ ghi profile vào `Web` khi task có `web_id`, WPM `WebsiteLifecycleService` quản lý draft→build→live và bắt buộc chọn website trước khi complete; BE #1609 đưa file `detached` sang `Trash` FileManager + 1 `OneDriveDeltaSyncJob`; FE #160 chuyển hẳn Web Design form/layout sang `PATCH /websites/{id}` và bỏ 3 field URL khỏi form; BE #1610 giữ folder đầu tiên của activity và đánh số trùng tên folder/file OneDrive. Đối chiếu hợp đồng 3 repo + reseed permission trước merge.
 
 ---
 
