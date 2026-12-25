@@ -9,7 +9,7 @@ last_updated: 2026-12-25
 
 # Nhật ký thay đổi MPM — 2026-12-25
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 5 đợt fetch: **đợt 1** #1598 (path OneDrive, bị thay ở đợt 4); **đợt 2** #1599; **đợt 3** `mpm_fe` `dec587c` + #1600/#1601; **đợt 4** #1602/#1603/#1604; **đợt 5** `customer-macusa` #1605/#1606 (`main`, merge `develop`) + #1607 (lịch sử gói & rollback giao dịch). `mpm-db`, `wpm`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 25/12 ghi 6 đợt fetch: **đợt 1** #1598 (bị thay ở đợt 4); **đợt 2** #1599; **đợt 3** `mpm_fe` `dec587c` + #1600/#1601; **đợt 4** #1602/#1603/#1604; **đợt 5** #1605/#1606/#1607; **đợt 6** `mpm_fe` #159 (`create_website_draft`), `customer-macusa` #1608/#1609 (dp_show_web/dp_reason, automation profile, file → Trash), `wpm` #626 (website lifecycle draft + task integration). `mpm-db`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -80,17 +80,40 @@ last_updated: 2026-12-25
 - **Siết sửa lịch sử (`PackageHistoryEditor` + `UpdateProjectPackageEventRequest`):** bỏ `event_type` khỏi danh sách cột/request được sửa; chặn đổi ngày của period `SUPERSEDED`; tự tính lại `duration_days = max(1, diffInDays(started_at, expired_at))`; cập nhật `ProjectSubscription.started_at` nếu sửa `started_at` của period đầu tiên; gọi `syncFromActivePackages()` sau commit khi ngày thay đổi. `historyForProject()` đổi tên thành `getProjectPackageHistory()`.
 - **`Permission` constants:** đổi `priority-reasons.*` → `task-reasons.*`, bổ sung `ads-management.index|create|update|import|export`, `activities.index|create|show|update`, `project_packages.rollback`.
 
-## 9. Trạng thái nhánh tại thời điểm ghi
+## 11. Đợt 6 — 25/12 (fetch mới nhất)
+
+### 11.1 `mpm_fe` — `4d801ff` · PR #159 (`612e916`, merge `feature/automation-rule-create-website-draft`) · `origin/develop`
+
+- Thêm `ActionType.CREATE_WEBSITE_DRAFT = 'create_website_draft'` vào enum, option action, `ACTION_DEFAULTS`, `formatActionLine`/`formatActionSubtitle` và log list (fallback dịch tên action).
+- Action này **chỉ cho phép với trigger `task.created`**: lọc khỏi dropdown khi trigger khác, hiện lỗi `"create_website_draft is only available for task.created triggers."` và chặn submit; tự xoá action khi đổi trigger sang loại khác; payload normalize chỉ giữ `{ type: 'create_website_draft' }`.
+
+### 11.2 `customer-macusa` — `origin/develop`
+
+- **`d9f924b1d` · PR #1608 (`cfe0c2607`, merge `feat/website-profile-automation-and-api`)**:
+  - `PATCH /api/v2/websites/{id}` (`UpdateWebsiteRequest` + Scramble `BodyParameter`) chấp nhận thêm **`dp_show_web`** (`nullable|boolean`) và **`dp_reason`** (`nullable|string|≤1000`); `FieldPermissionSeeder` thêm 2 field này cho màn hình `projects.info.website.edit`.
+  - `UpdateProjectFieldActionExecutor`: khi tasktrigger có `web_id` và cột thuộc `WebsiteLifecycle::PROFILE_COLUMNS`, automation **chỉ ghi vào `Web` linked** (`syncProfileField`) thay vì ghi cả `projects` + `Web`; trả thêm `web_id` trong `ActionResult`.
+- **`e553df7a1` · PR #1609 (`6cb89e4b9`, merge `feat/move_file_to_trash`)**:
+  - `ActivityMediaFolderService` đổi `moveToActivityFolder()` → **`organizeFiles()`**: gọi move vào `Call/{activity_name}` + **`moveDetachedToTrash()`** rồi dispatch **1 `OneDriveDeltaSyncJob`** sau cả hai (sync job debounce 30s nên không dispatch giữa chừng).
+  - File `detached` trên OneDrive chuyển sang **`{projectFolderId}/Trash/{baseName} {mediaId}.{ext}`** (`getTrashFilePath()`, suffix `{media id}` khớp rule restore của FileManager) rồi `$media->deleteQuietly()` để FileManager quản lý restore/xoá vĩnh viễn/dọn 30 ngày; không có project folder thì giữ detached. Lỗi move chỉ log warning, thử lại lần lưu sau.
+
+### 11.3 `wpm` — `24d1c0aa` · PR #626 (`1debbcbf`, merge `feature/website-lifecycle-draft`, 45 file / +2113 dòng) · `origin/develop`
+
+- **Website lifecycle & state:** thêm enum `App\Enums\WebsiteState` (`draft`, `build`, `live`, `suspended`, `cancelled`, `deleted`), `TaskTypeCode` (~74 mã), `WebsiteLifecycle` (map task code → state: live/reactivate → `live`, suspend → `suspended`, cancel → `cancelled`; `TASK_CODES_REQUIRING_WEB_ID`; `WEBSITE_TASK_CODES`; `CARRY_OVER_NULLABLE_COLUMNS`; `PROFILE_COLUMNS`), `WebTeamActionDesign`.
+- **`WebsiteLifecycleService` (763 dòng):** `ensureDraftWebsiteForTask()` tạo/đảm bảo **1 website `draft`** (`is_main = !hasMainWebsite`, hydrate profile từ project nếu chưa có website nào) và gán `web_id` cho cả task subtree; `resolveInheritedWebId()` kế thừa `web_id` từ `parent_task_id`/`triggered_by_task_id` (trừ `WEBSITE_CREATE_WEBSITE`); `syncBuildStateFromSubtask()` chuyển `draft → build` khi làm subtask design; `resolveWebIdForCompletion()` **bắt buộc chọn website** trước khi complete các task thuộc `TASK_CODES_REQUIRING_WEB_ID`, resolve `WEBSITE_ACTION_DESIGN` theo demo URL; `syncOnCompletion()` cập nhật state + profile + dual pricing (`dp_show_web`, `dp_rate_unit`, `dp_rate_amount`); `rollbackStateOnReopen()` tính lại state.
+- **Automation & API:** thêm `ActionType::CREATE_WEBSITE_DRAFT` + `CreateWebsiteDraftActionExecutor`; `TaskCompletionService` resolve `web_id` trước khi complete; `GET /api/v1/projects/{project}/websites` (task selector, `with_trashed`); `TaskApiController` bắt `TaskException` → HTTP 400; form tạo/sửa task, board, blade partials và `website-options.js` thêm chọn website; `web-card.blade.php`.
+
+## 12. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `f9fa23f` (23/12, #154) | `f005747` (25/12, `dec587c`) | #144–#158 + `dec587c` chỉ trên `develop` |
-| `customer-macusa` | `f2addd391` (25/12, #1606) | `420b7f405` (25/12, #1607) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607 |
+| `mpm_fe` | `f9fa23f` (23/12, #154) | `612e916` (25/12, #159) | #144–#158 + `dec587c` + #159 chỉ trên `develop` |
+| `customer-macusa` | `f2addd391` (25/12, #1606) | `6cb89e4b9` (25/12, #1609) | `develop` mang thêm #1575/#1576/#1582–#1585/#1586–#1595/#1598–#1604/#1607/#1608/#1609 |
 | `mpm-db` | `ce2fe30` (11/12, #135) | `346709e` (24/12, #150) | `main` tụt 18 commit migration |
-| `wpm` | `bdd0e020` (24/12, #624) | `d2da33ec` (24/12, #625) | `develop` đã merge `main` |
+| `wpm` | `bdd0e020` (24/12, #624) | `1debbcbf` (25/12, #626) | #626 chỉ trên `develop` |
+| `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 10. Việc tồn đọng
+## 13. Việc tồn đọng
 
 1. **Đợt 4 thay thế #1598:** chạy seeder `FieldPermissionSeeder` để tạo màn hình `projects.info.website.edit` trước khi dùng `PATCH /api/v2/websites/{id}`; client gửi `color_template`/`web_layout`/`content`/`menu_web`/`web_page_content` sang project update API V2/legacy sẽ bị bỏ qua (xoá rule) → chuyển sang `PATCH /api/v2/websites/{id}`.
 2. Với OneDrive: chạy `FieldPermissionSeeder`, rà soát file Activity cũ ở `Call/{media_id}` / `Call/Record` / `Call/Transcript` cần di chuyển sang `Call/{activity_folder_name}` hoặc gắn `activity_folder_name`; mới upload vào `Call/Pending/{media_id}` rồi tự move sau khi lưu activity. Nếu tên activity sanitize trống hoặc move lỗi, file nằm lại `Pending` chờ lần lưu sau.
@@ -100,7 +123,9 @@ last_updated: 2026-12-25
 6. #1600 chỉ link mã dự án trong thông báo Telegram → cập nhật nếu có tài liệu/hướng dẫn mong link vào tên dự án.
 7. #1607 thêm permission `project_packages.rollback` → reseed permissions trước khi dùng `DELETE .../rollback`; endpoint rollback **xoá dữ liệu lịch sử/period** (chỉ giao dịch cuối), cần xác nhận người dùng & audit rõ ràng trước khi mở cho non-admin. Verify `PackageHistoryEditor` không còn chấp nhận `event_type`.
 8. #1605/#1606 chặn `keepExpiredAt` khi `autoRenew` bật và chặn start date trước `started_at` hiện tại → đối chiếu FE form renew/gia hạn để hiển thị lỗi mới.
-9. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, `PATCH /api/v2/websites/{id}`, retention file `detached`, CI frontend #133, migration `mpm-db origin/main`.
+9. **Đồng bộ 3 chiều website lifecycle (đợt 6):** FE #159 + BE #1608 + WPM #626 cùng thêm `create_website_draft`, `dp_show_web`/`dp_reason`, `web_id` trên task → cần đối chiếu payload/permission (`projects.info.website.edit`) và luồng draft → build → live trước merge `develop`; chạy `FieldPermissionSeeder` sau #1608.
+10. `#1609` chuyển file `detached` vào `Trash` của FileManager → rà soát policy/retention 30 ngày và tránh xung đột tên khi restore (suffix `{media id}`).
+11. Các việc tồn đọng từ 24/12 vẫn giữ nguyên (xem [2026-12-24](./mpm_changelog_2026-12-24.md)): breaking `show_website`, FE create/edit ngược điều kiện, CI frontend #133, migration `mpm-db origin/main`.
 
 ---
 [← 2026-12-24](./mpm_changelog_2026-12-24.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
