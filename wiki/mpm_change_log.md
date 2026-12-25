@@ -88,6 +88,7 @@ last_updated: 2026-12-25
 - Added `PATCH /api/v2/websites/{id}` for web design fields and `website:backfill-web-page-content` command. (#1586, #1591, `mpm-db` #149) `[develop]`
 - Added 4-column extra-field layout, `Mention` token picker, and `show_process` for `MAC_MENU` fields. (#157) `[develop]`
 - Added `group` filter to `UserSelect`/`useUserOptions` for `PERFORMANCE` user lists. (#158) `[develop]`
+- Added four `project.main_location.socials.*` template tokens and Scramble body docs for website update. (`dec587c`, #1601) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -130,6 +131,8 @@ last_updated: 2026-12-25
 - Changed MAC Menu Editor/CSV export to sort categories by `id`, leaving Edit/Preview by `order`. (#624) `[wpm main/develop]`
 - Changed `ActivityMediaPathGenerator` to group OneDrive files by kind folder instead of media ID. (#1598) `[develop]`
 - Changed project change notices to coalesce per transaction and dispatch only after commit. (#1599) `[develop]`
+- Changed Telegram project notice to link only the project code, not the name. (#1600) `[develop]`
+- Changed Activity name generation to omit call types, and switched create form check mode to `report`. (`dec587c`) `[develop]`
 
 ### Fixed
 
@@ -158,6 +161,8 @@ last_updated: 2026-12-25
 - Fixed stale project `end_date` when expired slots move to `pending_payment`. (#1593) `[main]`
 - Fixed ads performance user selection to filter by `PERFORMANCE` role and group. (#158) `[develop]`
 - Fixed duplicate Telegram project notices within one transaction and discarded notices on rollback. (#1599) `[develop]`
+- Fixed activity edit error states and locked `call_status` when already saved. (`dec587c`) `[develop]`
+- Fixed `get_page` extra-field defaults resolved from template variables. (`dec587c`) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
