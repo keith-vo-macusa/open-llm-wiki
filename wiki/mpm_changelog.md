@@ -1,15 +1,15 @@
 ---
 id: mpm_changelog
-title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-27"
+title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-28"
 type: concept
 status: draft
 tags: [mpm, changelog, daily, index, git]
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
-# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-27
+# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-28
 
-> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-27.
+> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-28.
 >
 > **Cách đọc:** mỗi ngày là một trang riêng, gộp đủ 3 repo. `main` = đã lên `origin/main`; `develop` = chỉ có trên `origin/develop`; `chưa merge` = còn trên nhánh feature/hotfix. Commit merge trùng lặp đã khử; số PR lấy từ merge commit. Ngày tính theo commit date.
 
@@ -38,6 +38,7 @@ last_updated: 2026-12-27
 | 2026-12-25 | **Phát hành `develop` → `main` cả 3 repo** (FE #163, BE #1549, DB #151); FE #162 permission guard/upload busy; hotfix `main`: FE #164, BE #1612/#1613, WPM #627/#628/#629 | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 | 2026-12-26 | BE #1614/#1616/#1618/#1620 giữ nhãn `projects.package` khi hết MAIN active / chỉ còn addon; gom sync khi adjust nhiều dịch vụ | [mpm_changelog_2026-12-26.md](./mpm_changelog_2026-12-26.md) |
 | 2026-12-27 | BE #1622 chặn thông báo auto-renew (`shouldNotifyProjectChange`), đổi tên event/listener `ProjectStatusChangedByPackage` | [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md) |
+| 2026-12-28 | FE #165 `wrapText` combobox trong form automation; BE #1624 bỏ yêu cầu chọn `web_id` khi complete task website | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
 
 ---
 
@@ -45,8 +46,8 @@ last_updated: 2026-12-27
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `de6972a` (12-25, #164) | `1e2fcdd` (12-25, #162) | `main` hơn #164 (badge `is_web_live`), cần merge ngược `develop` |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `407dd7ae5` (12-27, #1622) | `df1124e80` (12-27, #1623) | **Đồng bộ** `main`/`develop` (đã merge #1612–#1622) |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `4c3809e` (12-28, #165) | `1e2fcdd` (12-25, #162) | `main` hơn #164/#165, cần merge ngược `develop` |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `407dd7ae5` (12-27, #1622) | `6193a35a9` (12-28, #1624) | `develop` hơn #1624 (bỏ yêu cầu `web_id` khi complete), chưa lên `main` |
 | `mpm-db` | `d9759ff` (11-12, #113) | `fd7a659` (12-25, #151) | `346709e` (12-24, #150) | **Đã đồng bộ** `main`/`develop`; 18 migration 12-14 → 12-24 đã lên `main` |
 | `wpm` | — | `e750778c` (12-25, #629) | `1debbcbf` (12-25, #626) | `main` hơn #628 (PHP 8.2) + #629 (bỏ hydrate draft), cần merge ngược `develop` |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
@@ -79,6 +80,7 @@ last_updated: 2026-12-27
 22. **Milestone 25/12 — develop → main + FE #162:** cả 3 repo MPM đã đồng bộ `main`/`develop` (FE #163 `f0fa251`, BE #1549 `9d12f0c95`, DB #151 `fd7a659`) → mọi mục `[develop]` trước đây nay có trên `main`; deploy theo thứ tự `mpm-db` → `customer-macusa` (seed permission, queue worker) → `mpm_fe`; CI frontend vẫn tắt (#133). FE #162 thêm `ACTIVITY_PERMIS` guard cho trang/tab Activity và chặn Save khi còn media upload (`ActivityMediaUploadBusyProvider`).
 23. **Hotfix trực tiếp trên `main` (đợt 10, 25/12):** `mpm_fe` #164 đổi badge Web URL theo `is_web_live`; `customer-macusa` #1612 thêm `website:copy-project-design-to-main`, #1613 + `wpm` #629 bỏ hydrate draft website từ `projects`; `wpm` #627 (merge #626 lên `main`) + #628 bỏ cú pháp PHP 8.3 để tương thích PHP 8.2. `customer-macusa` đã merge ngược qua #1623; `mpm_fe` #164 và `wpm` #628/#629 vẫn chưa có trên `develop`.
 24. **Nhãn gói & thông báo auto-renew (BE #1614/#1616/#1618/#1620/#1622, 26–27/12):** `syncFromActivePackages()` giữ `projects.package` khi hết MAIN active hoặc chỉ còn addon, bỏ `everyServiceStopped()`, sync 1 lần sau khi apply xong adjust items; thêm `shouldNotifyProjectChange: false` để `package:auto-renew` không xếp hàng `SendProjectChangeNotificationJob`, `hold`/`resume` gom affected services; **đổi tên event `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage` và listener `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`** (breaking cho code lắng nghe trực tiếp, cần drain queue cũ trước deploy).
+25. **Gỡ bắt buộc `web_id` khi complete (BE #1624, 28/12, `develop`):** `WebsiteLifecycleService::resolveWebIdForCompletion()` bỏ check `TASK_CODES_REQUIRING_WEB_ID` → task website complete được dù chưa chọn website, không ném `TaskException` như rule thêm ở #626 (25/12). Cần đối chiếu lại với UI/validation FE & WPM trước deploy. FE #165 (`main`) thêm `wrapText`/`contentFullWidth` cho combobox trong form automation rule.
 
 ---
 

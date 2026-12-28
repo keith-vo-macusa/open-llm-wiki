@@ -151,6 +151,7 @@ last_updated: 2026-12-25
 - Changed WPM website lifecycle draft to ship on `main` and drop PHP 8.3-only syntax for PHP 8.2. (WPM #627, #628) `[wpm main]`
 - Changed `SubscriptionSyncService` to suppress project-change notices when called from auto-renew. (#1622) `[main/develop]`
 - Changed draft website creation to leave profile fields empty until migrated explicitly. (#1613, WPM #629) `[main]`
+- Changed website task completion to allow an empty `web_id`, reverting the #626 restriction. (#1624) `[develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
@@ -200,6 +201,8 @@ last_updated: 2026-12-25
 - Fixed project label loss when all main packages are inactive or only addons remain. (#1614, #1616, #1618, #1620) `[main/develop]`
 - Fixed duplicate Telegram notices for auto-renew and multi-service adjust cycles. (#1622) `[main/develop]`
 - Fixed draft website auto-hydrating legacy profile fields from projects. (#1613, WPM #629) `[main]`
+- Fixed automation rule combobox labels truncating in narrow sheets. (#165) `[main]`
+- Fixed task completion being blocked when no website was selected. (#1624) `[develop]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed

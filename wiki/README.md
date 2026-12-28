@@ -4,7 +4,7 @@ title: Wiki Master Index
 type: concept
 status: verified
 tags: [index, navigation]
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 ---
 
 # Wiki Master Index
@@ -40,7 +40,7 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 ---
 
-## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-27)
+## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-28)
 
 - [mpm_change_log.md](./mpm_change_log.md): Change Log chuẩn Keep a Changelog (Added/Changed/Fixed/Removed + Breaking & Migration Notes), áp skill `wiki-changelog`/`changelog-entry`.
 - [mpm_business_changes_2026_12.md](./mpm_business_changes_2026_12.md): Tổng hợp nghiệp vụ, API/permission/command/schema mới và cách verify theo từng domain.
@@ -64,3 +64,4 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 - [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md): Activity OneDrive path/detached/Trash/job, website API & `show_website`, release `develop` → `main`, hotfix #1612/#1613/#164/#627/#628/#629.
 - [mpm_changelog_2026-12-26.md](./mpm_changelog_2026-12-26.md): BE #1614/#1616/#1618/#1620 giữ nhãn dự án khi không có MAIN active / chỉ còn addon.
 - [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md): BE #1622 chặn thông báo auto-renew, đổi tên event/listener cascade task.
+- [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md): FE #165 wrapText combobox; BE #1624 bỏ yêu cầu `web_id` khi complete task website.
