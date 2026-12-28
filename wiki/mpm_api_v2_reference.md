@@ -366,6 +366,18 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | GET | `/projects/{projectId}/posts/context` | Caption/logo context |
 | GET | `/projects/{projectId}/socials` | Social của main location |
 
+### 7.1 Manual Post V2 (`develop`, #1626)
+
+| Method | Path | Mô tả |
+|--------|------|-------|
+| GET | `/projects/{projectId}/manual-posts` | Danh sách manual post theo project, lọc `month`/`year`; trả thêm `manual_counts: {posted, scheduled}` |
+| POST | `/projects/{projectId}/manual-posts` | Tạo từ `rows[]` (`post_dates[]`, `social_ids[]`, `content`, `evidences[]`, `link`/`links`) |
+| GET | `/manual-posts/{id}` | Chi tiết (`ManualPostResource`) |
+| POST | `/manual-posts/{id}` | Cập nhật (`post_date`, `social_ids`, `content`, `evidences` thay toàn bộ nếu có) |
+| DELETE | `/manual-posts/{id}` | Xoá |
+
+> `PostType::Manual`, `status=posted`, `post_social.status=success` → không vào auto-post/post-now; evidence ≤5 file ≤5MB (`jpg/jpeg/png/webp`) lưu `/Report/Digital` qua `post_evidences`. **Chưa có migration `post_evidences`** trong `mpm-db`/`customer-macusa`.
+
 ---
 
 ## 8. Canva

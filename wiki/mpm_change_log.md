@@ -52,6 +52,7 @@ last_updated: 2026-12-25
 - **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
+- **Manual Post V2 schema:** Added `PostType::Manual`, `post_evidences`, and manual-post endpoints. (#1626) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; manual posts are excluded from auto-post.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
@@ -103,6 +104,7 @@ last_updated: 2026-12-25
 - Added `ACTIVITY_PERMIS` page/tab guards and upload-busy context for activity forms. (#162) `[main/develop]`
 - Added `website:copy-project-design-to-main` one-off command to migrate legacy projects fields. (#1612) `[main]`
 - Added Mac Menu CSV export button with permission guard and export history logging. (#166) `[main]`
+- Added Manual Post V2 API, `PostType::Manual`, and `post_evidences` model/resources. (#1626) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed

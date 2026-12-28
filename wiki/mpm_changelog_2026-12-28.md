@@ -35,21 +35,30 @@ last_updated: 2026-12-28
 - **`mpm_fe` `4c3809e` → `00cc612` · PR #166 (`4688903`, `9bd33c7`) · `origin/main`**: thêm **Export CSV cho Mac Menu** trong `MenuEditorModal` (chỉ tab Project, có `PermissionGuard [SYNC_MAC_MENU, UPDATE_MAC_MENU]`): `taskService.exportMacMenuCsv()` gọi `POST /projects/{projectId}/mac-menu/export-csv` với `{ mac_menu_content }` để **log lịch sử export**, sau đó `downloadMacMenuRowsCsv()` dùng `papaparse` xuất 17 cột chuẩn (`id`, `category_name`, ..., `category_inside_order`) kèm `\uFEFF` BOM cho Excel, invalidate `[PROJECT,'mac-menu','history']`; thêm `useExportMacMenuCsv`. Chưa merge ngược `develop`.
 - **`customer-macusa` `407dd7ae5` → `9cb806844` · PR #1625 (`0affab6e9`, `[skip ci]`) · `origin/main`**: thêm **`JsonBomResponseMiddleware`** đăng ký global qua `Http::globalMiddleware()` trong `AppServiceProvider::boot()` → mọi response HTTP có `Content-Type: application/json` hoặc `*+json` đều bị strip **leading UTF-8 BOM/whitespace** (`/^(?:\xEF\xBB\xBF|[ \t\r\n])+/`), log warning khi có thay đổi và xoá header `Content-Length`; kèm 284 dòng test. Đây là bản **tổng quát** cho fix cục bộ `exportJson()` của WPM #631 (viết bằng Guzzle middleware thay vì chỉ `preg_replace` trong một client). Chưa merge ngược `develop`.
 
-## 5. Trạng thái nhánh tại thời điểm ghi
+## 7. Bổ sung 28/12 (fetch sau) — Manual Post V2 lên `customer-macusa develop`
+
+- **`customer-macusa` `6193a35a9` → `a282f29d6` · PR #1626 (`416c0e568` gốc 22/12, merge `feat/manual_post` 28/12)** — 44 file, +2033 dòng, module **Manual Post API V2** (từng nằm ở nhánh `origin/feat/manual_post` chưa merge, nay vào `develop`):
+  - **Model/enum:** `PostType::Manual = 'manual'`, `ManualPostStatus` (`posted`/`scheduled` tính theo `scheduled_time <= nay`), `App\Models\PostEvidence` (bảng `post_evidences`), `Post::scopeManual()`/`scopeWithoutManual()`/`isManual()`/`manualPostStatus()`/`evidences()`, `ManualPostException`, `ManualPostConstant` (`/Report/Digital`, tối đa 5 evidence × 5 MB, `jpg|jpeg|png|webp`).
+  - **Endpoint V2 (`auth:api`):** `GET/POST /api/v2/projects/{projectId}/manual-posts`, `GET/POST/DELETE /api/v2/manual-posts/{id}` (POST để update); `ManualPostResource` (kèm `socials`, `evidences`, `created_by`), `PostEvidenceResource`, `index` trả thêm `manual_counts: {posted, scheduled}`; quyền `Post::index|create|view|update|delete`.
+  - **Nghiệp vụ (`ManualPostService`):** mỗi `post_dates` tạo 1 row `posts` `type=manual`, `status=posted`, `post_social.status=success` → **không bao giờ bị auto-post/post-now xử lý** (`SocialAutoPostService::getPosts()` thêm `withoutManual()`, `Modules/Post/.../SocialPostNowService` ném 400 cho manual). Evidence upload vào thư mục `/Report/Digital` qua `FileManagerService`, update thay toàn bộ evidence nếu gửi file mới; create yêu cầu `rows[].{post_dates, social_ids, content, evidences}`, kiểm tra social đã kết nối.
+  - **Rủi ro triển khai:** **chưa có migration nào tạo bảng `post_evidences`** trong `mpm-db` lẫn `customer-macusa/database/migrations` (bảng chỉ được tạo trong test `CreatesFullSchema`) → phải bổ sung migration trước khi chạy production, nếu không mọi endpoint manual-post sẽ lỗi bảng không tồn tại.
+
+## 8. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `00cc612` (28/12, #166) | `1e2fcdd` (25/12, #162) | `main` hơn #164/#165/#166, cần merge ngược `develop` |
-| `customer-macusa` | `9cb806844` (28/12, #1625) | `6193a35a9` (28/12, #1624) | `main` hơn #1625, `develop` hơn #1624 → cần merge 2 chiều |
-| `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ |
+| `customer-macusa` | `9cb806844` (28/12, #1625) | `a282f29d6` (28/12, #1626) | `main` hơn #1625, `develop` hơn #1624/#1626 → cần merge 2 chiều |
+| `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ (**thiếu migration `post_evidences`**) |
 | `wpm` | `51659fb6` (28/12, #631) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 6. Việc tồn đọng
+## 9. Việc tồn đọng
 
-1. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
-2. Merge `main` → `develop` cho `mpm_fe` (#164/#165/#166), `customer-macusa` (#1625) và `wpm` (#628/#629/#630/#631); đưa `customer-macusa` #1624 lên `main` khi chốt.
-3. FE #166 gọi `POST /projects/{projectId}/mac-menu/export-csv` — endpoint đã có trên cả `customer-macusa` (`routes/api/v1/project.php`, `Modules/Project/routes/V2/mac-menu.php`) lẫn `wpm` (`routes/api/project.php`); cần đối chiếu base URL/axios client FE đang trỏ tới backend nào để log lịch sử export đúng nơi.
+1. **Bắt buộc:** viết migration tạo bảng `post_evidences` (`post_id`, `file_manager_item_id`, `url`, `sequence`, timestamps) trước khi deploy #1626; đồng thời đối chiếu FE Manual Post đã consume payload `rows[].post_dates`/`evidences` chưa.
+2. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
+3. Merge `main` → `develop` cho `mpm_fe` (#164/#165/#166), `customer-macusa` (#1625) và `wpm` (#628/#629/#630/#631); đưa `customer-macusa` #1624/#1626 lên `main` khi chốt.
+4. FE #166 gọi `POST /projects/{projectId}/mac-menu/export-csv` — endpoint đã có trên cả `customer-macusa` (`routes/api/v1/project.php`, `Modules/Project/routes/V2/mac-menu.php`) lẫn `wpm` (`routes/api/project.php`); cần đối chiếu base URL/axios client FE đang trỏ tới backend nào để log lịch sử export đúng nơi.
 
 ---
 [← 2026-12-27](./mpm_changelog_2026-12-27.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
