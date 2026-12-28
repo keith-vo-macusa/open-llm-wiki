@@ -43,20 +43,29 @@ last_updated: 2026-12-28
   - **Nghiệp vụ (`ManualPostService`):** mỗi `post_dates` tạo 1 row `posts` `type=manual`, `status=posted`, `post_social.status=success` → **không bao giờ bị auto-post/post-now xử lý** (`SocialAutoPostService::getPosts()` thêm `withoutManual()`, `Modules/Post/.../SocialPostNowService` ném 400 cho manual). Evidence upload vào thư mục `/Report/Digital` qua `FileManagerService`, update thay toàn bộ evidence nếu gửi file mới; create yêu cầu `rows[].{post_dates, social_ids, content, evidences}`, kiểm tra social đã kết nối.
   - **Rủi ro triển khai:** **chưa có migration nào tạo bảng `post_evidences`** trong `mpm-db` lẫn `customer-macusa/database/migrations` (bảng chỉ được tạo trong test `CreatesFullSchema`) → phải bổ sung migration trước khi chạy production, nếu không mọi endpoint manual-post sẽ lỗi bảng không tồn tại.
 
-## 8. Trạng thái nhánh tại thời điểm ghi
+## 10. Bổ sung 28/12 (fetch sau) — Manual Post V2 đổi sang `platforms` & bỏ cột `url` evidence
+
+- **`customer-macusa` `a282f29d6` → `1a700438a` · PR #1627 + #1629 (`de7bf53e5`, 28/12, `develop`)**:
+  - **Đổi hợp đồng request:** `social_ids` → **`platforms`** (`rows[].platforms` khi create, `platforms` khi update; giá trị là `SocialType` như `facebook`/`instagram`), `links` giờ key theo **platform** thay vì `social_id`. `ManualPostService::socialIdsByPlatform()` map platform → social duy nhất ở main location; nếu có >1 social cùng platform ném `ManualPostException::duplicatePlatformSocials()` (422), nếu thiếu ném `socialsNotConnected()`.
+  - **Bỏ cột `post_evidences.url`** khỏi model/factory/test schema: `PostEvidenceResource::fileUrl()` sinh URL động từ `fileManagerItem.project.project_folder_id + item.path` qua `Storage::disk('onedrive')->url(...)` → link tự theo rename/move trong File Manager.
+  - `ManualPostService extends BaseService`, đổi tên method `createManualPosts()`/`updateManualPost()`/`deleteManualPost()`/`findById()` (scoped `manual()`, id loại khác → 404 `ManualPostException::notFound()`); `reportDigitalFolder()` **tự tạo** `/Report` và `/Report/Digital` nếu thiếu (yêu cầu project có `project_folder_id`).
+  - `CreatesFullSchema` bổ sung bảng `file_audit_logs`; test `ManualPostApiControllerTest` mở rộng +256 dòng.
+
+## 11. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `00cc612` (28/12, #166) | `1e2fcdd` (25/12, #162) | `main` hơn #164/#165/#166, cần merge ngược `develop` |
-| `customer-macusa` | `9cb806844` (28/12, #1625) | `a282f29d6` (28/12, #1626) | `main` hơn #1625, `develop` hơn #1624/#1626 → cần merge 2 chiều |
-| `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ (**thiếu migration `post_evidences`**) |
+| `customer-macusa` | `9cb806844` (28/12, #1625) | `1a700438a` (28/12, #1629) | `main` hơn #1625, `develop` hơn #1624/#1626/#1629 → cần merge 2 chiều |
+| `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ (**vẫn thiếu migration `post_evidences`**) |
 | `wpm` | `51659fb6` (28/12, #631) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 9. Việc tồn đọng
+## 12. Việc tồn đọng
 
-1. **Bắt buộc:** viết migration tạo bảng `post_evidences` (`post_id`, `file_manager_item_id`, `url`, `sequence`, timestamps) trước khi deploy #1626; đồng thời đối chiếu FE Manual Post đã consume payload `rows[].post_dates`/`evidences` chưa.
-2. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
+1. **Bắt buộc:** viết migration tạo bảng `post_evidences` (**không có cột `url`**: `post_id`, `file_manager_item_id`, `sequence`, timestamps) trước khi deploy #1626/#1629; đồng thời đối chiếu FE Manual Post đã dùng payload `rows[].platforms` (không còn `social_ids`) và `links[platform]` chưa.
+2. Với OneDrive: `PostEvidenceResource` cần `project_folder_id` và `FileManagerItem.path`; nếu thiếu trả `url = null`. Kiểm tra trùng social cùng platform ở main location (sẽ chặn 422 theo #1629).
+3. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
 3. Merge `main` → `develop` cho `mpm_fe` (#164/#165/#166), `customer-macusa` (#1625) và `wpm` (#628/#629/#630/#631); đưa `customer-macusa` #1624/#1626 lên `main` khi chốt.
 4. FE #166 gọi `POST /projects/{projectId}/mac-menu/export-csv` — endpoint đã có trên cả `customer-macusa` (`routes/api/v1/project.php`, `Modules/Project/routes/V2/mac-menu.php`) lẫn `wpm` (`routes/api/project.php`); cần đối chiếu base URL/axios client FE đang trỏ tới backend nào để log lịch sử export đúng nơi.
 

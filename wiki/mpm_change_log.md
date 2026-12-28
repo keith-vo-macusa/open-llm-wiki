@@ -52,7 +52,7 @@ last_updated: 2026-12-25
 - **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
-- **Manual Post V2 schema:** Added `PostType::Manual`, `post_evidences`, and manual-post endpoints. (#1626) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; manual posts are excluded from auto-post.
+- **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url` column), and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; manual posts are excluded from auto-post.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
@@ -206,6 +206,7 @@ last_updated: 2026-12-25
 - Fixed draft website auto-hydrating legacy profile fields from projects. (#1613, WPM #629) `[main]`
 - Fixed automation rule combobox labels truncating in narrow sheets. (#165) `[main]`
 - Fixed JSON HTTP responses with leading BOM/whitespace via global middleware. (#1625) `[main]`
+- Fixed manual post evidence URLs to follow File Manager renames and moves. (#1629) `[develop]`
 - Fixed task completion being blocked when no website was selected. (#1624, WPM #630) `[customer-macusa develop / wpm main]`
 - Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
