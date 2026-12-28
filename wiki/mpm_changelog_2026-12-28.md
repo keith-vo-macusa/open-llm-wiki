@@ -71,17 +71,24 @@ last_updated: 2026-12-28
 - `ManualPostResource` trả `evidences` với **`url = $evidence->web_url`** (không còn dùng `PostEvidenceResource`); `PostEvidence::$web_url` là thuộc tính **runtime, không phải cột DB**.
 - `ManualPostService::loadEvidenceWebUrls()` gom `storage_id` của `fileManagerItem` theo post, gọi **`OneDriveDriveOperations::batchCreateOrganizationViewLinks()`** 1 batch (có cache), gán link SharePoint vào `$evidence->web_url`; lỗi OneDrive chỉ log warning, không làm fail request. Bỏ eager `evidences.fileManagerItem.project` (chỉ cần `evidences.fileManagerItem`).
 
-## 14. Trạng thái nhánh tại thời điểm ghi
+## 16. Bổ sung 28/12 (fetch sau) — tinh chỉnh overview & lịch sử auto-renew
+
+- **`customer-macusa` `fd1d7c36a` → `dad782a3a` (`main`) / `20d413383` → `c1a7812fc` (`develop`)** — #1633 (`6688ceb1d`, `62a286719`), #1635 (`77f3642a7`), #1637 (`1bd4efad0`):
+  - **`ProjectPackageOverviewItemResource` bỏ 3 field `remaining_days`, `remaining_months`, `progress_percent`** (xoá `calculateProgress()`); **`expired_at` ở overview = `contract_end_date`** (hạn cuối hợp đồng auto-renew) nếu có, nếu không lấy `expired_at` của period; `started_at` dùng `usage_started_at ?? started_at`; vẫn giữ `contract_end_date`, `ended_at`.
+  - **`ProjectPackageHistoryResource`**: với event `CREATED`/`RENEWED`/`UPGRADED`/`DOWNGRADED` của cycle 1 thuộc hợp đồng `auto_renew` + `contract_months`, kéo `periodTo = started_at + contract_months` (hiển thị khoảng toàn hợp đồng thay vì 1 kỳ).
+  - **`ProjectPackageOverviewService` ẩn event auto-renew khỏi lịch sử** (`meta.auto_renew_cycle = true`, do `SubscriptionAutoRenewService::renewCycle()` gắn) ở `getProjectPackageHistory()`, `historyForSubscription()`, `lineageHistoryEvents()`; test đổi reason mẫu từ `"Auto-renewed package cycle."` sang `"Batch renewal cycle."`.
+
+## 17. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `00cc612` (28/12, #166) | `1e2fcdd` (25/12, #162) | `main` hơn #164/#165/#166, cần merge ngược `develop` |
-| `customer-macusa` | `fd1d7c36a` (28/12, #1632) | `20d413383` (28/12, #1631) | Cần merge 2 chiều: `develop` hơn #1624/#1626/#1629/#1630, `main` hơn #1632 (đã trong #1631 nhưng #1630 chưa lên `main`) |
+| `customer-macusa` | `dad782a3a` (28/12, #1637) | `c1a7812fc` (28/12, #1636) | Cần merge 2 chiều: `develop` hơn #1624/#1626/#1629/#1630, `main` hơn #1637 |
 | `mpm-db` | `e65cb48` (28/12, #152) | `8b48b6c` (28/12, #153) | **Đồng bộ** (vẫn thiếu migration `post_evidences`) |
 | `wpm` | `51659fb6` (28/12, #631) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 15. Việc tồn đọng
+## 18. Việc tồn đọng
 
 1. **Bắt buộc:** viết migration tạo bảng `post_evidences` (**không có cột `url`**: `post_id`, `file_manager_item_id`, `sequence`, timestamps) trước khi deploy #1626/#1629; đồng thời đối chiếu FE Manual Post đã dùng payload `rows[].platforms` (không còn `social_ids`) và `links[platform]` chưa.
 2. Với OneDrive: `PostEvidenceResource` cần `project_folder_id` và `FileManagerItem.path`; nếu thiếu trả `url = null`. Kiểm tra trùng social cùng platform ở main location (sẽ chặn 422 theo #1629).
@@ -90,6 +97,7 @@ last_updated: 2026-12-28
 4. FE #166 gọi `POST /projects/{projectId}/mac-menu/export-csv` — endpoint đã có trên cả `customer-macusa` (`routes/api/v1/project.php`, `Modules/Project/routes/V2/mac-menu.php`) lẫn `wpm` (`routes/api/project.php`); cần đối chiếu base URL/axios client FE đang trỏ tới backend nào để log lịch sử export đúng nơi.
 5. **Deploy #1628/#1632 + `mpm-db` #152 theo thứ tự:** chạy migration mở index `project_packages_live_period_unique`, rồi `php artisan package:backfill-auto-renew-cycles --dry-run` trước khi chạy thật (tạo `PENDING_ACTIVATION` cho hợp đồng cũ); đảm bảo mọi code đọc `currentPackage()` / `cycles_summary` / `contract_end_date` đã cập nhật theo mô hình slot. FE cần hiển thị `contract_end_date` và chu kỳ scheduled nếu muốn phản ánh toàn hợp đồng.
 6. #1630 (SharePoint evidence link) dùng `batchCreateOrganizationViewLinks()` → cần kiểm tra quyền organization-view của OneDrive/SharePoint và `storage_id` của FileManagerItem; `url = null` nếu thiếu `storage_id`.
+7. **Breaking API response #1633/#1637:** FE không còn nhận `remaining_days`/`remaining_months`/`progress_percent` trong package overview; `expired_at` giờ là hạn cuối hợp đồng auto-renew. Cập nhật FE/IOS nếu đang đọc 3 field progress, và kiểm tra lịch sử gói không còn các event `meta.auto_renew_cycle`.
 
 ---
 [← 2026-12-27](./mpm_changelog_2026-12-27.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

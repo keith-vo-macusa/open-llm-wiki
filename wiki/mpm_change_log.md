@@ -53,7 +53,7 @@ last_updated: 2026-12-25
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
 - **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url` column), and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; evidence URLs now require OneDrive organization-view links.
-- **Scheduled auto-renew cycles:** Partial unique index now allows many `PENDING_ACTIVATION` rows per slot; contracts pre-create future cycles. (#1628, #1632, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, then `package:backfill-auto-renew-cycles --dry-run` before real backfill; update all `currentPackage()` readers.
+- **Scheduled auto-renew cycles & overview contract:** Partial unique index allows many `PENDING_ACTIVATION` rows/slot; contracts pre-create future cycles; overview drops `remaining_days`/`remaining_months`/`progress_percent` and sets `expired_at` to contract end; history hides `auto_renew_cycle` events. (#1628, #1632, #1633, #1635, #1637, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, backfill cycles, and remove FE consumers of progress fields.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
@@ -158,6 +158,7 @@ last_updated: 2026-12-25
 - Changed draft website creation to leave profile fields empty until migrated explicitly. (#1613, WPM #629) `[main]`
 - Changed website task completion to allow an empty `web_id`, reverting the #626 restriction. (#1624) `[develop]`
 - Changed auto-renew to pre-create and activate scheduled contract cycles instead of creating periods on the fly. (#1628, #1632) `[main/develop]`
+- Changed package overview to expose contract end as `expired_at` and drop progress fields. (#1633, #1637) `[main/develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
