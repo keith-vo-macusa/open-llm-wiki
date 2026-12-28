@@ -102,6 +102,7 @@ last_updated: 2026-12-25
 - Added `OrganizeActivityFilesJob` with per-activity `WithoutOverlapping` guard. (#1611) `[develop]`
 - Added `ACTIVITY_PERMIS` page/tab guards and upload-busy context for activity forms. (#162) `[main/develop]`
 - Added `website:copy-project-design-to-main` one-off command to migrate legacy projects fields. (#1612) `[main]`
+- Added Mac Menu CSV export button with permission guard and export history logging. (#166) `[main]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -202,6 +203,7 @@ last_updated: 2026-12-25
 - Fixed duplicate Telegram notices for auto-renew and multi-service adjust cycles. (#1622) `[main/develop]`
 - Fixed draft website auto-hydrating legacy profile fields from projects. (#1613, WPM #629) `[main]`
 - Fixed automation rule combobox labels truncating in narrow sheets. (#165) `[main]`
+- Fixed JSON HTTP responses with leading BOM/whitespace via global middleware. (#1625) `[main]`
 - Fixed task completion being blocked when no website was selected. (#1624, WPM #630) `[customer-macusa develop / wpm main]`
 - Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`

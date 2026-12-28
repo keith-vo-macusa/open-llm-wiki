@@ -273,7 +273,7 @@ Modules/
 - **PHP 8.2 compatibility (PR #628, 25/12, `main`):** bỏ typed class constants (`public const string`/`public const array` → `public const`) trong `TaskTypeCode`, `WebTeamActionDesign`, `WebsiteLifecycle`; thay `json_validate()` bằng `json_decode()` + `json_last_error()`.
 - **Bỏ hydrate draft từ project (PR #629, 25/12, `main`):** `WebsiteLifecycleService::ensureDraftWebsiteForTask()` không còn gọi `buildProjectProfileHydration()` → website `draft` tạo mới để trống 7 field profile; việc migrate dữ liệu legacy tách sang command `website:copy-project-design-to-main` của `customer-macusa` (#1612).
 - **Bỏ yêu cầu `web_id` khi complete (PR #630, 28/12, `main`):** đồng bộ BE #1624, `resolveWebIdForCompletion()` không còn ném `TaskException` khi chưa chọn website.
-- **MacMenu export chịu UTF-8 BOM (PR #631, 28/12, `main`):** `MacMenuWordPressClient::exportJson()` strip BOM ở đầu response WordPress trước `json_decode()`.
+- **MacMenu export chịu UTF-8 BOM (PR #631, 28/12, `main`):** `MacMenuWordPressClient::exportJson()` strip BOM ở đầu response WordPress trước `json_decode()`; `customer-macusa` #1625 sau đó tổng quát hoá bằng `JsonBomResponseMiddleware` toàn cục.
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 
