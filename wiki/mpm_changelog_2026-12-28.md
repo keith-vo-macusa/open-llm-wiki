@@ -51,23 +51,45 @@ last_updated: 2026-12-28
   - `ManualPostService extends BaseService`, đổi tên method `createManualPosts()`/`updateManualPost()`/`deleteManualPost()`/`findById()` (scoped `manual()`, id loại khác → 404 `ManualPostException::notFound()`); `reportDigitalFolder()` **tự tạo** `/Report` và `/Report/Digital` nếu thiếu (yêu cầu project có `project_folder_id`).
   - `CreatesFullSchema` bổ sung bảng `file_audit_logs`; test `ManualPostApiControllerTest` mở rộng +256 dòng.
 
-## 11. Trạng thái nhánh tại thời điểm ghi
+## 13. Bổ sung 28/12 (fetch mới nhất) — tạo sẵn chu kỳ auto-renew & SharePoint evidence
+
+### 13.1 `mpm-db` — `e65cb48` (`main`) / `8b48b6c` (`develop`) · PR #152 (`7b1bfd3`, #153 merge vào develop)
+
+- Migration `2026_12_28_000000_allow_pending_activation_periods_per_subscription.php`: tạo lại index partial **`project_packages_live_period_unique`** trên `(subscription_id)` với điều kiện `WHERE status NOT IN ('superseded', 'pending_activation')` (trước `WHERE status <> 'superseded'`) → **mỗi slot chỉ 1 period "live", nhưng cho phép nhiều period tương lai `pending_activation`** cho hợp đồng auto-renew đã tạo sẵn; `down()` khôi phục điều kiện cũ.
+
+### 13.2 `customer-macusa origin/main` — `fd1d7c36a` · PR #1628 (`cc482fbdd`, `15b6d3a24`) + #1632 (`6df91c074`)
+
+- **Tạo sẵn các chu kỳ hợp đồng auto-renew (`SubscriptionAutoRenewService::ensureScheduledCycles()`):** với MAIN `ACTIVE`, `auto_renew = true`, `contract_months` có giá trị, tạo các row `PENDING_ACTIVATION` cho `cycle_number` từ `current+1` đến `contract_months` (`origin=RENEW`, `is_invoice_confirmed=false`, `started_at`/`expired_at` theo `cycleWindow(anchor, n)`); `missingScheduledCycleNumbers()`, `clearScheduledCycles()`, `shiftScheduledCycles($subscriptionId, $days)`; `catchUpDueCycles()` chỉ chạy khi MAIN `ACTIVE`.
+- **Khi auto-renew chạy (`renewCycle()`):** ưu tiên **kích hoạt row `PENDING_ACTIVATION` có sẵn** (`update($attributes)`) thay vì tạo period mới; nếu không có thì fallback tạo như cũ.
+- **`ProjectSubscription`** đổi `currentPackage()` loại thêm `PENDING_ACTIVATION`, thêm `scheduledPackages()`, `latestPackage()`, `displayPackage()` (current hoặc latest nếu slot đã đóng); `ProjectPackageOverviewService` lấy current/display qua subscription, thêm **`contract_end_date`** (hạn cuối hợp đồng lấy từ cycle cuối) và gộp `scheduledPackages` vào `cycles_summary` (`PENDING_ACTIVATION` → chưa xác nhận hoá đơn); `ProjectPackageOverviewItemResource` thêm field.
+- **Chặn "sống lại" chu kỳ đã huỷ (`15b6d3a24`)** và cập nhật `PackageTransactionRollbackService` (xoá scheduled cycles khi rollback create/transition, bỏ `PENDING_ACTIVATION` khỏi kiểm tra "có period mới hơn", gọi `ensureScheduledCycles()` khi rollback cancel); cập nhật `SubscriptionRenewalService`/`SubscriptionSyncService`/`PackageHoldService`/`docs/subscription-lifecycle.md`.
+- **Command backfill:** `php artisan package:backfill-auto-renew-cycles {--project=*} {--dry-run}` (`BackfillAutoRenewCyclesCommand`, lazyById 100) tạo các cycle `PENDING_ACTIVATION` còn thiếu cho hợp đồng cũ; `VerifyPackageDataCommand` bổ sung kiểm tra.
+- #1632 (`6df91c074`) dời lookup current/scheduled package sang `ProjectSubscription`. PR #1631 (`20d413383`) merge `main` → `develop`.
+
+### 13.3 `customer-macusa origin/develop` — `baf48f0a5` · PR #1630 (`44da59357`): SharePoint link cho evidence
+
+- `ManualPostResource` trả `evidences` với **`url = $evidence->web_url`** (không còn dùng `PostEvidenceResource`); `PostEvidence::$web_url` là thuộc tính **runtime, không phải cột DB**.
+- `ManualPostService::loadEvidenceWebUrls()` gom `storage_id` của `fileManagerItem` theo post, gọi **`OneDriveDriveOperations::batchCreateOrganizationViewLinks()`** 1 batch (có cache), gán link SharePoint vào `$evidence->web_url`; lỗi OneDrive chỉ log warning, không làm fail request. Bỏ eager `evidences.fileManagerItem.project` (chỉ cần `evidences.fileManagerItem`).
+
+## 14. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `00cc612` (28/12, #166) | `1e2fcdd` (25/12, #162) | `main` hơn #164/#165/#166, cần merge ngược `develop` |
-| `customer-macusa` | `9cb806844` (28/12, #1625) | `1a700438a` (28/12, #1629) | `main` hơn #1625, `develop` hơn #1624/#1626/#1629 → cần merge 2 chiều |
-| `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ (**vẫn thiếu migration `post_evidences`**) |
+| `customer-macusa` | `fd1d7c36a` (28/12, #1632) | `20d413383` (28/12, #1631) | Cần merge 2 chiều: `develop` hơn #1624/#1626/#1629/#1630, `main` hơn #1632 (đã trong #1631 nhưng #1630 chưa lên `main`) |
+| `mpm-db` | `e65cb48` (28/12, #152) | `8b48b6c` (28/12, #153) | **Đồng bộ** (vẫn thiếu migration `post_evidences`) |
 | `wpm` | `51659fb6` (28/12, #631) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 12. Việc tồn đọng
+## 15. Việc tồn đọng
 
 1. **Bắt buộc:** viết migration tạo bảng `post_evidences` (**không có cột `url`**: `post_id`, `file_manager_item_id`, `sequence`, timestamps) trước khi deploy #1626/#1629; đồng thời đối chiếu FE Manual Post đã dùng payload `rows[].platforms` (không còn `social_ids`) và `links[platform]` chưa.
 2. Với OneDrive: `PostEvidenceResource` cần `project_folder_id` và `FileManagerItem.path`; nếu thiếu trả `url = null`. Kiểm tra trùng social cùng platform ở main location (sẽ chặn 422 theo #1629).
 3. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
 3. Merge `main` → `develop` cho `mpm_fe` (#164/#165/#166), `customer-macusa` (#1625) và `wpm` (#628/#629/#630/#631); đưa `customer-macusa` #1624/#1626 lên `main` khi chốt.
 4. FE #166 gọi `POST /projects/{projectId}/mac-menu/export-csv` — endpoint đã có trên cả `customer-macusa` (`routes/api/v1/project.php`, `Modules/Project/routes/V2/mac-menu.php`) lẫn `wpm` (`routes/api/project.php`); cần đối chiếu base URL/axios client FE đang trỏ tới backend nào để log lịch sử export đúng nơi.
+5. **Deploy #1628/#1632 + `mpm-db` #152 theo thứ tự:** chạy migration mở index `project_packages_live_period_unique`, rồi `php artisan package:backfill-auto-renew-cycles --dry-run` trước khi chạy thật (tạo `PENDING_ACTIVATION` cho hợp đồng cũ); đảm bảo mọi code đọc `currentPackage()` / `cycles_summary` / `contract_end_date` đã cập nhật theo mô hình slot. FE cần hiển thị `contract_end_date` và chu kỳ scheduled nếu muốn phản ánh toàn hợp đồng.
+6. #1630 (SharePoint evidence link) dùng `batchCreateOrganizationViewLinks()` → cần kiểm tra quyền organization-view của OneDrive/SharePoint và `storage_id` của FileManagerItem; `url = null` nếu thiếu `storage_id`.
 
 ---
 [← 2026-12-27](./mpm_changelog_2026-12-27.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

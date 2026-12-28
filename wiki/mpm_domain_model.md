@@ -383,7 +383,8 @@ ProjectSubscription  (slot dịch vụ: WEB, SEO, DIGITAL…)
 - Trạng thái: `pending_activation / active / superseded / cancelled / expired / suspended / done`.
 - `origin`: `manual / renew / upgrade / downgrade / migration / api / system`.
 - `auto_renew`, `contract_months`, `cycle_number`, `is_invoice_confirmed`, `invoice_url`.
-- `subscription_id` liên kết slot; partial unique index đảm bảo một kỳ live/slot.
+- `subscription_id` liên kết slot; partial unique index `project_packages_live_period_unique` (`WHERE status NOT IN ('superseded','pending_activation')`, `mpm-db` #152) đảm bảo **một kỳ live/slot nhưng nhiều kỳ tương lai `pending_activation`** cho hợp đồng auto-renew đã tạo sẵn.
+- Manual Post (BE #1626/#1630): bảng `post_evidences` (`post_id`, `file_manager_item_id`, `sequence`, **không có cột `url`**, URL là SharePoint organization view link sinh runtime); `posts.type = 'manual'`.
 
 `project_package_events`:
 
@@ -547,7 +548,7 @@ webs (project_id, domain_id, vps_id, full_url, is_main, status,
 2. **Package code** điều khiển digital/web/SEO; feature phải kiểm tra trước khi cho tạo post/Canva/holiday.
 3. **Main location** là nguồn social cho post; gắn social phải đảm bảo không trùng exclusive.
 4. **Một project có tối đa một main location** (service kiểm tra, DB không unique toàn phần).
-5. **Một slot subscription chỉ có một kỳ live** — partial unique index.
+5. **Một slot subscription chỉ có một kỳ live, nhưng có thể có nhiều kỳ tương lai `pending_activation`** — partial unique index `project_packages_live_period_unique` (`mpm-db` #152).
 6. **CanvaRequest tối đa 8 ảnh/đơn** (theo tài liệu nghiệp vụ hiện tại).
 7. **Ảnh dùng để đăng** phải ở trạng thái `uploaded`/có Drive URL.
 8. **Task done** yêu cầu output field bắt buộc và subtask hoàn tất (theo task type).
