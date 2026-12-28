@@ -192,5 +192,10 @@ last_updated: 2026-12-25
 
 > **Lưu ý nhánh:** sau đợt 10, `main` hơn `develop` trên `mpm_fe`, `customer-macusa`, `wpm` → cần merge ngược `main` → `develop` để tránh mất hotfix ở lần release sau.
 
+## 19. Bổ sung 25/12 — ngừng hydrate draft website từ `projects` (fetch 28/12)
+
+- **`customer-macusa` `dcfa2cb35` · PR #1613 (`f27de4efa`, `[skip ci]`) · `main`** và **`wpm` `9f91448e` · PR #629 (`e750778c`) · `main`**: bỏ `buildProjectProfileHydration($project)` khỏi `WebsiteLifecycleService::ensureDraftWebsiteForTask()` → khi tạo website `draft` mới **không còn tự động copy 7 field profile từ `projects`** (`color_template`, `web_layout`, `menu_web`, `content`, `web_page_content`, `dp_show_web`, `dp_reason`), chỉ tạo draft rỗng với `project_id`, `state=draft`, `is_main`, `is_web_live=false`. Việc migrate dữ liệu legacy tách riêng sang command `website:copy-project-design-to-main` (#1612).
+- Cả 2 hotfix đã được merge ngược vào `develop` của `customer-macusa` (#1615/#1617/#1619/#1621/#1623); `wpm develop` chưa có #629.
+
 ---
 [← 2026-12-24](./mpm_changelog_2026-12-24.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

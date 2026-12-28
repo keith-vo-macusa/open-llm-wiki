@@ -51,6 +51,7 @@ last_updated: 2026-12-25
 - **Website field permissions split:** `PATCH /api/v2/websites/{id}` now uses `projects.info.website.edit`; five web design fields removed from `UpdateProjectRequest` V2/legacy. (#1602) `[develop]` — *Migration:* run `FieldPermissionSeeder` and move clients to the website endpoint.
 - **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
+- **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
@@ -148,6 +149,8 @@ last_updated: 2026-12-25
 - Changed OneDrive Activity path generation to `Call/Pending/{media_id}` before activity save. (#1603, #1604) `[develop]`
 - Changed cycle summary to anchor from the current period and deduplicate by cycle number. (#1605) `[main/develop]`
 - Changed WPM website lifecycle draft to ship on `main` and drop PHP 8.3-only syntax for PHP 8.2. (WPM #627, #628) `[wpm main]`
+- Changed `SubscriptionSyncService` to suppress project-change notices when called from auto-renew. (#1622) `[main/develop]`
+- Changed draft website creation to leave profile fields empty until migrated explicitly. (#1613, WPM #629) `[main]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
@@ -194,6 +197,9 @@ last_updated: 2026-12-25
 - Fixed activity save racing with in-progress media uploads. (#162) `[main/develop]`
 - Fixed Web URL state badge to follow `is_web_live` instead of `website.state`. (#164) `[main]`
 - Fixed PHP 8.2 incompatibility from typed constants and `json_validate()`. (WPM #628) `[wpm main]`
+- Fixed project label loss when all main packages are inactive or only addons remain. (#1614, #1616, #1618, #1620) `[main/develop]`
+- Fixed duplicate Telegram notices for auto-renew and multi-service adjust cycles. (#1622) `[main/develop]`
+- Fixed draft website auto-hydrating legacy profile fields from projects. (#1613, WPM #629) `[main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed
