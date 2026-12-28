@@ -202,7 +202,8 @@ last_updated: 2026-12-25
 - Fixed duplicate Telegram notices for auto-renew and multi-service adjust cycles. (#1622) `[main/develop]`
 - Fixed draft website auto-hydrating legacy profile fields from projects. (#1613, WPM #629) `[main]`
 - Fixed automation rule combobox labels truncating in narrow sheets. (#165) `[main]`
-- Fixed task completion being blocked when no website was selected. (#1624) `[develop]`
+- Fixed task completion being blocked when no website was selected. (#1624, WPM #630) `[customer-macusa develop / wpm main]`
+- Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 
 ### Removed

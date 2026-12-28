@@ -9,7 +9,7 @@ last_updated: 2026-12-28
 
 # Nhật ký thay đổi MPM — 2026-12-28
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 28/12 có commit mới trên `mpm_fe origin/main` (#165) và `customer-macusa origin/develop` (#1624); 3 repo còn lại không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Ngày 28/12 có commit mới trên `mpm_fe origin/main` (#165), `customer-macusa origin/develop` (#1624) và `wpm origin/main` (#630/#631); `mpm-db`, `clients-macusaone` không đổi. Nhận định dựa trên `git diff` thực tế, không dựa vào subject commit.
 
 ---
 
@@ -24,20 +24,26 @@ last_updated: 2026-12-28
 - Đây là **thoái lui có chủ đích** so với rule siết chặt thêm trong #626 (25/12); constant `WebsiteLifecycle::TASK_CODES_REQUIRING_WEB_ID` vẫn còn nhưng không còn được dùng để chặn complete.
 - Chưa lên `origin/main`.
 
-## 3. Trạng thái nhánh tại thời điểm ghi
+## 3. Bổ sung 28/12 — `wpm origin/main` (#630/#631, fetch sau)
+
+- **`98988557` · PR #630 (`055b40ed`)** — Đồng bộ với BE #1624: bỏ check `TASK_CODES_REQUIRING_WEB_ID` + `@throws TaskException` khỏi `WebsiteLifecycleService::resolveWebIdForCompletion()` → **không còn ném lỗi khi complete task website mà chưa chọn `web_id`**; test đổi từ `it_throws_when_requiring_web_id_and_none_selected()` sang `it_returns_null_when_requiring_web_id_and_none_selected()`.
+- **`55d9ba6f` · PR #631 (`51659fb6`)** — `MacMenuWordPressClient::exportJson()` dùng `preg_replace('/^(?:\s*\xEF\xBB\xBF)+/', '', $body)` để **xoá một hoặc nhiều UTF-8 BOM** ở đầu response WordPress trước `json_decode()`, tránh lỗi cú pháp JSON với một số site.
+- Cả 2 chưa có trên `wpm origin/develop`.
+
+## 4. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `4c3809e` (28/12, #165) | `1e2fcdd` (25/12, #162) | `main` hơn #164/#165, cần merge ngược `develop` |
 | `customer-macusa` | `407dd7ae5` (27/12, #1622) | `6193a35a9` (28/12, #1624) | `develop` hơn #1624, chưa lên `main` |
 | `mpm-db` | `fd7a659` (25/12, #151) | `346709e` (24/12, #150) | Đồng bộ |
-| `wpm` | `e750778c` (25/12, #629) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629, cần merge ngược `develop` |
+| `wpm` | `51659fb6` (28/12, #631) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 4. Việc tồn đọng
+## 5. Việc tồn đọng
 
-1. Đối chiếu #1624 với FE/WPM: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp BE (hoặc ngược lại). Cập nhật tài liệu website lifecycle đã ghi rule "bắt buộc chọn website" ở 25/12.
-2. Merge ngược `main` → `develop` cho `mpm_fe` (#164/#165) và `wpm` (#628/#629); đưa `customer-macusa` #1624 lên `main` khi chốt.
+1. Đối chiếu #1624 (BE) + #630 (WPM) với FE: nếu UI vẫn bắt chọn website trước khi hoàn thành task thì cần nới lại cho khớp backend (cả 2 repo đã bỏ rule, #626 giờ chỉ còn trong lịch sử).
+2. Merge ngược `main` → `develop` cho `mpm_fe` (#164/#165) và `wpm` (#628/#629/#630/#631); đưa `customer-macusa` #1624 lên `main` khi chốt.
 
 ---
 [← 2026-12-27](./mpm_changelog_2026-12-27.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
