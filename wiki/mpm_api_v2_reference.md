@@ -446,7 +446,7 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | POST | `/projects/{project}/packages/confirm-all-invoices` | Xác nhận hàng loạt |
 | GET | `/project-packages/{projectPackage}/history` | Lịch sử kỳ |
 | POST | `/project-packages/{projectPackage}/confirm-invoice` | Xác nhận hóa đơn |
-| POST | `/project-package-events/{event}` | Cập nhật event (`event_type` không còn sửa được, #1607) |
+| PATCH | `/project-package-events` | Cập nhật **nhóm event** (`event_ids[]` cùng renewal group, `auto_renew`, `contract_months`, ngày/hoá đơn...) qua `applyMany()` (#1648; thay `POST /project-package-events/{event}`) |
 | DELETE | `/project-package-events/{event}/rollback` | **Rollback giao dịch cuối** trên slot: xoá event/period/slot hoặc khôi phục trạng thái trước, cần permission `project_packages.rollback` (#1607, `develop`; route V1 tương tự) |
 | PATCH | `/project-packages/{projectPackage}` | **Adjust period** (`start_date`, `to_expired_at`, `duration_value/unit`, `amount`, `bonus_*`, `cycle_number`, `contract_months`, `auto_renew`, hoá đơn); ghi event `adjusted`, đồng bộ scheduled cycles + project (#1642, `develop`) |
 

@@ -54,17 +54,35 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 - Migration `2026_12_29_120000_create_lead_project_table.php`: tạo **bảng pivot `lead_project`** (`lead_id` bigint không FK, `project_id` FK `projects` cascade, timestamps, unique `(lead_id, project_id)`).
 - `App\Models\LeadProject` (fillable `lead_id`, `project_id`, cast integer, relation `project()`) và `Project::leadProjects(): HasMany`; `CreatesFullSchema` bổ sung bảng. Chưa lên `origin/main` của cả 2 repo.
 
-## 8. Trạng thái nhánh tại thời điểm ghi
+## 10. Bổ sung 29/12 (fetch sau) — bulk message selection & grouped event edit
+
+### 10.1 `customer-macusa origin/main` — `8ffc1a88d` → `3316f1de0` · PR #1650 (`f6696239d`)
+
+- `MessageScheduleApiController::getRecipients()` trả thêm **`extraData.all_ids`** (từ `ProjectEligibilityService::getAllProjectIds($filters)` — tất cả project ID thoả filter, không chỉ trang hiện tại), phục vụ chọn tất cả dự án đủ điều kiện.
+- `ProjectSettingsBulkService::buildFilteredQuery()` loại project **không có `telegram_group_id`** (`whereNotNull('projects.telegram_group_id')`) khi cập nhật settings hàng loạt.
+
+### 10.2 `customer-macusa origin/develop` — `48c589284` → `28117dee5` · PR #1648 (`bd6e1bd28` … `8d6af7cd1`)
+
+- **Đổi route V1/V2:** `POST /project-package-events/{event}` → **`PATCH /project-package-events`** (`ProjectPackageApiController::updateEvents()`), nhận `event_ids[]` (+ `auto_renew`, `contract_months` và các field cũ), authorize từng event.
+- `UpdateProjectPackageEventRequest` bắt `event_ids` `exists`/`distinct`; khi >1 event kiểm tra **`eventsBelongToSameGroup()`**: cùng project, cùng `RENEWED`, cùng `acted_by`, `meta.reason`, `started_at`, `expired_at` → nếu không báo 422 `"The selected package events must belong to the same renewal group."`
+- `PackageHistoryEditor::apply()` → **`applyMany()`**: cập nhật atomically toàn bộ event + twin trong 1 transaction, cho phép sửa `auto_renew`/`contract_months` trên period (kiểm tra coherence + `syncScheduledCycles()`), rồi sync project một lần cho mỗi period bị đổi ngày/chu kỳ; UI Blade `edit-package-event-modal` + `purchased-packages-section/index.js` cập nhật theo.
+
+### 10.3 `mpm_fe origin/develop` — `6d89769` → `071794d`
+
+- `ScheduleProjectSelection`: bỏ checkbox tuỳ biến trong `eligibleRecipientColumns`, dùng **`rowSelection`/`onSelectedRowsChange`** của data-table (giữ selection ngoài trang hiện tại khi đổi filter/trang), đổi nút `"Reset to suggested"` → `"Select suggested"` (`selectSuggestedProjects`, icon `SquareMousePointerIcon`); status dùng `ProjectStatusBadge`.
+- `PurchaseEvidenceNotes`: chuyển field `crm_url` lên đầu `FieldGroup` trước `InvoiceEvidenceField`; css/i18n nhỏ.
+
+## 11. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `e83b09d` (29/12, #170) | `6d89769` (29/12, #169) | `develop` đã gồm #170, hơn #169; `main` cần merge ngược #169 |
-| `customer-macusa` | `8ffc1a88d` (29/12, #1646) | `48c589284` (29/12, #1647) | **Lệch 2 chiều:** `main` hơn #1646 (`projects.info.edit`), `develop` hơn #1640–#1643/#1647 |
+| `mpm_fe` | `e83b09d` (29/12, #170) | `071794d` (29/12) | `develop` đã gồm #170, hơn #169 + refactor selection; `main` cần merge ngược |
+| `customer-macusa` | `3316f1de0` (29/12, #1650) | `28117dee5` (29/12, #1648) | **Lệch 2 chiều:** `main` hơn #1646/`#1650`, `develop` hơn #1640–#1643/#1647/#1648 |
 | `mpm-db` | `ba3ebd0` (28/12, #154) | `72d2018` (29/12, #155) | `main` hơn #154 (`held_at`), `develop` hơn #155 (`lead_project`) → cần merge 2 chiều |
 | `wpm` | `3b4d1415` (29/12, #633) | `1debbcbf` (25/12, #626) | `main` hơn #628–#633 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 9. Việc tồn đọng
+## 12. Việc tồn đọng
 
 1. `mpm_fe` #168 đổi design token diện rộng → kiểm tra trực quan các màn hình chính (badge, status, InfoCard, LocationInfoSection, viewers) trước deploy; không tự commit file lạ.
 2. `customer-macusa` #1642 thêm `PATCH /api/v2/project-packages/{projectPackage}` → cần cập nhật `wiki/mpm_api_v2_reference.md` (đã ghi) và đối chiếu FE/permission; chạy migration `held_at` (`mpm-db` #154) trước deploy #1638/#1639.
@@ -72,6 +90,7 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 4. Merge ngược `main` → `develop` cho `mpm-db` #154 và `wpm` #628–#633; đối chiếu `customer-macusa` `main`/`develop` (#1638/#1639/#1646 vs #1640–#1643) và **chốt screen key `projects.info.edit` vs `projects.info.website.edit`** trước deploy.
 5. Legacy profile mirror (#1644/WPM #633) là giải pháp tạm: cần dọn `projects.*` profile thừa và `activity_log` có `properties.meta.legacy_profile_mirror = true` sau khi mọi reader/template chuyển hẳn sang `webs.*`.
 6. **Gap FE↔BE:** FE #169 gọi `POST /projects/{projectId}/customers` nhưng trên `customer-macusa develop` mới chỉ có `GET projects/{id}/customers` (route n8n external) và `POST customers` (n8n), **chưa có endpoint attach customers** → phải bổ sung backend hoặc FE sẽ 404/405. `mpm-db` #155 (`lead_project`) cần merge lên `main` và phối hợp BE #1647. **Migration `post_evidences` vẫn chưa có** dù Manual Post V2 (#1626/#1629) đã vào `customer-macusa develop`.
+7. **Breaking contract #1648:** route sửa lịch sử gói đổi `POST /project-package-events/{event}` → `PATCH /project-package-events` với `event_ids[]` bắt buộc cùng nhóm renew; mọi client gọi route cũ sẽ 404/405. FE #071794d dùng `all_ids` từ `getRecipients()` (#1650) → cần merge #1650 vào `develop` trước deploy.
 
 ---
 [← 2026-12-28](./mpm_changelog_2026-12-28.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

@@ -53,6 +53,7 @@ last_updated: 2026-12-25
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
 - **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url` column), and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; evidence URLs now require OneDrive organization-view links.
+- **Grouped package event edit route:** `POST /project-package-events/{event}` replaced by `PATCH /project-package-events` with `event_ids[]` from one renewal group. (#1648) `[develop]` — *Migration:* update clients calling the single-event route.
 - **Scheduled auto-renew cycles & overview contract:** Partial unique index allows many `PENDING_ACTIVATION` rows/slot; contracts pre-create future cycles; overview drops `remaining_days`/`remaining_months`/`progress_percent` and sets `expired_at` to contract end; history hides `auto_renew_cycle` events. (#1628, #1632, #1633, #1635, #1637, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, backfill cycles, and remove FE consumers of progress fields.
 - **Package hold timestamp & bonus rule:** Added `project_packages.held_at` with backfill; aut-renew monthly forbids bonus duration/quantity; `DONE` only for addon-only projects with no MAIN slot. (#1638, #1639, `mpm-db` #154) `[main/develop]` — *Migration:* run `held_at` migration before deploying backend.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
@@ -110,6 +111,7 @@ last_updated: 2026-12-25
 - Added `package:backfill-auto-renew-cycles` command and `ProjectSubscription::scheduledPackages()`. (#1628) `[main/develop]`
 - Added V2 `PATCH /project-packages/{projectPackage}` adjust API with `PackageEventType::ADJUSTED`. (#1642) `[develop]`
 - Added `lead_project` pivot table, `LeadProject` model and `Project::leadProjects()`. (#1647, `mpm-db` #155) `[develop]`
+- Added `all_ids` to bulk-message recipient response. (#1650) `[main]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -166,6 +168,7 @@ last_updated: 2026-12-25
 - Changed package Telegram notices to skip old `CREATED`/`RENEWED` events before 2026-12-25. (#1643) `[develop]`
 - Standardized FE timezone/date-fns handling and refreshed the design-system tokens. (FE #167, #168) `[main/develop]`
 - Changed `menu_web` to a plain string and auto-attach newly created Activity customers to the project. (FE #169, #170) `[develop/main]`
+- Changed package event editing to apply grouped corrections atomically with `auto_renew`/`contract_months`. (#1648) `[develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to mirror profile columns to both `Project` and linked `Web`, tagging `properties.meta.legacy_profile_mirror`. (#1608 → #1644, WPM #633) `[main/develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
