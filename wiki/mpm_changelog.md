@@ -1,15 +1,15 @@
 ---
 id: mpm_changelog
-title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-28"
+title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-29"
 type: concept
 status: draft
 tags: [mpm, changelog, daily, index, git]
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
-# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-28
+# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-29
 
-> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-28.
+> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-29.
 >
 > **Cách đọc:** mỗi ngày là một trang riêng, gộp đủ 3 repo. `main` = đã lên `origin/main`; `develop` = chỉ có trên `origin/develop`; `chưa merge` = còn trên nhánh feature/hotfix. Commit merge trùng lặp đã khử; số PR lấy từ merge commit. Ngày tính theo commit date.
 
@@ -38,7 +38,8 @@ last_updated: 2026-12-28
 | 2026-12-25 | **Phát hành `develop` → `main` cả 3 repo** (FE #163, BE #1549, DB #151); FE #162 permission guard/upload busy; hotfix `main`: FE #164, BE #1612/#1613, WPM #627/#628/#629 | [mpm_changelog_2026-12-25.md](./mpm_changelog_2026-12-25.md) |
 | 2026-12-26 | BE #1614/#1616/#1618/#1620 giữ nhãn `projects.package` khi hết MAIN active / chỉ còn addon; gom sync khi adjust nhiều dịch vụ | [mpm_changelog_2026-12-26.md](./mpm_changelog_2026-12-26.md) |
 | 2026-12-27 | BE #1622 chặn thông báo auto-renew (`shouldNotifyProjectChange`), đổi tên event/listener `ProjectStatusChangedByPackage` | [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md) |
-| 2026-12-28 | FE #165/#166; BE #1624/#1625/#1626/#1628/#1629/#1630/#1632, WPM #630/#631; DB #152 — Manual Post V2, pre-create auto-renew cycles, BOM/SharePoint | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
+| 2026-12-28 | FE #165/#166/#167; BE #1624–#1642, WPM #630/#631; DB #152/#154 — Manual Post V2, scheduled auto-renew, `held_at`, V2 adjust API | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
+| 2026-12-29 | FE #168 design system; BE #1643 bỏ thông báo renew/purchase trước 25/12; WPM #632 super admin từ `TASK_CONFIG` | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
 
 ---
 
@@ -46,10 +47,10 @@ last_updated: 2026-12-28
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `00cc612` (12-28, #166) | `1e2fcdd` (12-25, #162) | `main` hơn #164/#165/#166, cần merge ngược `develop` |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `dad782a3a` (12-28, #1637) | `c1a7812fc` (12-28, #1636) | Cần merge 2 chiều: `develop` hơn #1624/#1626/#1629/#1630; `main` hơn #1637 |
-| `mpm-db` | `d9759ff` (11-12, #113) | `e65cb48` (12-28, #152) | `8b48b6c` (12-28, #153) | **Đã đồng bộ** `main`/`develop`; vẫn thiếu migration `post_evidences` |
-| `wpm` | — | `51659fb6` (12-28, #631) | `1debbcbf` (12-25, #626) | `main` hơn #628/#629/#630/#631, cần merge ngược `develop` |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `b756ca6` (12-29, #167) | `d412134` (12-29, #168) | `develop` đã merge `main` (#163–#167) + #168 |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `ce58fafc8` (12-28) | `9643dcd8a` (12-29, #1643) | `develop` chứa `main` + #1640–#1643; `main` cần merge ngược |
+| `mpm-db` | `d9759ff` (11-12, #113) | `ba3ebd0` (12-28, #154) | `8b48b6c` (12-28, #153) | `main` hơn #154 (`held_at`), cần merge vào `develop`; vẫn thiếu `post_evidences` |
+| `wpm` | — | `1a4687b6` (12-29, #632) | `1debbcbf` (12-25, #626) | `main` hơn #628–#632, cần merge ngược `develop` |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---
@@ -83,6 +84,7 @@ last_updated: 2026-12-28
 25. **Gỡ bắt buộc `web_id` khi complete (BE #1624 `develop`, WPM #630 `main`, 28/12):** cả hai repo bỏ check `TASK_CODES_REQUIRING_WEB_ID` trong `resolveWebIdForCompletion()` → task website complete được dù chưa chọn website, không ném `TaskException` như rule thêm ở #626 (25/12). Cần đối chiếu lại với UI/validation FE trước deploy. FE #165 (`main`) thêm `wrapText`/`contentFullWidth` cho combobox; #166 (`main`) thêm Export CSV Mac Menu (gọi `POST /projects/{id}/mac-menu/export-csv` để log rồi tải CSV 17 cột có BOM). WPM #631 (`main`) xoá UTF-8 BOM trong `MacMenuWordPressClient::exportJson()`; BE #1625 (`main`) tổng quát hoá bằng `JsonBomResponseMiddleware` đăng ký `Http::globalMiddleware()` cho mọi JSON response.
 26. **Manual Post V2 (BE #1626/#1629/#1630, 28/12, `develop`):** merge `feat/manual_post` với `PostType::Manual`, bảng `post_evidences` (**bỏ cột `url`**), API V2 `/projects/{projectId}/manual-posts` & `/manual-posts/{id}`, evidence `/Report/Digital`, loại manual khỏi auto-post/post-now. **Hợp đồng đổi `social_ids` → `platforms`, `links[social_id]` → `links[platform]`**, chặn 422 nếu trùng social cùng platform. #1630 trả `evidences[].url` từ **SharePoint organization view link** sinh batch qua `OneDriveDriveOperations::batchCreateOrganizationViewLinks()` (runtime `$web_url`, không lưu DB). **Chưa có migration `post_evidences` trong `mpm-db` hay `customer-macusa`** → bắt buộc bổ sung trước deploy; đối chiếu payload FE.
 27. **Tạo sẵn chu kỳ auto-renew (BE #1628/#1632/#1633/#1635/#1637 + `mpm-db` #152, 28/12):** migration nới partial unique index `project_packages_live_period_unique` thành `status NOT IN ('superseded','pending_activation')` → 1 live period + nhiều `PENDING_ACTIVATION` tương lai/slot; `ensureScheduledCycles()` tạo sẵn đến `contract_months`, `renewCycle()` kích hoạt row có sẵn và gắn `meta.auto_renew_cycle = true`, `ProjectSubscription::currentPackage/scheduledPackages/displayPackage`, overview thêm `contract_end_date` + `cycles_summary` gồm scheduled, command `package:backfill-auto-renew-cycles --dry-run`, rollback/cancel dọn scheduled cycles; **#1633/#1637 bỏ `remaining_days`/`remaining_months`/`progress_percent` khỏi overview resource, `expired_at` = `contract_end_date`, #1635 ẩn event `auto_renew_cycle` khỏi lịch sử**. Deploy: migration → backfill → code; đối chiếu FE đọc 3 field progress đã bỏ.
+28. **Hold/Adjust/Scope & cutoff thông báo (28–29/12):** `mpm-db` #154 + BE #1638/#1639 thêm `project_packages.held_at` (backfill từ event `suspended`), `resume()` tính `heldDays` từ `held_at`, chặn bonus khi auto-renew monthly, `DONE` chỉ cho addon-only không có MAIN slot; #1640–#1642 `Project::scopeDoing()` gồm `PENDING_PAYMENT`, `scopeWhereServiceAt()` check subscription MAIN, thêm `PATCH /api/v2/project-packages/{projectPackage}` (`PackageEventType::ADJUSTED`, `ProjectPackageCycleSyncService`); #1643 bỏ thông báo `CREATED`/`RENEWED` có `started_at < 2026-12-25`. FE #167 chuẩn hoá timezone/date-fns, #168 update design system diện rộng; WPM #632 lấy `isSuperAdmin` từ `TASK_CONFIG`.
 
 ---
 

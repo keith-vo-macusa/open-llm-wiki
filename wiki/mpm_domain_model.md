@@ -384,6 +384,7 @@ ProjectSubscription  (slot dịch vụ: WEB, SEO, DIGITAL…)
 - `origin`: `manual / renew / upgrade / downgrade / migration / api / system`.
 - `auto_renew`, `contract_months`, `cycle_number`, `is_invoice_confirmed`, `invoice_url`.
 - `subscription_id` liên kết slot; partial unique index `project_packages_live_period_unique` (`WHERE status NOT IN ('superseded','pending_activation')`, `mpm-db` #152) đảm bảo **một kỳ live/slot nhưng nhiều kỳ tương lai `pending_activation`** cho hợp đồng auto-renew đã tạo sẵn.
+- `held_at` (`datetime nullable`, `mpm-db` #154): thời điểm bắt đầu hold, backfill từ event `suspended`; `resume()` tính số ngày hold từ cột này.
 - Manual Post (BE #1626/#1630): bảng `post_evidences` (`post_id`, `file_manager_item_id`, `sequence`, **không có cột `url`**, URL là SharePoint organization view link sinh runtime); `posts.type = 'manual'`.
 
 `project_package_events`:

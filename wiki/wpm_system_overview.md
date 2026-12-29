@@ -4,7 +4,7 @@ title: "WPM — Hệ thống quản trị website/WordPress và quan hệ với 
 type: concept
 status: draft
 tags: [wpm, laravel, wordpress, webops, checkwise, autoupdate, mpm]
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 ---
 
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
@@ -274,6 +274,7 @@ Modules/
 - **Bỏ hydrate draft từ project (PR #629, 25/12, `main`):** `WebsiteLifecycleService::ensureDraftWebsiteForTask()` không còn gọi `buildProjectProfileHydration()` → website `draft` tạo mới để trống 7 field profile; việc migrate dữ liệu legacy tách sang command `website:copy-project-design-to-main` của `customer-macusa` (#1612).
 - **Bỏ yêu cầu `web_id` khi complete (PR #630, 28/12, `main`):** đồng bộ BE #1624, `resolveWebIdForCompletion()` không còn ném `TaskException` khi chưa chọn website.
 - **MacMenu export chịu UTF-8 BOM (PR #631, 28/12, `main`):** `MacMenuWordPressClient::exportJson()` strip BOM ở đầu response WordPress trước `json_decode()`; `customer-macusa` #1625 sau đó tổng quát hoá bằng `JsonBomResponseMiddleware` toàn cục.
+- **Super admin check trong task edit (PR #632, 29/12, `main`):** `edit/index.js` đọc `window.TASK_CONFIG?.isSuperAdmin === true` thay vì gọi `window.isSuperAdmin()`; blade `board-panel` và `tasks/edit` truyền `isSuperAdmin` từ `auth()->user()?->isSuperAdmin()`.
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 

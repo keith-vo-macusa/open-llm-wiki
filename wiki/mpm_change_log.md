@@ -54,6 +54,7 @@ last_updated: 2026-12-25
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
 - **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url` column), and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; evidence URLs now require OneDrive organization-view links.
 - **Scheduled auto-renew cycles & overview contract:** Partial unique index allows many `PENDING_ACTIVATION` rows/slot; contracts pre-create future cycles; overview drops `remaining_days`/`remaining_months`/`progress_percent` and sets `expired_at` to contract end; history hides `auto_renew_cycle` events. (#1628, #1632, #1633, #1635, #1637, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, backfill cycles, and remove FE consumers of progress fields.
+- **Package hold timestamp & bonus rule:** Added `project_packages.held_at` with backfill; aut-renew monthly forbids bonus duration/quantity; `DONE` only for addon-only projects with no MAIN slot. (#1638, #1639, `mpm-db` #154) `[main/develop]` — *Migration:* run `held_at` migration before deploying backend.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
 - **Project notification job & label:** Renamed `NotifyProjectChangeJob` to `SendProjectChangeNotificationJob` and changed `CANCELLED` label to `Cancel`. (#1599) `[develop]` — *Migration:* update direct job references and any `"Cancelled"` string matching.
 
@@ -107,6 +108,7 @@ last_updated: 2026-12-25
 - Added Mac Menu CSV export button with permission guard and export history logging. (#166) `[main]`
 - Added Manual Post V2 API, `PostType::Manual`, and `post_evidences` model/resources. (#1626) `[develop]`
 - Added `package:backfill-auto-renew-cycles` command and `ProjectSubscription::scheduledPackages()`. (#1628) `[main/develop]`
+- Added V2 `PATCH /project-packages/{projectPackage}` adjust API with `PackageEventType::ADJUSTED`. (#1642) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -159,6 +161,9 @@ last_updated: 2026-12-25
 - Changed website task completion to allow an empty `web_id`, reverting the #626 restriction. (#1624) `[develop]`
 - Changed auto-renew to pre-create and activate scheduled contract cycles instead of creating periods on the fly. (#1628, #1632) `[main/develop]`
 - Changed package overview to expose contract end as `expired_at` and drop progress fields. (#1633, #1637) `[main/develop]`
+- Changed `Project::scopeDoing()` to include `PENDING_PAYMENT` and service scopes to resolve from subscriptions. (#1640, #1641) `[develop]`
+- Changed package Telegram notices to skip old `CREATED`/`RENEWED` events before 2026-12-25. (#1643) `[develop]`
+- Standardized FE timezone/date-fns handling and refreshed the design-system tokens. (FE #167, #168) `[main/develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
@@ -213,6 +218,8 @@ last_updated: 2026-12-25
 - Fixed manual post evidence URLs to follow File Manager renames and moves. (#1629) `[develop]`
 - Fixed manual post evidence URLs to return batched SharePoint organization view links. (#1630) `[develop]`
 - Fixed task completion being blocked when no website was selected. (#1624, WPM #630) `[customer-macusa develop / wpm main]`
+- Fixed `DONE` status wrongly applied to projects with a MAIN slot; fixed date-picker timezone loop. (#1638, FE #167) `[main]`
+- Fixed WPM super-admin check to read `TASK_CONFIG.isSuperAdmin`. (WPM #632) `[wpm main]`
 - Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 

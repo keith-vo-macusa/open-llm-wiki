@@ -99,5 +99,27 @@ last_updated: 2026-12-28
 6. #1630 (SharePoint evidence link) dùng `batchCreateOrganizationViewLinks()` → cần kiểm tra quyền organization-view của OneDrive/SharePoint và `storage_id` của FileManagerItem; `url = null` nếu thiếu `storage_id`.
 7. **Breaking API response #1633/#1637:** FE không còn nhận `remaining_days`/`remaining_months`/`progress_percent` trong package overview; `expired_at` giờ là hạn cuối hợp đồng auto-renew. Cập nhật FE/IOS nếu đang đọc 3 field progress, và kiểm tra lịch sử gói không còn các event `meta.auto_renew_cycle`.
 
+## 19. Bổ sung 28/12 (fetch 29/12) — `held_at`, adjust API V2, doing scope
+
+### 19.1 `mpm-db` — `e65cb48` → `ba3ebd0` · PR #154 (`c0a01ec`) · `origin/main`
+
+- Migration `2026_12_28_000001_add_held_at_to_project_packages_table.php`: thêm `project_packages.held_at` (`dateTime nullable` sau `activated_at`) + **backfill** từ `project_package_events` (`event_type='suspended'`, `occurred_at` mới nhất) cho các row `status='suspended'`, chunk 200; `down()` drop column.
+
+### 19.2 `customer-macusa origin/main` — `dad782a3a` → `ce58fafc8`
+
+- **#1638 (`c00e8a499`)**: `SubscriptionSyncService::deriveProjectStatus()` chỉ trả `DONE` khi **có ít nhất 1 slot ADDON `DONE` và không có slot MAIN nào (mọi trạng thái)**; trước đó chỉ kiểm tra không có MAIN *live* → project có MAIN cancelled/suspended bị thành `DONE` sai.
+- **#1639 (`987929fd6`)**: `PackageResolver::resolveItem()` chặn **bonus duration/quantity khi `auto_renew` monthly bật** (`"Bonus is not allowed when auto-renew monthly is enabled."`).
+- **`ce58fafc8` (không PR số)**: `PackageHoldService::hold()` ghi `held_at` (từ `startedAt` payload khi adjust hoặc `now()`), `resume()` tính `heldDays`/`heldFromExpired` từ `held_at` thay vì event `SUSPENDED` và xoá `held_at` khi kết thúc hold; `ProjectPackage` fillable/casts thêm `held_at`.
+
+### 19.3 `customer-macusa origin/develop` — `c1a7812fc` → `9643dcd8a` (các PR mới, riêng #1643 ghi ở trang 29/12)
+
+- **#1640 (`8eb70bbe0`, `def9ee503`)**: `Project::scopeDoing()` giờ gồm **`DOING` + `PENDING_PAYMENT`**; `scopeWhereServiceAt()`/`scopeWhereDigitalServiceEnabled()` chuyển từ parse chuỗi `projects.package` sang **kiểm tra `projectSubscriptions` MAIN `ACTIVE`/`PENDING_PAYMENT` theo category** (fallback chuỗi cũ khi chưa có subscription); `SocialAutoPostService` và `GenerateMonthlyAdsPackagesService` dùng `->doing()`.
+- **#1641 (`93f6e58ef`)**: resolve project service scopes từ `projectSubscriptions`.
+- **#1642 (`c260bb4c1`, `313c8b75b`, `d1d8df80c`, `504b15648`)**: thêm **V2 Adjust Package API** `PATCH /api/v2/project-packages/{projectPackage}` (`AdjustProjectPackageRequest extends BaseApiRequest`, `ProjectPackagePolicy::adjust()` cho admin hoặc có `UPDATE_PROJECT`/`PURCHASE_PROJECT_PACKAGE` + view project): cập nhật `start_date`, `to_expired_at`, `duration_value/unit`, `amount`, `bonus_*`, `cycle_number`, `contract_months`, `auto_renew`, hoá đơn; ghi event **`PackageEventType::ADJUSTED`** kèm `adjusted_fields`, `before`/`after`; `ProjectPackageCycleSyncService` kiểm tra coherence (expiry > start, `auto_renew` bắt buộc `contract_months`, `cycle_number <= contract_months`), tự làm mới `duration_days`, sync scheduled cycles & project.
+
+### 19.4 `mpm_fe origin/main` — `00cc612` → `b756ca6` · PR #167 (`ee0a009`, gốc 28/12)
+
+- Tập trung hằng timezone/format vào `src/shared/constants/timezone.ts` (`API_DATE_TIMEZONE = 'Asia/Ho_Chi_Minh'`, `CENTRAL_TIMEZONE = API_DATE_TIMEZONE`, các format); `formatApiDate()` dùng `in: tz`, `parseApiDate()` dựng `TZDate` nửa đêm theo `API_DATE_TIMEZONE` (tránh lệch UTC); `DatePicker`/`DateTimePicker` thêm prop `timezone`, `disableRule past/future` so sánh chuỗi ngày trong tz; `DateTimeInput` chặn vòng lặp `onChange` do round-trip `TZDate` ↔ local Date; sửa visibility website field trong `EditTaskSheet`.
+
 ---
 [← 2026-12-27](./mpm_changelog_2026-12-27.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
