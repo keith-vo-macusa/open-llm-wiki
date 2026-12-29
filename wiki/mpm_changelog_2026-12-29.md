@@ -72,17 +72,35 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 - `ScheduleProjectSelection`: bỏ checkbox tuỳ biến trong `eligibleRecipientColumns`, dùng **`rowSelection`/`onSelectedRowsChange`** của data-table (giữ selection ngoài trang hiện tại khi đổi filter/trang), đổi nút `"Reset to suggested"` → `"Select suggested"` (`selectSuggestedProjects`, icon `SquareMousePointerIcon`); status dùng `ProjectStatusBadge`.
 - `PurchaseEvidenceNotes`: chuyển field `crm_url` lên đầu `FieldGroup` trước `InvoiceEvidenceField`; css/i18n nhỏ.
 
-## 11. Trạng thái nhánh tại thời điểm ghi
+## 13. Bổ sung 29/12 (fetch sau) — IRIS invoice picker & đồng bộ website WPM
+
+### 13.1 `mpm_fe origin/main` — `e83b09d` → `aaeb411` · PR #171 (`ecbca02`)
+
+- `getCurrentCycle()` trong `monthly-confirm/confirm-current-cycle.ts`: thay vòng lặp ngược tìm entry có `project_package_id` bất kỳ, giờ **`cycles.findLast(c => c.project_package_id === projectPackage.id)`** và guard `cycles?.length`/`projectPackageId == null` → lấy đúng chu kỳ của package hiện tại.
+
+### 13.2 `customer-macusa origin/develop` — `28117dee5` → `dac69f36a` · PR #1649/#1651/#1652/#1653
+
+- Thêm **IRIS invoice picker** (`IrisInvoicePickerService`, dùng `N8nHttpClient` tới `https://n8nvietnam.work/webhook` + `portal.macusaone.com/leads/{id}`):
+  - `GET /api/v{1,2}/projects/{project}/packages/iris-invoices?crm_url=` → danh sách invoice (`mpm-iris-lead-invoices`, timeout 25s); `POST .../iris-invoice-details` (`mpm-iris-invoice-detail`, timeout 60s); `GET /package/invoices/{invoice}` (web, pattern `{leadId}_{documentId}`) trả PDF qua `mpm-iris-lead-invoice-pdf`; lỗi kết nối/n8n → `PackageException`.
+  - `crm_url` được parse lead ID từ link portal; **khi purchase/renew có `crm_url` hợp lệ, `linkLead()` ghi vào bảng `lead_project`** qua `LeadProjectService::link()` (`firstOrCreate`), nối lead ↔ project vừa tạo ở #1647.
+  - `PurchaseProjectPackageRequest`/`RenewProjectPackageRequest` thêm rule `crm_url`; `SubscriptionRenewalService` truyền `crmUrl` xuống purchase/renew; kèm 522 dòng test `IrisInvoicePickerTest`.
+
+### 13.3 `wpm origin/main` — `3b4d1415` → `2230e3fc` · PR #634 (`782ba0d6`)
+
+- Thêm `php artisan websites:sync-missing {--ids=} {--all} {--limit=20} {--dry-run}` (`SyncMissingWebsiteDataCommand`): **tạo bản ghi CheckWise còn thiếu** và **push license key Mac Menu còn thiếu** cho `webs` do customer app ghi thẳng vào shared DB (nên không phát `WebCreated` trên WPM); mặc định chỉ xử lý web từ `2026-04-20`, dùng `--all`/`--ids` cho cũ hơn, `--limit` cho số license push.
+- `WebCreatedListener` tách logic sang `CheckWiseService::createForWeb()`; `MenuLicenseService`/`WebRepository`/`CheckWiseRepository` bổ sung query & helper.
+
+## 14. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `e83b09d` (29/12, #170) | `071794d` (29/12) | `develop` đã gồm #170, hơn #169 + refactor selection; `main` cần merge ngược |
-| `customer-macusa` | `3316f1de0` (29/12, #1650) | `28117dee5` (29/12, #1648) | **Lệch 2 chiều:** `main` hơn #1646/`#1650`, `develop` hơn #1640–#1643/#1647/#1648 |
+| `mpm_fe` | `aaeb411` (29/12, #171) | `071794d` (29/12) | `main` hơn #171, cần merge ngược `develop` |
+| `customer-macusa` | `3316f1de0` (29/12, #1650) | `dac69f36a` (29/12, #1653) | **Lệch 2 chiều:** `main` hơn #1646/#1650, `develop` hơn #1640–#1643/#1647/#1648/#1649/#1651–#1653 |
 | `mpm-db` | `ba3ebd0` (28/12, #154) | `72d2018` (29/12, #155) | `main` hơn #154 (`held_at`), `develop` hơn #155 (`lead_project`) → cần merge 2 chiều |
-| `wpm` | `3b4d1415` (29/12, #633) | `1debbcbf` (25/12, #626) | `main` hơn #628–#633 |
+| `wpm` | `2230e3fc` (29/12, #634) | `1debbcbf` (25/12, #626) | `main` hơn #628–#634 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 12. Việc tồn đọng
+## 15. Việc tồn đọng
 
 1. `mpm_fe` #168 đổi design token diện rộng → kiểm tra trực quan các màn hình chính (badge, status, InfoCard, LocationInfoSection, viewers) trước deploy; không tự commit file lạ.
 2. `customer-macusa` #1642 thêm `PATCH /api/v2/project-packages/{projectPackage}` → cần cập nhật `wiki/mpm_api_v2_reference.md` (đã ghi) và đối chiếu FE/permission; chạy migration `held_at` (`mpm-db` #154) trước deploy #1638/#1639.
@@ -91,6 +109,7 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 5. Legacy profile mirror (#1644/WPM #633) là giải pháp tạm: cần dọn `projects.*` profile thừa và `activity_log` có `properties.meta.legacy_profile_mirror = true` sau khi mọi reader/template chuyển hẳn sang `webs.*`.
 6. **Gap FE↔BE:** FE #169 gọi `POST /projects/{projectId}/customers` nhưng trên `customer-macusa develop` mới chỉ có `GET projects/{id}/customers` (route n8n external) và `POST customers` (n8n), **chưa có endpoint attach customers** → phải bổ sung backend hoặc FE sẽ 404/405. `mpm-db` #155 (`lead_project`) cần merge lên `main` và phối hợp BE #1647. **Migration `post_evidences` vẫn chưa có** dù Manual Post V2 (#1626/#1629) đã vào `customer-macusa develop`.
 7. **Breaking contract #1648:** route sửa lịch sử gói đổi `POST /project-package-events/{event}` → `PATCH /project-package-events` với `event_ids[]` bắt buộc cùng nhóm renew; mọi client gọi route cũ sẽ 404/405. FE #071794d dùng `all_ids` từ `getRecipients()` (#1650) → cần merge #1650 vào `develop` trước deploy.
+8. IRIS invoice picker (#1649–#1653) phụ thuộc n8n `n8nvietnam.work` và `portal.macusaone.com` → cấu hình/kiểm tra quyền truy cập, chạy `--dry-run` với `websites:sync-missing` trên WPM trước khi push license hàng loạt; merge `mpm-db` #155 (`lead_project`) lên `main` để `linkLead()` không lỗi bảng.
 
 ---
 [← 2026-12-28](./mpm_changelog_2026-12-28.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

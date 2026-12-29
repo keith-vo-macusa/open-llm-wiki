@@ -112,6 +112,8 @@ last_updated: 2026-12-25
 - Added V2 `PATCH /project-packages/{projectPackage}` adjust API with `PackageEventType::ADJUSTED`. (#1642) `[develop]`
 - Added `lead_project` pivot table, `LeadProject` model and `Project::leadProjects()`. (#1647, `mpm-db` #155) `[develop]`
 - Added `all_ids` to bulk-message recipient response. (#1650) `[main]`
+- Added IRIS invoice picker endpoints (`iris-invoices`, `iris-invoice-details`, evidence PDF) and lead linking on purchase/renew. (#1649, #1651–#1653) `[develop]`
+- Added `websites:sync-missing` WPM command to create missing CheckWise records and push license keys. (WPM #634) `[wpm main]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -225,6 +227,7 @@ last_updated: 2026-12-25
 - Fixed task completion being blocked when no website was selected. (#1624, WPM #630) `[customer-macusa develop / wpm main]`
 - Fixed `DONE` status wrongly applied to projects with a MAIN slot; fixed date-picker timezone loop. (#1638, FE #167) `[main]`
 - Fixed WPM super-admin check to read `TASK_CONFIG.isSuperAdmin`. (WPM #632) `[wpm main]`
+- Fixed current cycle lookup to match the active package ID. (FE #171) `[main]`
 - Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 

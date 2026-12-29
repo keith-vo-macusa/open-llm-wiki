@@ -39,7 +39,7 @@ last_updated: 2026-12-29
 | 2026-12-26 | BE #1614/#1616/#1618/#1620 giữ nhãn `projects.package` khi hết MAIN active / chỉ còn addon; gom sync khi adjust nhiều dịch vụ | [mpm_changelog_2026-12-26.md](./mpm_changelog_2026-12-26.md) |
 | 2026-12-27 | BE #1622 chặn thông báo auto-renew (`shouldNotifyProjectChange`), đổi tên event/listener `ProjectStatusChangedByPackage` | [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md) |
 | 2026-12-28 | FE #165/#166/#167; BE #1624–#1642, WPM #630/#631; DB #152/#154 — Manual Post V2, scheduled auto-renew, `held_at`, V2 adjust API | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
-| 2026-12-29 | FE #168–#170 + selection refactor; BE #1643–#1650 (cutoff, legacy mirror, `lead_project`, grouped event edit, `all_ids`); DB #155; WPM #632/#633 | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
+| 2026-12-29 | FE #168–#171; BE #1643–#1653 (legacy mirror, `lead_project`, grouped event edit, IRIS invoice picker, `all_ids`); DB #155; WPM #632–#634 | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
 
 ---
 
@@ -47,10 +47,10 @@ last_updated: 2026-12-29
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `e83b09d` (12-29, #170) | `071794d` (12-29) | `develop` đã gồm #170, hơn #169 + selection refactor; `main` cần merge ngược |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `3316f1de0` (12-29, #1650) | `28117dee5` (12-29, #1648) | **Lệch 2 chiều:** `main` hơn #1646/#1650, `develop` hơn #1640–#1643/#1647/#1648 |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `aaeb411` (12-29, #171) | `071794d` (12-29) | `main` hơn #171, cần merge ngược `develop` |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `3316f1de0` (12-29, #1650) | `dac69f36a` (12-29, #1653) | **Lệch 2 chiều:** `main` hơn #1646/#1650, `develop` hơn #1640–#1643/#1647–#1653 |
 | `mpm-db` | `d9759ff` (11-12, #113) | `ba3ebd0` (12-28, #154) | `72d2018` (12-29, #155) | **Lệch 2 chiều:** `main` hơn #154 (`held_at`), `develop` hơn #155 (`lead_project`); vẫn thiếu `post_evidences` |
-| `wpm` | — | `3b4d1415` (12-29, #633) | `1debbcbf` (12-25, #626) | `main` hơn #628–#633, cần merge ngược `develop` |
+| `wpm` | — | `2230e3fc` (12-29, #634) | `1debbcbf` (12-25, #626) | `main` hơn #628–#634, cần merge ngược `develop` |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---
@@ -88,6 +88,7 @@ last_updated: 2026-12-29
 29. **Đảo lại legacy profile mirror & screen key (BE #1644/#1646, WPM #633, 29/12):** automation profile lại ghi **cả `projects` lẫn `Web`** (hoàn tác #1608), đánh dấu `properties.meta.legacy_profile_mirror = true` trên activity log để dọn sau; `UpdateWebsiteRequest` trên `main` đổi screen key về `projects.info.edit` (hoàn tác #1602) nhưng `develop` vẫn `projects.info.website.edit` → **lệch 2 nhánh, cần chốt trước merge**.
 30. **`menu_web`, attach customers & `lead_project` (FE #169/#170, BE #1647, DB #155, 29/12):** `menu_web` trên `ListWebsiteResponse` là chuỗi thuần (#170); FE #169 tự gọi `POST /projects/{id}/customers` khi tạo customer trong form Activity **nhưng backend chưa có endpoint này**; thêm bảng pivot `lead_project` (`lead_id`, `project_id` cascade, unique cặp) + model `LeadProject` + `Project::leadProjects()` (mới trên `develop`).
 31. **Grouped event edit & bulk-message `all_ids` (BE #1648 `develop`, #1650 `main`, FE `071794d`, 29/12):** route sửa lịch sử gói đổi `POST /project-package-events/{event}` → **`PATCH /project-package-events`** (`event_ids[]` cùng nhóm renew, `auto_renew`/`contract_months` sửa được, `PackageHistoryEditor::applyMany()`); `getRecipients()` trả thêm `all_ids`, `ProjectSettingsBulkService` loại project thiếu `telegram_group_id`; FE dùng `rowSelection` + nút "Select suggested". Cần đồng bộ #1650 sang `develop` và cập nhật client gọi route cũ.
+32. **IRIS invoice picker & đồng bộ website (BE #1649/#1651/#1652/#1653 `develop`, WPM #634 `main`, FE #171 `main`, 29/12):** thêm API lấy danh sách/chi tiết/PDF hoá đơn IRIS qua n8n theo `crm_url` và **tự link `lead_project` khi purchase/renew có `crm_url`** (cần migration #155 trên `main`); WPM thêm `websites:sync-missing` tạo CheckWise & push licensekey cho web do customer app ghi trực tiếp; FE #171 sửa `getCurrentCycle()` khớp `projectPackage.id`.
 
 ---
 
