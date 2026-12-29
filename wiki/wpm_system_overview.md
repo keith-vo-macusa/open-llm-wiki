@@ -9,7 +9,7 @@ last_updated: 2026-12-29
 
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
 
-> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `51659fb6`, 28/12 PR #631).
+> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `3b4d1415`, 29/12 PR #633).
 > **Trạng thái repo:** branch `main` HEAD `4699b6a2` (#623); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
 > **Đọc kèm:** [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md), [MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -275,6 +275,7 @@ Modules/
 - **Bỏ yêu cầu `web_id` khi complete (PR #630, 28/12, `main`):** đồng bộ BE #1624, `resolveWebIdForCompletion()` không còn ném `TaskException` khi chưa chọn website.
 - **MacMenu export chịu UTF-8 BOM (PR #631, 28/12, `main`):** `MacMenuWordPressClient::exportJson()` strip BOM ở đầu response WordPress trước `json_decode()`; `customer-macusa` #1625 sau đó tổng quát hoá bằng `JsonBomResponseMiddleware` toàn cục.
 - **Super admin check trong task edit (PR #632, 29/12, `main`):** `edit/index.js` đọc `window.TASK_CONFIG?.isSuperAdmin === true` thay vì gọi `window.isSuperAdmin()`; blade `board-panel` và `tasks/edit` truyền `isSuperAdmin` từ `auth()->user()?->isSuperAdmin()`.
+- **Khôi phục legacy profile mirror (PR #633, 29/12, `main`):** đồng bộ BE #1644 — `UpdateProjectFieldActionExecutor` ghi lại cả `projects` (gắn `project.activity_meta = ['legacy_profile_mirror' => true]` → `Project::tapActivity()` đưa vào `properties.meta`) lẫn `Web` linked; có TODO dọn bản ghi mirror sau khi reader chuyển hẳn sang `webs.*`.
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 

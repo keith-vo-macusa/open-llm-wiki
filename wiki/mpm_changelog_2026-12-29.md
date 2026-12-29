@@ -9,7 +9,7 @@ last_updated: 2026-12-29
 
 # Nhật ký thay đổi MPM — 2026-12-29
 
-> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Trang ghi commit ngày 29/12: FE #168 (design system), BE #1643 (cutoff thông báo gói cũ), WPM #632 (super admin check); các commit 28/12 phát hiện cùng đợt fetch ghi ở [2026-12-28](./mpm_changelog_2026-12-28.md) mục 19. Nhận định dựa trên `git diff` thực tế.
+> **Ký hiệu:** `main` = đã lên `origin/main`; `develop` = chỉ trên `origin/develop`. Trang ghi commit ngày 29/12: FE #168 (design system), BE #1643/#1644/#1645/#1646, WPM #632/#633; các commit 28/12 phát hiện cùng đợt fetch ghi ở [2026-12-28](./mpm_changelog_2026-12-28.md) mục 19. Nhận định dựa trên `git diff` thực tế.
 
 ---
 
@@ -30,22 +30,35 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 
 - `Modules/Task/resources/js/edit/index.js`: đổi kiểm tra super admin từ `typeof window.isSuperAdmin === 'function' && window.isSuperAdmin()` sang **`window.TASK_CONFIG?.isSuperAdmin === true`**; bổ sung `isSuperAdmin: auth()->user()?->isSuperAdmin()` vào `TASK_CONFIG` trong `board-panel.blade.php` và `tasks/edit.blade.php`. Chưa merge vào `develop`.
 
-## 4. Trạng thái nhánh tại thời điểm ghi
+## 4. Bổ sung 29/12 (fetch sau) — khôi phục legacy profile mirror & đổi lại screen key
+
+### 4.1 `customer-macusa origin/main` — `ce58fafc8` → `8ffc1a88d`; `origin/develop` — `9643dcd8a` → `e52c73d2c`
+
+- **#1646 (`99aaa31e7`, `main`)** — `UpdateWebsiteRequest::getScreenKey()` đổi **`projects.info.website.edit` → `projects.info.edit`** (đảo lại #1602 trên `main`; `develop` vẫn dùng `projects.info.website.edit` → **hai nhánh lệch screen key**, cần chốt trước merge).
+- **#1644 (`b2ff95028`, `f34870014`; vào cả `main` và `develop` qua #1645)** — **Khôi phục legacy profile mirror**, đảo lại #1608: khi automation cập nhật field thuộc `WebsiteLifecycle::PROFILE_COLUMNS` và task có `web_id`, ghi **cả `projects` lẫn `Web` linked** (thay vì chỉ `Web`); lần ghi vào `Project` được gắn `properties.meta.legacy_profile_mirror = true` qua `ActivityLogContext::META` (`ActivityPropertiesBuilder`) để dọn dữ liệu cũ sau này; `ActionResult` không còn trả `web_id`.
+- Thêm `TODO(LEGACY-PROFILE-MIRROR)` trong `WebsiteLifecycle` & executor: khi reader/template không còn đọc `projects.*` thì bỏ bản ghi mirror, xoá giá trị profile thừa trên `projects` và các row `activity_log` có `properties.meta.legacy_profile_mirror = true`; activity log cũ dùng reason `"Update automation from task {id}"` với changed columns giới hạn trong `PROFILE_COLUMNS`.
+
+### 4.2 `wpm origin/main` — `1a4687b6` · PR #633 (`3885e70a`)
+
+- Đồng bộ legacy mirror với BE #1644: `UpdateProjectFieldActionExecutor` ghi lại vào `projects` (gắn `project.activity_meta = ['legacy_profile_mirror' => true]`) **và** `WebsiteLifecycleService::syncProfileField()`; `Project::tapActivity()` đưa `meta` vào `properties` của activity log; `WebsiteLifecycle` thêm TODO dọn dẹp. Chưa merge vào `develop`.
+
+## 5. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `b756ca6` (29/12, #167) | `d412134` (29/12, #168) | `develop` đã merge `main` (#163–#167) + #168 |
-| `customer-macusa` | `ce58fafc8` (28/12) | `9643dcd8a` (29/12, #1643) | `develop` đã chứa `main` + #1640–#1643; `main` cần merge ngược #1640–#1643 |
+| `customer-macusa` | `8ffc1a88d` (29/12, #1646) | `e52c73d2c` (29/12, #1645) | **Lệch 2 chiều:** `main` hơn #1646 (`projects.info.edit`), `develop` hơn #1640–#1643 |
 | `mpm-db` | `ba3ebd0` (28/12, #154) | `8b48b6c` (28/12, #153) | `main` hơn #154 (+ `held_at`), cần merge vào `develop` |
-| `wpm` | `1a4687b6` (29/12, #632) | `1debbcbf` (25/12, #626) | `main` hơn #628/#629/#630/#631/#632 |
+| `wpm` | `3b4d1415` (29/12, #633) | `1debbcbf` (25/12, #626) | `main` hơn #628–#633 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 5. Việc tồn đọng
+## 6. Việc tồn đọng
 
 1. `mpm_fe` #168 đổi design token diện rộng → kiểm tra trực quan các màn hình chính (badge, status, InfoCard, LocationInfoSection, viewers) trước deploy; không tự commit file lạ.
 2. `customer-macusa` #1642 thêm `PATCH /api/v2/project-packages/{projectPackage}` → cần cập nhật `wiki/mpm_api_v2_reference.md` (đã ghi) và đối chiếu FE/permission; chạy migration `held_at` (`mpm-db` #154) trước deploy #1638/#1639.
 3. Với #1643, xác nhận không còn thông báo Telegram cho event renew/purchase cũ trước `2026-12-25`.
-4. Merge ngược `main` → `develop` cho `mpm-db` #154 và `wpm` #628–#632; đối chiếu `customer-macusa` `main`/`develop` (#1638/#1639 vs #1640–#1643).
+4. Merge ngược `main` → `develop` cho `mpm-db` #154 và `wpm` #628–#633; đối chiếu `customer-macusa` `main`/`develop` (#1638/#1639/#1646 vs #1640–#1643) và **chốt screen key `projects.info.edit` vs `projects.info.website.edit`** trước deploy.
+5. Legacy profile mirror (#1644/WPM #633) là giải pháp tạm: cần dọn `projects.*` profile thừa và `activity_log` có `properties.meta.legacy_profile_mirror = true` sau khi mọi reader/template chuyển hẳn sang `webs.*`.
 
 ---
 [← 2026-12-28](./mpm_changelog_2026-12-28.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

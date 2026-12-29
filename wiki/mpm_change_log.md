@@ -48,7 +48,7 @@ last_updated: 2026-12-25
 - **Website design API & column:** Added `PATCH /api/v2/websites/{id}` and nullable JSON `webs.web_page_content` plus `ActivityLogTrait` history. (#1586, #1591, `mpm-db` #149) `[develop]` — *Migration:* run migration, then `website:backfill-web-page-content` from `projects.web_page_content`.
 - **Role naming canonicalised:** Normalized role names to `UPPER_SNAKE_CASE` with canonical uniqueness and protected seeded `SUPER_ADMIN`. (#1592) `[develop]` — *Migration:* check existing spaced seed names before creating roles.
 - **OneDrive Activity media path:** Superseded #1598 (`Call/Record`/`Call/Transcript`); uploads now wait in `Call/Pending/{media_id}` and move to `Call/{activity_name}` after save via `ActivityMediaFolderService`. (#1603, #1604) `[develop]` — *Migration:* backfill existing OneDrive files and seed `activity_folder_name` before enabling `onedrive` disk.
-- **Website field permissions split:** `PATCH /api/v2/websites/{id}` now uses `projects.info.website.edit`; five web design fields removed from `UpdateProjectRequest` V2/legacy. (#1602) `[develop]` — *Migration:* run `FieldPermissionSeeder` and move clients to the website endpoint.
+- **Website field permissions split (reverted on main):** `PATCH /api/v2/websites/{id}` used `projects.info.website.edit` (#1602), now back to `projects.info.edit` on `main` (#1646) while `develop` keeps the split screen — *Migration:* align the screen key across branches before deploy.
 - **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
@@ -165,7 +165,7 @@ last_updated: 2026-12-25
 - Changed package Telegram notices to skip old `CREATED`/`RENEWED` events before 2026-12-25. (#1643) `[develop]`
 - Standardized FE timezone/date-fns handling and refreshed the design-system tokens. (FE #167, #168) `[main/develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
-- Changed automation project-field updates to write only to linked `Web` for profile columns. (#1608) `[develop]`
+- Changed automation project-field updates to mirror profile columns to both `Project` and linked `Web`, tagging `properties.meta.legacy_profile_mirror`. (#1608 → #1644, WPM #633) `[main/develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
 - Changed OneDrive activity media folders/files to use numbered names on duplicates. (#1610) `[develop]`
 - Changed activity media organizing to run asynchronously in `OrganizeActivityFilesJob`. (#1611) `[develop]`
