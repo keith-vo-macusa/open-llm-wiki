@@ -285,6 +285,8 @@ cancelled   → (terminal)
 | `default_title`, `default_deadline_days`, `default_assignees`, `default_assigning_group_id`, `hidden_fields`, `auto_complete_parent` | Rule mặc định |
 | `show_website` | `boolean default(false)`, sau `hide_attachment`; **hiện field website trên form task** — thay `hide_website` bằng đảo giá trị `NOT hide_website` (`mpm-db` #150, BE #1595, `develop`) |
 
+Bảng pivot `lead_project` (`mpm-db` #155, BE #1647, `develop`): `lead_id` (bigint, không FK), `project_id` (FK `projects` cascade), `timestamps`, unique `(lead_id, project_id)`; model `App\Models\LeadProject`, `Project::leadProjects()`.
+
 Task type của Daily Post không phải cột `task_types`; cấu hình qua `config/task.php` (env `TASK_DAILY_POST_TASK_TYPE_ID`, mặc định 80).
 
 Kiểu extra field: `text`, `number`, `date`, `select`, `select_multiple`, `checkbox`, `radio`, `textarea`, `social`, `canva_request`. Mỗi field có `input_output`, `required`, `required_for_done`, `show_when`, `default`, `width` (`integer >= 0` từ BE #1587, API V1/V2).

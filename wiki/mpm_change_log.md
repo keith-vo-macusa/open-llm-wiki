@@ -109,6 +109,7 @@ last_updated: 2026-12-25
 - Added Manual Post V2 API, `PostType::Manual`, and `post_evidences` model/resources. (#1626) `[develop]`
 - Added `package:backfill-auto-renew-cycles` command and `ProjectSubscription::scheduledPackages()`. (#1628) `[main/develop]`
 - Added V2 `PATCH /project-packages/{projectPackage}` adjust API with `PackageEventType::ADJUSTED`. (#1642) `[develop]`
+- Added `lead_project` pivot table, `LeadProject` model and `Project::leadProjects()`. (#1647, `mpm-db` #155) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -164,6 +165,7 @@ last_updated: 2026-12-25
 - Changed `Project::scopeDoing()` to include `PENDING_PAYMENT` and service scopes to resolve from subscriptions. (#1640, #1641) `[develop]`
 - Changed package Telegram notices to skip old `CREATED`/`RENEWED` events before 2026-12-25. (#1643) `[develop]`
 - Standardized FE timezone/date-fns handling and refreshed the design-system tokens. (FE #167, #168) `[main/develop]`
+- Changed `menu_web` to a plain string and auto-attach newly created Activity customers to the project. (FE #169, #170) `[develop/main]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to mirror profile columns to both `Project` and linked `Web`, tagging `properties.meta.legacy_profile_mirror`. (#1608 → #1644, WPM #633) `[main/develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
