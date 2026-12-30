@@ -54,7 +54,8 @@ last_updated: 2026-12-25
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
 - **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url`/`sequence` columns), `post_social.posted_link`, and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630, #1656, `mpm-db` #156) `[develop]` — *Migration:* run `mpm-db` #156 before deploying; evidence URLs require OneDrive organization-view links.
 - **Grouped package event edit route:** `POST /project-package-events/{event}` replaced by `PATCH /project-package-events` with `event_ids[]` from one renewal group. (#1648) `[develop]` — *Migration:* update clients calling the single-event route.
-- **IRIS invoice evidence route moved to API v2:** `GET /package/invoices/{invoice}` → `GET /api/v2/packages/invoices/{invoice}` (inline) + `.../download` (attachment), streamed from upstream under `auth:api`. (#1661, #1663) `[develop]` — *Migration:* update PDF callers to send Bearer auth.
+- **IRIS invoice evidence route moved to API v2:** `GET /package/invoices/{invoice}` → `GET /api/v2/packages/invoices/{invoice}` (inline) + `.../download` (attachment), streamed from upstream under `auth:api`. (#1661, #1663) `[main/develop]` — *Migration:* update PDF callers to send Bearer auth.
+- **Mac Menu granular permissions:** Added `projects.mac-menu.pull` and `projects.mac-menu.export`; `projects.mac-menu.sync` is now push-only. (#1659, FE #175, WPM #642) `[main]` — *Migration:* run `PermissionSeeder` and review roles.
 - **Scheduled auto-renew cycles & overview contract:** Partial unique index allows many `PENDING_ACTIVATION` rows/slot; contracts pre-create future cycles; overview drops `remaining_days`/`remaining_months`/`progress_percent` and sets `expired_at` to contract end; history hides `auto_renew_cycle` events. (#1628, #1632, #1633, #1635, #1637, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, backfill cycles, and remove FE consumers of progress fields.
 - **Package hold timestamp & bonus rule:** Added `project_packages.held_at` with backfill; aut-renew monthly forbids bonus duration/quantity; `DONE` only for addon-only projects with no MAIN slot. (#1638, #1639, `mpm-db` #154) `[main/develop]` — *Migration:* run `held_at` migration before deploying backend.
 - **Website draft lifecycle:** Added `create_website_draft` action, `dp_show_web`/`dp_reason` website fields, and WPM `WebsiteState`/`WebsiteLifecycleService` requiring `web_id` on completion. (#159, #1608, WPM #626) `[develop]` — *Migration:* reseed `projects.info.website.edit` and align FE/BE/WPM payloads.
@@ -116,7 +117,8 @@ last_updated: 2026-12-25
 - Added IRIS invoice picker endpoints (`iris-invoices`, `iris-invoice-details`, evidence PDF) and lead linking on purchase/renew. (#1649, #1651–#1653) `[develop]`
 - Added `websites:sync-missing` WPM command to create missing CheckWise records and push license keys. (WPM #634) `[wpm main]`
 - Added `webs.duplicate_from_web_id` tracking and auto-created CheckWise on `Web::created`. (`mpm-db` #157/#159, BE #1658, WPM #640) `[main/develop]`
-- Added FE IRIS invoice picker UI and relative frontend invoice-path support. (FE #172, BE #1665) `[develop]`
+- Added FE IRIS invoice picker UI, public PDF viewer page, and `/packages/invoices/...` link support. (FE #172, #173, BE #1665) `[main/develop]`
+- Added `lead_project.id` and `document_id` migrations and IRIS document linking on invoice confirm/update. (`mpm-db` #160, BE #1667, #1669) `[main/develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed

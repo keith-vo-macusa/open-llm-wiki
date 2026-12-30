@@ -71,17 +71,42 @@ last_updated: 2026-12-30
 
 - **Chuẩn hoá tên folder dự án & viết lại URL còn trỏ tên cũ**: `ProjectFolderService::create()` dùng `ProjectFolderNameSanitizer::sanitize($project->full_name)`; `ProjectMarketingPathUrl::extractMismatchedFolderName()`/`rewriteFolderName()`; thêm `PoolImageUrlRewriteService` + `RewritePoolImageUrlsJob` và refactor `PostImageUrlRewriteService`, `ProjectLogoUrlRewriteService`, `RewritePostImageUrlsCommand`, `RewriteProjectLogoUrlCommand`, `RenameProjectFolderJob`, `OneDrivePoolDeltaSyncService` dùng chung logic sanitize/rewrite (kể cả link Canva).
 
-## 13. Trạng thái nhánh tại thời điểm ghi
+## 15. Bổ sung 30/12 (fetch sau) — phát hành `develop` → `main` 4 repo + permission Mac Menu
+
+### 15.1 Milestone: `develop ⊆ origin/main` trên cả 4 repo
+
+`mpm_fe` #174 (`54f0cdd`), `customer-macusa` #1668 (`65ec04e31`), `mpm-db` #158 (`a80aa2e`), `wpm` #639 (`65b20660`) đã đưa toàn bộ `develop` lên `main` (bao gồm `mpm-db` #155/#156/#157, Manual Post V2, IRIS picker, WPM observers). Các hotfix mới nhất nằm **trên `main`, chưa merge ngược vào `develop`**.
+
+### 15.2 `mpm-db` — `a80aa2e` (`main`) / `4c845f6` (`develop`) · PR #160 (`4c3fc22`)
+
+- Migration `2026_12_30_000000_add_id_and_document_id_to_lead_project_table.php`: thêm **`lead_project.id`** (PK `id()->first()`) và **`document_id` (`string nullable`)** để lưu document hoá đơn IRIS đã gắn với lead/project.
+
+### 15.3 `customer-macusa`
+
+- **#1666 (`345a172b7`)**: `InvoiceLink::RELATIVE_PATH_PATTERN` đổi `/projects/invoices/...` → **`/packages/invoices/...`** (khớp route V2 #1661/#1663).
+- **#1667 (`ea78bd20f`) + #1669 (`d577e1bb5`)**: `LeadProjectService::link($leadId, $projectId, $documentId)` lưu/cập nhật `document_id`; `IrisInvoicePickerService::parseInvoiceReference()` trích `(lead_id, document_id)` từ `/packages/invoices/{leadId}_{documentId}`; `linkLead()` truyền `invoiceUrl`, và **`confirmInvoice()` / `updateEvents()`** gọi `linkInvoiceDocument()` khi `invoice_url` thay đổi.
+- **#1659 (`5b9585ee0`, `main`)**: thêm permission **`projects.mac-menu.pull`** và **`projects.mac-menu.export`** (`PermissionSeeder`), bỏ điều kiện `update()` khỏi policy: `syncMacMenuToWeb` chỉ cần `SYNC_MAC_MENU` (giữ key `sync` = push only), `syncMacMenuFromWeb` cần `PULL_MAC_MENU`, `exportMacMenuCsv` cần `EXPORT_MAC_MENU`, `listMacMenuWebs` = push OR pull; **cần reseed permission**.
+
+### 15.4 `mpm_fe`
+
+- **#173 (`5f80ffd`, `develop` → `main`)**: thêm trang public `/packages/invoices/[id]` (`usePackageInvoicePdf`, nhúng `<iframe>`), `confirmInvoiceDefaultValues(crmUrl = '')` nhận `crm_url` ban đầu, cập nhật schema confirm/renew.
+- **#175 (`6652418`, `main`)**: thêm `PULL_MAC_MENU`/`EXPORT_MAC_MENU` vào `PROJECT_PERMIS`, bọc 4 nút Push/Pull/Edit/Process của `MacMenuTab` bằng `PermissionGuard` tương ứng + export CSV guard `SYNC_MAC_MENU`/`UPDATE_MAC_MENU` từ #166.
+
+### 15.5 `wpm` — `f3053c5b` · PR #642 (`631fd752`, `main`)
+
+- Đồng bộ #1659: thêm `PULL_MAC_MENU`/`EXPORT_MAC_MENU`, policy bỏ `update()` và dùng permission riêng cho push/pull/export, cập nhật UI Mac Menu; kèm `ProjectPolicyMacMenuTest`.
+
+## 16. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `aaeb411` (29/12, #171) | `2a7bacd` (30/12, #172) | `main` hơn #171, `develop` hơn #171/#172 → cần merge 2 chiều |
-| `customer-macusa` | `c33615baa` (30/12, #1664) | `5b2d5eb97` (30/12, #1665) | `develop` hơn #1654/#1656/#1661/#1663/#1665; `main` hơn #1662/#1664 → cần merge 2 chiều |
-| `mpm-db` | `a35c5d3` (30/12, #159) | `02c9768` (30/12, #157) | Cả 2 có `duplicate_from_web_id`; **#156 (`post_evidences`, `posted_link`) chỉ trên `develop`** |
-| `wpm` | `65b20660` (30/12, #639) | `edd695d6` (30/12, #641) | `main` đã merge #635–#640; `develop` hơn #641 |
+| `mpm_fe` | `54f0cdd` (30/12, #175) | `5f80ffd` (30/12, #173) | **`develop ⊆ main`**; #175 (permission Mac Menu) chưa merge ngược `develop` |
+| `customer-macusa` | `65ec04e31` (30/12, #1659) | `0bc03fa86` (30/12, #1669) | **`develop ⊆ main`**; #1659 chưa merge ngược `develop` |
+| `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; #160 (`lead_project.id`, `document_id`) đã lên cả 2 |
+| `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | **`develop ⊆ main`**; #642 chưa merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 14. Việc tồn đọng
+## 17. Việc tồn đọng
 
 1. **Deploy `mpm-db` #156 trước** khi chạy Manual Post V2 (#1626/#1629/#1630/#1656) và auto-post lưu `posted_link`; sau đó chạy migration `duplicate_from_web_id` (#159) trước khi WPM #640 duplicate web.
 2. `customer-macusa` #1658 tự tạo CheckWise khi tạo `Web` → tránh tạo trùng với `websites:sync-missing` của WPM #634 (đã có guard `checkWise()->exists()` trên WPM); kiểm tra `project.assignee_id` tồn tại.
@@ -91,6 +116,8 @@ last_updated: 2026-12-30
 6. #1662 bỏ kiểm tra `web_live_url` khi complete `WEBSITE_LIVE_WEBSITE` → rà soát lại luồng FE/WPM trước khi merge `develop`/`main` của `customer-macusa` để tránh lệch rule giữa 2 nhánh.
 7. FE `iris-invoice-picker-api.md` (#172) còn ghi route PDF web cũ → cập nhật tài liệu theo BE #1661/#1663 (`/api/v2/packages/invoices/{invoice}` + `/download`), đồng thời đối chiếu #1665 chấp nhận `/projects/invoices/{id}` với FE view page.
 8. #1664 thay đổi tên folder sanitized → chạy job rewrite URL (`RewritePoolImageUrlsJob`, `RewritePostImageUrlsCommand`, `RewriteProjectLogoUrlCommand`) với `--dry-run` trước khi viết lại OneDrive/Canva hàng loạt.
+9. **Permission Mac Menu (#1659 FE/WPM/BE + #175 FE):** bắt buộc chạy `PermissionSeeder` để cấp `projects.mac-menu.pull` và `projects.mac-menu.export`; kiểm tra lại role đang dùng `projects.mac-menu.sync` (giờ là push-only) trước deploy.
+10. Merge ngược 3 hotfix `main` → `develop`: `mpm_fe` #175, `customer-macusa` #1659, `wpm` #642.
 
 ---
 [← 2026-12-29](./mpm_changelog_2026-12-29.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
