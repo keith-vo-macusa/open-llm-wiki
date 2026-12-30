@@ -116,6 +116,7 @@ last_updated: 2026-12-25
 - Added IRIS invoice picker endpoints (`iris-invoices`, `iris-invoice-details`, evidence PDF) and lead linking on purchase/renew. (#1649, #1651–#1653) `[develop]`
 - Added `websites:sync-missing` WPM command to create missing CheckWise records and push license keys. (WPM #634) `[wpm main]`
 - Added `webs.duplicate_from_web_id` tracking and auto-created CheckWise on `Web::created`. (`mpm-db` #157/#159, BE #1658, WPM #640) `[main/develop]`
+- Added FE IRIS invoice picker UI and relative frontend invoice-path support. (FE #172, BE #1665) `[develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -176,6 +177,7 @@ last_updated: 2026-12-25
 - Changed invoice lookup to accept any valid `http(s)` URL and grouped auto-post schedule by account manager. (#1654, #1655) `[main/develop]`
 - Changed WPM model events to observers and duplicated webs to copy profile fields and `duplicate_from_web_id`. (WPM #635–#640) `[wpm develop]`
 - Changed `WebsiteLifecycleService` to skip `web_live_url` matching on Live Website completion, aligned with WPM. (#1662) `[main]`
+- Changed project folder name sanitization and rewrote stale OneDrive/Canva image URLs. (#1664) `[main]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to mirror profile columns to both `Project` and linked `Web`, tagging `properties.meta.legacy_profile_mirror`. (#1608 → #1644, WPM #633) `[main/develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`

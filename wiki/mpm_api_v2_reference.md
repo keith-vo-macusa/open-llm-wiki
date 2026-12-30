@@ -443,6 +443,8 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | POST | `/projects/{project}/packages/iris-invoice-details` | Chi tiết hoá đơn IRIS theo `crm_url` + `document_ids[]` (#1651/#1653) |
 | GET | `/packages/invoices/{leadId}_{documentId}` | PDF hoá đơn IRIS **inline**, stream từ upstream (chuyển từ route web, `auth:api`, #1661/#1663) |
 | GET | `/packages/invoices/{leadId}_{documentId}/download` | Tải PDF hoá đơn IRIS (`Content-Disposition: attachment`, #1663) |
+
+> **Invoice link (#1654/#1665):** `invoice_link` chấp nhận URL `http(s)` hợp lệ hoặc path tương đối `/projects/invoices/{id}` (`Support\InvoiceLink`, `Rules\ValidInvoiceLink`); FE #172 dùng `/packages/invoices/{leadId}_{docId}` để tải PDF qua `auth:api`.
 | GET | `/projects/{project}/packages/purchase-status` | Trạng thái mua |
 | GET | `/projects/{project}/packages/resolve-label` | Resolve label |
 | POST | `/projects/{project}/packages/purchase` | Mua |
