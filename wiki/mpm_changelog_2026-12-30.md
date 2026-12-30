@@ -39,22 +39,28 @@ last_updated: 2026-12-30
 - **#640 (`36e13a9c`, `d0ac3edf`)**: khi duplicate web, **copy profile fields + đồng bộ state `live`** và lưu **`duplicate_from_web_id`** (theo migration `mpm-db` #157/#159).
 - `origin/develop` cũng đã merge `origin/main` (#628–#634).
 
-## 4. Trạng thái nhánh tại thời điểm ghi
+## 6. Bổ sung 30/12 (fetch sau) — chuyển invoice evidence sang API V2 & CheckWise on update
+
+- **`customer-macusa origin/develop` `f4f6aeeec` → `4665cdbf4` · PR #1661 (`88bc13c87`)**: dời route `GET /package/invoices/{invoice}` (`IrisInvoiceEvidenceController::show`, `{leadId}_{documentId}`) từ `Modules/Package/routes/web.php` sang **`Modules/Package/routes/V2/package.php`** trong group `auth:api`: **`GET /api/v2/packages/invoices/{invoice}`** (tên route `packages.invoices.evidence` giữ nguyên). FE gọi PDF hoá đơn IRIS phải đổi sang API V2 kèm Bearer token.
+- **`wpm origin/develop` `99500dd7` → `edd695d6` · PR #641 (`80ffb25f`)**: `WebObserver::updated()` cũng gọi `createCheckWise($web)` → **tự tạo bản ghi CheckWise bị thiếu khi cập nhật web cũ** (có guard `checkWise()->exists()` trước khi lấy project/assignee); `wpm origin/main` `2230e3fc` → `65b20660` (#639 merge `develop`, gồm #635–#641).
+
+## 7. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `aaeb411` (29/12, #171) | `04d82bf` (29/12) | `main` hơn #171, `develop` hơn #171/styling → cần merge 2 chiều |
-| `customer-macusa` | `b97dbd1cb` (30/12, #1660) | `f4f6aeeec` (30/12, #1656) | `develop` đã merge `main` + #1654/#1656; `main` cần merge ngược #1640–#1654/#1656 |
-| `mpm-db` | `a35c5d3` (30/12, #159) | `02c9768` (30/12, #157) | Cả 2 đã có `duplicate_from_web_id`; **#156 (`post_evidences`, `posted_link`) chỉ trên `develop`** |
-| `wpm` | `2230e3fc` (29/12, #634) | `99500dd7` (30/12, #640) | `develop` đã merge `main` (#628–#634) + #635–#640; `main` cần merge ngược |
+| `customer-macusa` | `b97dbd1cb` (30/12, #1660) | `4665cdbf4` (30/12, #1661) | `develop` hơn #1654/#1656/#1661; `main` cần merge ngược |
+| `mpm-db` | `a35c5d3` (30/12, #159) | `02c9768` (30/12, #157) | Cả 2 có `duplicate_from_web_id`; **#156 (`post_evidences`, `posted_link`) chỉ trên `develop`** |
+| `wpm` | `65b20660` (30/12, #639) | `edd695d6` (30/12, #641) | `main` đã merge #635–#640; `develop` hơn #641 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 5. Việc tồn đọng
+## 8. Việc tồn đọng
 
 1. **Deploy `mpm-db` #156 trước** khi chạy Manual Post V2 (#1626/#1629/#1630/#1656) và auto-post lưu `posted_link`; sau đó chạy migration `duplicate_from_web_id` (#159) trước khi WPM #640 duplicate web.
 2. `customer-macusa` #1658 tự tạo CheckWise khi tạo `Web` → tránh tạo trùng với `websites:sync-missing` của WPM #634 (đã có guard `checkWise()->exists()` trên WPM); kiểm tra `project.assignee_id` tồn tại.
 3. Nới invoice link (#1654) → bỏ whitelist host, rà soát SSRF khi `fetchHtml()` gọi URL tuỳ ý; cân nhắc giới hạn host/network nếu môi trường production không tin link người dùng.
 4. Merge ngược `main` → `develop` cho `mpm_fe` (#171) và các hotfix còn lại; chốt screen key `projects.info.edit` vs `projects.info.website.edit` giữa `main`/`develop` của `customer-macusa` (#1646).
+5. **Breaking route #1661:** FE/frontend Blade đang tải PDF qua `/package/invoices/{invoice}` (web) phải chuyển sang `GET /api/v2/packages/invoices/{invoice}` với `auth:api`; upstream route web đã bị xoá.
 
 ---
 [← 2026-12-29](./mpm_changelog_2026-12-29.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
