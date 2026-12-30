@@ -44,23 +44,36 @@ last_updated: 2026-12-30
 - **`customer-macusa origin/develop` `f4f6aeeec` → `4665cdbf4` · PR #1661 (`88bc13c87`)**: dời route `GET /package/invoices/{invoice}` (`IrisInvoiceEvidenceController::show`, `{leadId}_{documentId}`) từ `Modules/Package/routes/web.php` sang **`Modules/Package/routes/V2/package.php`** trong group `auth:api`: **`GET /api/v2/packages/invoices/{invoice}`** (tên route `packages.invoices.evidence` giữ nguyên). FE gọi PDF hoá đơn IRIS phải đổi sang API V2 kèm Bearer token.
 - **`wpm origin/develop` `99500dd7` → `edd695d6` · PR #641 (`80ffb25f`)**: `WebObserver::updated()` cũng gọi `createCheckWise($web)` → **tự tạo bản ghi CheckWise bị thiếu khi cập nhật web cũ** (có guard `checkWise()->exists()` trước khi lấy project/assignee); `wpm origin/main` `2230e3fc` → `65b20660` (#639 merge `develop`, gồm #635–#641).
 
-## 7. Trạng thái nhánh tại thời điểm ghi
+## 9. Bổ sung 30/12 (fetch sau) — đồng bộ lifecycle với WPM & stream PDF IRIS
+
+### 9.1 `customer-macusa origin/main` — `b97dbd1cb` → `358d7653c` · PR #1662 (`73c273230`)
+
+- **Đồng bộ `WebsiteObserver` với `WebObserver` của WPM:** `saving` đặt `state = WebsiteState::LIVE` khi `is_web_live`; `created` **và `updated`** đều gọi `createCheckWise($website)` (guard `checkWise()->exists()`, transaction, gắn `CheckWiseUser` theo `project.assignee_id`); `Web::checkWise(): HasOne`; kèm `WebsiteObserverTest` + `WebFactory`.
+- **`WebsiteLifecycleService` bỏ `resolveWebIdForLiveTask()`**: task `WEBSITE_LIVE_WEBSITE` khi complete giờ **chỉ trả `$currentWebId`**, không còn so khớp `web_live_url` với URL website và không còn ném lỗi bắt duplicate/tạo website trong WPM trước khi complete (khớp chiều gỡ rule của #1624).
+
+### 9.2 `customer-macusa origin/develop` — `4665cdbf4` → `1404decc2` · PR #1663 (`08b79b6c2`, `27c3e1b4a`)
+
+- **Stream PDF hoá đơn IRIS từ upstream** thay vì đọc toàn bộ body: `N8nHttpClient::getStream()` (`withOptions(['stream' => true])`), `IrisInvoicePickerService::pdf()` trả `?StreamInterface`.
+- Thay `IrisInvoiceEvidenceController` bằng **`IrisInvoiceEvidenceApiController`** (trong group `auth:api` V2): `show()` → `inline`, thêm **`download()` → `attachment`** tại **`GET /api/v2/packages/invoices/{invoice}/download`**; cả hai trả `StreamedResponse` chunk 8192 byte, `Content-Type: application/pdf`, `Content-Disposition` tên `invoice_{documentId}.pdf`, 404 nếu upstream rỗng.
+
+## 10. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
 | `mpm_fe` | `aaeb411` (29/12, #171) | `04d82bf` (29/12) | `main` hơn #171, `develop` hơn #171/styling → cần merge 2 chiều |
-| `customer-macusa` | `b97dbd1cb` (30/12, #1660) | `4665cdbf4` (30/12, #1661) | `develop` hơn #1654/#1656/#1661; `main` cần merge ngược |
+| `customer-macusa` | `358d7653c` (30/12, #1662) | `1404decc2` (30/12, #1663) | `develop` hơn #1654/#1656/#1661/#1663; `main` hơn #1662 → cần merge 2 chiều |
 | `mpm-db` | `a35c5d3` (30/12, #159) | `02c9768` (30/12, #157) | Cả 2 có `duplicate_from_web_id`; **#156 (`post_evidences`, `posted_link`) chỉ trên `develop`** |
 | `wpm` | `65b20660` (30/12, #639) | `edd695d6` (30/12, #641) | `main` đã merge #635–#640; `develop` hơn #641 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 8. Việc tồn đọng
+## 11. Việc tồn đọng
 
 1. **Deploy `mpm-db` #156 trước** khi chạy Manual Post V2 (#1626/#1629/#1630/#1656) và auto-post lưu `posted_link`; sau đó chạy migration `duplicate_from_web_id` (#159) trước khi WPM #640 duplicate web.
 2. `customer-macusa` #1658 tự tạo CheckWise khi tạo `Web` → tránh tạo trùng với `websites:sync-missing` của WPM #634 (đã có guard `checkWise()->exists()` trên WPM); kiểm tra `project.assignee_id` tồn tại.
 3. Nới invoice link (#1654) → bỏ whitelist host, rà soát SSRF khi `fetchHtml()` gọi URL tuỳ ý; cân nhắc giới hạn host/network nếu môi trường production không tin link người dùng.
 4. Merge ngược `main` → `develop` cho `mpm_fe` (#171) và các hotfix còn lại; chốt screen key `projects.info.edit` vs `projects.info.website.edit` giữa `main`/`develop` của `customer-macusa` (#1646).
-5. **Breaking route #1661:** FE/frontend Blade đang tải PDF qua `/package/invoices/{invoice}` (web) phải chuyển sang `GET /api/v2/packages/invoices/{invoice}` với `auth:api`; upstream route web đã bị xoá.
+5. **Breaking route #1661/#1663:** FE/frontend Blade đang tải PDF qua `/package/invoices/{invoice}` (web) phải chuyển sang `GET /api/v2/packages/invoices/{invoice}` (inline) hoặc `.../download` (attachment) với `auth:api`; upstream route web đã bị xoá.
+6. #1662 bỏ kiểm tra `web_live_url` khi complete `WEBSITE_LIVE_WEBSITE` → rà soát lại luồng FE/WPM trước khi merge `develop`/`main` của `customer-macusa` để tránh lệch rule giữa 2 nhánh.
 
 ---
 [← 2026-12-29](./mpm_changelog_2026-12-29.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
