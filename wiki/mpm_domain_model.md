@@ -387,7 +387,8 @@ ProjectSubscription  (slot dịch vụ: WEB, SEO, DIGITAL…)
 - `auto_renew`, `contract_months`, `cycle_number`, `is_invoice_confirmed`, `invoice_url`.
 - `subscription_id` liên kết slot; partial unique index `project_packages_live_period_unique` (`WHERE status NOT IN ('superseded','pending_activation')`, `mpm-db` #152) đảm bảo **một kỳ live/slot nhưng nhiều kỳ tương lai `pending_activation`** cho hợp đồng auto-renew đã tạo sẵn.
 - `held_at` (`datetime nullable`, `mpm-db` #154): thời điểm bắt đầu hold, backfill từ event `suspended`; `resume()` tính số ngày hold từ cột này.
-- Manual Post (BE #1626/#1630): bảng `post_evidences` (`post_id`, `file_manager_item_id`, `sequence`, **không có cột `url`**, URL là SharePoint organization view link sinh runtime); `posts.type = 'manual'`.
+- Manual Post (BE #1626/#1630/#1656, `mpm-db` #156): bảng `post_evidences` (`post_id` FK cascade, `file_manager_item_id` nullable, timestamps; **không có cột `url` hay `sequence`**, URL là SharePoint organization view link sinh runtime); `post_social.posted_link` (string 1000 nullable); `posts.type = 'manual'`.
+- `webs.duplicate_from_web_id` (`bigInteger nullable`, `mpm-db` #157/#159): lưu nguồn web khi duplicate; `WebObserver` trên `customer-macusa` (#1658) tự tạo `CheckWise` khi tạo `Web`.
 
 `project_package_events`:
 

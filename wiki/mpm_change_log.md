@@ -52,7 +52,7 @@ last_updated: 2026-12-25
 - **Package renewal invariants:** Forbade `keepExpiredAt` with `autoRenew` and backdated renewal start dates before current `started_at`. (#1606) `[main/develop]` — *Migration:* update renewal forms and handle clearer validation errors.
 - **Package history rollback:** Added `DELETE /api/v{1,2}/project-package-events/{event}/rollback` guarded by `project_packages.rollback`; `event_type` no longer editable. (#1607) `[develop]` — *Migration:* reseed permissions; rollback deletes/restores latest period and slot data.
 - **Renamed package status event:** `ProjectStatusSyncedFromPackage` → `ProjectStatusChangedByPackage`, and `CascadeTasksOnPackageProjectStatusSync` → `CascadeTasksOnProjectStatusChangedByPackage`. (#1622) `[main/develop]` — *Migration:* update direct listeners and drain queued old events before deploy.
-- **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url` column), and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630) `[develop]` — *Migration:* add the missing `post_evidences` migration before deploying; evidence URLs now require OneDrive organization-view links.
+- **Manual Post V2 schema & contract:** Added `PostType::Manual`, `post_evidences` (no `url`/`sequence` columns), `post_social.posted_link`, and manual-post endpoints; payload uses `platforms` and `links[platform]`. (#1626, #1629, #1630, #1656, `mpm-db` #156) `[develop]` — *Migration:* run `mpm-db` #156 before deploying; evidence URLs require OneDrive organization-view links.
 - **Grouped package event edit route:** `POST /project-package-events/{event}` replaced by `PATCH /project-package-events` with `event_ids[]` from one renewal group. (#1648) `[develop]` — *Migration:* update clients calling the single-event route.
 - **Scheduled auto-renew cycles & overview contract:** Partial unique index allows many `PENDING_ACTIVATION` rows/slot; contracts pre-create future cycles; overview drops `remaining_days`/`remaining_months`/`progress_percent` and sets `expired_at` to contract end; history hides `auto_renew_cycle` events. (#1628, #1632, #1633, #1635, #1637, `mpm-db` #152) `[main/develop]` — *Migration:* run DB index migration, backfill cycles, and remove FE consumers of progress fields.
 - **Package hold timestamp & bonus rule:** Added `project_packages.held_at` with backfill; aut-renew monthly forbids bonus duration/quantity; `DONE` only for addon-only projects with no MAIN slot. (#1638, #1639, `mpm-db` #154) `[main/develop]` — *Migration:* run `held_at` migration before deploying backend.
@@ -114,6 +114,7 @@ last_updated: 2026-12-25
 - Added `all_ids` to bulk-message recipient response. (#1650) `[main]`
 - Added IRIS invoice picker endpoints (`iris-invoices`, `iris-invoice-details`, evidence PDF) and lead linking on purchase/renew. (#1649, #1651–#1653) `[develop]`
 - Added `websites:sync-missing` WPM command to create missing CheckWise records and push license keys. (WPM #634) `[wpm main]`
+- Added `webs.duplicate_from_web_id` tracking and auto-created CheckWise on `Web::created`. (`mpm-db` #157/#159, BE #1658, WPM #640) `[main/develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
@@ -171,6 +172,8 @@ last_updated: 2026-12-25
 - Standardized FE timezone/date-fns handling and refreshed the design-system tokens. (FE #167, #168) `[main/develop]`
 - Changed `menu_web` to a plain string and auto-attach newly created Activity customers to the project. (FE #169, #170) `[develop/main]`
 - Changed package event editing to apply grouped corrections atomically with `auto_renew`/`contract_months`. (#1648) `[develop]`
+- Changed invoice lookup to accept any valid `http(s)` URL and grouped auto-post schedule by account manager. (#1654, #1655) `[main/develop]`
+- Changed WPM model events to observers and duplicated webs to copy profile fields and `duplicate_from_web_id`. (WPM #635–#640) `[wpm develop]`
 - Changed package history editing to block superseded period dates and recompute duration. (#1607) `[develop]`
 - Changed automation project-field updates to mirror profile columns to both `Project` and linked `Web`, tagging `properties.meta.legacy_profile_mirror`. (#1608 → #1644, WPM #633) `[main/develop]`
 - Changed detached Activity media to move into FileManager `Trash` and dispatch one delta sync. (#1609) `[develop]`
@@ -228,6 +231,7 @@ last_updated: 2026-12-25
 - Fixed `DONE` status wrongly applied to projects with a MAIN slot; fixed date-picker timezone loop. (#1638, FE #167) `[main]`
 - Fixed WPM super-admin check to read `TASK_CONFIG.isSuperAdmin`. (WPM #632) `[wpm main]`
 - Fixed current cycle lookup to match the active package ID. (FE #171) `[main]`
+- Fixed `CheckWise.check_step_2` cast to array and stopped creating draft websites on package purchase. (#1660, #1658) `[main]`
 - Fixed MacMenu JSON export failing on WordPress responses with UTF-8 BOM. (WPM #631) `[wpm main]`
 - Fixed invoice confirmation to allow any user with project view access, not only the account manager. (#1581) `[main]`
 

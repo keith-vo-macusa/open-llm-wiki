@@ -1,15 +1,15 @@
 ---
 id: mpm_changelog
-title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-29"
+title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-30"
 type: concept
 status: draft
 tags: [mpm, changelog, daily, index, git]
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 ---
 
-# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-29
+# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-30
 
-> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-29.
+> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-30.
 >
 > **Cách đọc:** mỗi ngày là một trang riêng, gộp đủ 3 repo. `main` = đã lên `origin/main`; `develop` = chỉ có trên `origin/develop`; `chưa merge` = còn trên nhánh feature/hotfix. Commit merge trùng lặp đã khử; số PR lấy từ merge commit. Ngày tính theo commit date.
 
@@ -40,6 +40,7 @@ last_updated: 2026-12-29
 | 2026-12-27 | BE #1622 chặn thông báo auto-renew (`shouldNotifyProjectChange`), đổi tên event/listener `ProjectStatusChangedByPackage` | [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md) |
 | 2026-12-28 | FE #165/#166/#167; BE #1624–#1642, WPM #630/#631; DB #152/#154 — Manual Post V2, scheduled auto-renew, `held_at`, V2 adjust API | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
 | 2026-12-29 | FE #168–#171; BE #1643–#1653 (legacy mirror, `lead_project`, grouped event edit, IRIS invoice picker, `all_ids`); DB #155; WPM #632–#634 | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
+| 2026-12-30 | DB #156 (`post_evidences`, `posted_link`), #157/#159 (`duplicate_from_web_id`); BE #1654/#1655/#1656/#1658/#1660 (invoice URL, auto-post group, CheckWise observer); WPM #635–#640 | [mpm_changelog_2026-12-30.md](./mpm_changelog_2026-12-30.md) |
 
 ---
 
@@ -47,10 +48,10 @@ last_updated: 2026-12-29
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `aaeb411` (12-29, #171) | `071794d` (12-29) | `main` hơn #171, cần merge ngược `develop` |
-| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `3316f1de0` (12-29, #1650) | `dac69f36a` (12-29, #1653) | **Lệch 2 chiều:** `main` hơn #1646/#1650, `develop` hơn #1640–#1643/#1647–#1653 |
-| `mpm-db` | `d9759ff` (11-12, #113) | `ba3ebd0` (12-28, #154) | `72d2018` (12-29, #155) | **Lệch 2 chiều:** `main` hơn #154 (`held_at`), `develop` hơn #155 (`lead_project`); vẫn thiếu `post_evidences` |
-| `wpm` | — | `2230e3fc` (12-29, #634) | `1debbcbf` (12-25, #626) | `main` hơn #628–#634, cần merge ngược `develop` |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `aaeb411` (12-29, #171) | `04d82bf` (12-29) | Cần merge 2 chiều: `main` hơn #171, `develop` hơn #171/styling |
+| `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `b97dbd1cb` (12-30, #1660) | `f4f6aeeec` (12-30, #1656) | `develop` đã merge `main` + #1654/#1656; `main` cần merge ngược các PR develop |
+| `mpm-db` | `d9759ff` (11-12, #113) | `a35c5d3` (12-30, #159) | `02c9768` (12-30, #157) | Cả 2 có `duplicate_from_web_id`; **#156 (`post_evidences`, `posted_link`) chỉ trên `develop`** |
+| `wpm` | — | `2230e3fc` (12-29, #634) | `99500dd7` (12-30, #640) | `develop` đã merge `main` (#628–#634) + #635–#640; `main` cần merge ngược |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---
@@ -89,6 +90,7 @@ last_updated: 2026-12-29
 30. **`menu_web`, attach customers & `lead_project` (FE #169/#170, BE #1647, DB #155, 29/12):** `menu_web` trên `ListWebsiteResponse` là chuỗi thuần (#170); FE #169 tự gọi `POST /projects/{id}/customers` khi tạo customer trong form Activity **nhưng backend chưa có endpoint này**; thêm bảng pivot `lead_project` (`lead_id`, `project_id` cascade, unique cặp) + model `LeadProject` + `Project::leadProjects()` (mới trên `develop`).
 31. **Grouped event edit & bulk-message `all_ids` (BE #1648 `develop`, #1650 `main`, FE `071794d`, 29/12):** route sửa lịch sử gói đổi `POST /project-package-events/{event}` → **`PATCH /project-package-events`** (`event_ids[]` cùng nhóm renew, `auto_renew`/`contract_months` sửa được, `PackageHistoryEditor::applyMany()`); `getRecipients()` trả thêm `all_ids`, `ProjectSettingsBulkService` loại project thiếu `telegram_group_id`; FE dùng `rowSelection` + nút "Select suggested". Cần đồng bộ #1650 sang `develop` và cập nhật client gọi route cũ.
 32. **IRIS invoice picker & đồng bộ website (BE #1649/#1651/#1652/#1653 `develop`, WPM #634 `main`, FE #171 `main`, 29/12):** thêm API lấy danh sách/chi tiết/PDF hoá đơn IRIS qua n8n theo `crm_url` và **tự link `lead_project` khi purchase/renew có `crm_url`** (cần migration #155 trên `main`); WPM thêm `websites:sync-missing` tạo CheckWise & push licensekey cho web do customer app ghi trực tiếp; FE #171 sửa `getCurrentCycle()` khớp `projectPackage.id`.
+33. **Migration Manual Post & website duplicate (30/12):** `mpm-db` #156 cuối cùng bổ sung `post_evidences` (không `url`/`sequence`) + `post_social.posted_link`, #157/#159 thêm `webs.duplicate_from_web_id`; BE #1655 nhóm auto-post theo account manager + giữ platform liền nhau, #1658/`WebsiteObserver` tự tạo CheckWise khi tạo `Web` (bỏ tạo draft website lúc mua gói WEB), #1654 nới invoice link về bất kỳ URL `http|https` hợp lệ (rủi ro SSRF cần rà soát), #1656 bỏ `sequence`; WPM #635–#640 chuyển model events sang Observers, xoá Eventy hooks và copy profile/state khi duplicate web.
 
 ---
 

@@ -376,7 +376,7 @@ Các endpoint `/client/...` được dùng bởi [MPM Client Portal](./mpm_clien
 | POST | `/manual-posts/{id}` | Cập nhật (`post_date`, **`platforms`**, `content`, `evidences` thay toàn bộ nếu có) |
 | DELETE | `/manual-posts/{id}` | Xoá |
 
-> `PostType::Manual`, `status=posted`, `post_social.status=success` → không vào auto-post/post-now; evidence ≤5 file ≤5MB (`jpg/jpeg/png/webp`) lưu `/Report/Digital` qua `post_evidences` (**không có cột `url`**; #1630 `evidences[].url` là **SharePoint organization view link** sinh batch runtime từ `storage_id`, không lưu DB). `platforms` map sang social duy nhất ở main location, trùng → 422. **Chưa có migration `post_evidences`** trong `mpm-db`/`customer-macusa`.
+> `PostType::Manual`, `status=posted`, `post_social.status=success` → không vào auto-post/post-now; evidence ≤5 file ≤5MB (`jpg/jpeg/png/webp`) lưu `/Report/Digital` qua `post_evidences` (**không có cột `url`/`sequence`**; #1630 `evidences[].url` là **SharePoint organization view link** sinh batch runtime từ `storage_id`, không lưu DB). `platforms` map sang social duy nhất ở main location, trùng → 422. Migration `post_evidences` + `post_social.posted_link` đã bổ sung ở `mpm-db` #156 (`develop`).
 
 ---
 

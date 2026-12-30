@@ -111,5 +111,11 @@ Cập nhật design system quy mô lớn (378 file, −848 net dòng); `origin/d
 7. **Breaking contract #1648:** route sửa lịch sử gói đổi `POST /project-package-events/{event}` → `PATCH /project-package-events` với `event_ids[]` bắt buộc cùng nhóm renew; mọi client gọi route cũ sẽ 404/405. FE #071794d dùng `all_ids` từ `getRecipients()` (#1650) → cần merge #1650 vào `develop` trước deploy.
 8. IRIS invoice picker (#1649–#1653) phụ thuộc n8n `n8nvietnam.work` và `portal.macusaone.com` → cấu hình/kiểm tra quyền truy cập, chạy `--dry-run` với `websites:sync-missing` trên WPM trước khi push license hàng loạt; merge `mpm-db` #155 (`lead_project`) lên `main` để `linkLead()` không lỗi bảng.
 
+## 16. Bổ sung 29/12 (fetch 30/12) — `mpm_fe` `04d82bf`
+
+- `04d82bf` (`style(ui): add plan-glaze animation utility and commented sidebar item`, `origin/develop`): thêm utility animation `plan-glaze` trong `globals.css` và mục sidebar bị comment trong `nav-main.tsx` (chưa kích hoạt).
+
+---
+
 ---
 [← 2026-12-28](./mpm_changelog_2026-12-28.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
