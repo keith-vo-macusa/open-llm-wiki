@@ -96,17 +96,25 @@ last_updated: 2026-12-30
 
 - Đồng bộ #1659: thêm `PULL_MAC_MENU`/`EXPORT_MAC_MENU`, policy bỏ `update()` và dùng permission riêng cho push/pull/export, cập nhật UI Mac Menu; kèm `ProjectPolicyMacMenuTest`.
 
-## 16. Trạng thái nhánh tại thời điểm ghi
+## 18. Bổ sung 30/12 (fetch sau) — cache IRIS invoice 5 phút & đồng bộ hoàn toàn `main`/`develop`
+
+- **`customer-macusa` `65ec04e31` → `82b713765` (`main`) / `0bc03fa86` → `bbe00f5d7` (`develop`) · PR #1670 (`38df4bd0c`), #1671 (merge)**: `IrisInvoicePickerService` **cache danh sách & chi tiết hoá đơn IRIS 5 phút**:
+  - `list()` dùng `Cache::remember('package.iris_invoices.{leadId}', 5 phút)`; sau khi có payload gọi `prefetchInvoiceDetails()` qua `defer()` (chạy sau response, guard `Cache::has` + `Cache::lock` 65s, lỗi chỉ log warning, bỏ qua nếu không lấy được lock) để làm nóng cache chi tiết cho toàn bộ `document_id`.
+  - `details()` cache theo key `package.iris_invoice_details.{leadId}.{sha256(sorted document_ids)}` (5 phút), dùng `Cache::lock(...)->block(65s)` chống đọi n8n trùng lặp; sắp xếp lại `details` theo đúng thứ tự `document_ids` yêu cầu.
+  - Thêm 235 dòng test trong `IrisInvoicePickerTest`. Lưu ý: nếu dùng cache driver không hỗ trợ `Cache::lock` (vd `file`/`array`?), cần cấu hình `database`/`redis` để prefetch & lock hoạt động đúng.
+- **`mpm_fe origin/develop` `5f80ffd` → `54f0cdd`**: merge `main` (#171/#175) → **`main` = `develop`**; `customer-macusa` #1671 cũng đưa #1659 vào `develop` → **`main` = `develop`**.
+
+## 19. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `54f0cdd` (30/12, #175) | `5f80ffd` (30/12, #173) | **`develop ⊆ main`**; #175 (permission Mac Menu) chưa merge ngược `develop` |
-| `customer-macusa` | `65ec04e31` (30/12, #1659) | `0bc03fa86` (30/12, #1669) | **`develop ⊆ main`**; #1659 chưa merge ngược `develop` |
-| `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; #160 (`lead_project.id`, `document_id`) đã lên cả 2 |
+| `mpm_fe` | `54f0cdd` (30/12, #175) | `54f0cdd` | **Đồng bộ** `main` = `develop` |
+| `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
+| `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; nội dung bằng nhau |
 | `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | **`develop ⊆ main`**; #642 chưa merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 17. Việc tồn đọng
+## 20. Việc tồn đọng
 
 1. **Deploy `mpm-db` #156 trước** khi chạy Manual Post V2 (#1626/#1629/#1630/#1656) và auto-post lưu `posted_link`; sau đó chạy migration `duplicate_from_web_id` (#159) trước khi WPM #640 duplicate web.
 2. `customer-macusa` #1658 tự tạo CheckWise khi tạo `Web` → tránh tạo trùng với `websites:sync-missing` của WPM #634 (đã có guard `checkWise()->exists()` trên WPM); kiểm tra `project.assignee_id` tồn tại.
@@ -117,7 +125,7 @@ last_updated: 2026-12-30
 7. FE `iris-invoice-picker-api.md` (#172) còn ghi route PDF web cũ → cập nhật tài liệu theo BE #1661/#1663 (`/api/v2/packages/invoices/{invoice}` + `/download`), đồng thời đối chiếu #1665 chấp nhận `/projects/invoices/{id}` với FE view page.
 8. #1664 thay đổi tên folder sanitized → chạy job rewrite URL (`RewritePoolImageUrlsJob`, `RewritePostImageUrlsCommand`, `RewriteProjectLogoUrlCommand`) với `--dry-run` trước khi viết lại OneDrive/Canva hàng loạt.
 9. **Permission Mac Menu (#1659 FE/WPM/BE + #175 FE):** bắt buộc chạy `PermissionSeeder` để cấp `projects.mac-menu.pull` và `projects.mac-menu.export`; kiểm tra lại role đang dùng `projects.mac-menu.sync` (giờ là push-only) trước deploy.
-10. Merge ngược 3 hotfix `main` → `develop`: `mpm_fe` #175, `customer-macusa` #1659, `wpm` #642.
+10. Merge ngược hotfix `main` → `develop` cho `wpm` #642 (FE #175 & BE #1659 đã xong); kiểm tra `CACHE_DRIVER` hỗ trợ lock (`database`/`redis`) để cache & prefetch IRIS #1670 hoạt động đúng, nếu không `Cache::lock()->block()` có thể không chờ được.
 
 ---
 [← 2026-12-29](./mpm_changelog_2026-12-29.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

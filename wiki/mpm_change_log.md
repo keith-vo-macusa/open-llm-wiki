@@ -119,6 +119,7 @@ last_updated: 2026-12-25
 - Added `webs.duplicate_from_web_id` tracking and auto-created CheckWise on `Web::created`. (`mpm-db` #157/#159, BE #1658, WPM #640) `[main/develop]`
 - Added FE IRIS invoice picker UI, public PDF viewer page, and `/packages/invoices/...` link support. (FE #172, #173, BE #1665) `[main/develop]`
 - Added `lead_project.id` and `document_id` migrations and IRIS document linking on invoice confirm/update. (`mpm-db` #160, BE #1667, #1669) `[main/develop]`
+- Added 5-minute cache, lock and deferred prefetch for IRIS invoice list/details. (#1670) `[main/develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed
