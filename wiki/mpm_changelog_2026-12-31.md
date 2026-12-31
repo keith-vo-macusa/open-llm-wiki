@@ -25,20 +25,25 @@ last_updated: 2026-12-31
 
 - `mpm_fe origin/main` `fe18f43` → `d1f68a3` · PR #179: merge `develop` (`caa24fe`) → **`main` = `develop`**, đưa #178 (assets 2027, `TZDate` lịch/đăng bài, form Activity UX) + 2 commit UI polish (`bb7f180`, `caa24fe`) lên production.
 
-## 3. Trạng thái nhánh tại thời điểm ghi
+## 5. Bổ sung 31/12 (fetch sau) — `default_deadline_days` optional & UX web info WPM
+
+- **`mpm_fe origin/develop` `caa24fe` → `82613d3`** — `default_deadline_days` thành **optional**: `CREATE_TASK_TYPE_DEFAULT_VALUES` bỏ `1`, `CreateTaskTypeRequest.default_deadline_days?: number`, `toTaskTypePayload()` không còn `Number(...)`, `TaskTypeFields` gửi `undefined` khi xoá trống; dấu dev chuyển từ `SidebarInset` (nền đỏ) sang `AppNavbar` (`bg-[#1565C0]`); `ExtraFieldItem` gắn `value={field.value ?? ''}` cho Mention textarea + có `console.log` debug.
+- **`wpm origin/develop` `edd695d6` → `cbf7e8d9` · PR #643 (`16974ae8`, `fd492fbb`)** — cải thiện UX sửa thông tin website: `web-card.blade.php` làm **website profile section collapse** và chuẩn hoá dữ liệu `web_page_content`; `update.js` thêm `syncLoginEndpointsForWebUrl()` — khi đổi `full_url` chỉ cập nhật `login_url` có hostname trùng `previous-url`, hoặc tự thêm endpoint `https://{hostname}/mac-login` nếu chưa có (thay ghi đè toàn bộ endpoint như cũ); `ItemManager.endpoint.add()` nhận `initialLoginUrl` + `includeAccount`; thêm CSS/JS `web-page-content-view`.
+
+## 6. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `d1f68a3` (31/12, #179) | `caa24fe` (30/12) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
+| `mpm_fe` | `d1f68a3` (31/12, #179) | `82613d3` (31/12) | `develop` hơn polish + `default_deadline_days` optional |
 | `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | Đồng bộ (`develop ⊆ main`) |
 | `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | Đồng bộ (`develop ⊆ main`) |
-| `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | `develop ⊆ main`; #642 chưa merge ngược |
+| `wpm` | `f3053c5b` (30/12, #642) | `cbf7e8d9` (31/12, #643) | `develop` hơn #643; `main` hơn #642 |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 4. Việc tồn đọng
+## 7. Việc tồn đọng
 
 1. Kiểm tra trực quan màn hình lịch/đăng bài sau khi đổi sang `TZDate` + `formatDateInTimezone` (đặc biệt ngày "hôm nay", đầu/cuối tháng theo UTC+7).
-2. Merge #178 lên `main` khi chốt; vẫn còn WPM #642 chưa merge ngược `develop` và `PermissionSeeder` cần chạy cho `projects.mac-menu.pull`/`export`.
+2. #178 đã lên `main` qua #179; còn `mpm_fe` `82613d3` + WPM #643 cần merge lên `main`, và WPM #642 cần merge ngược `develop`; `PermissionSeeder` vẫn cần chạy cho `projects.mac-menu.pull`/`export`.
 
 ---
 [← 2026-12-30](./mpm_changelog_2026-12-30.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)

@@ -121,7 +121,9 @@ last_updated: 2026-12-25
 - Added `lead_project.id` and `document_id` migrations and IRIS document linking on invoice confirm/update. (`mpm-db` #160, BE #1667, #1669) `[main/develop]`
 - Added 5-minute cache, lock and deferred prefetch for IRIS invoice list/details. (#1670) `[main/develop]`
 - Switched FE IRIS details fetching to React Query cache and progressive 4-item chunks. (FE #176) `[main/develop]`
-- Standardized post calendar/schedule date handling to `TZDate` in `API_DATE_TIMEZONE`; refreshed year-end assets. (FE #178) `[develop]`
+- Standardized post calendar/schedule date handling to `TZDate` in `API_DATE_TIMEZONE`; refreshed year-end assets. (FE #178) `[main/develop]`
+- Made task-type `default_deadline_days` optional in FE payload. (FE `82613d3`) `[develop]`
+- Collapsed WPM website profile section and synced login endpoints on `full_url` change. (WPM #643) `[wpm develop]`
 - Added `PackageService::getActiveMainByCode()` returning active MAIN packages keyed by category code. (#1589) `[develop]`
 
 ### Changed

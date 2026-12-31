@@ -41,7 +41,7 @@ last_updated: 2026-12-31
 | 2026-12-28 | FE #165/#166/#167; BE #1624–#1642, WPM #630/#631; DB #152/#154 — Manual Post V2, scheduled auto-renew, `held_at`, V2 adjust API | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
 | 2026-12-29 | FE #168–#171; BE #1643–#1653 (legacy mirror, `lead_project`, grouped event edit, IRIS invoice picker, `all_ids`); DB #155; WPM #632–#634 | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
 | 2026-12-30 | **Phát hành `develop` → `main` 4 repo**; DB #156–#160; BE #1654–#1671 (IRIS picker + cache 5 phút, PDF stream, `lead_project.document_id`, Mac Menu permissions); FE #172/#173/#175/#176/#177; WPM #635–#642 | [mpm_changelog_2026-12-30.md](./mpm_changelog_2026-12-30.md) |
-| 2026-12-31 | FE #178/#179 + polish: assets 2027, `TZDate` cho lịch/đăng bài, UI chọn file & customer form Activity, phát hành lên `main` | [mpm_changelog_2026-12-31.md](./mpm_changelog_2026-12-31.md) |
+| 2026-12-31 | FE #178/#179 + polish (`default_deadline_days` optional, assets 2027, `TZDate`); WPM #643 collapse profile & sync login endpoint | [mpm_changelog_2026-12-31.md](./mpm_changelog_2026-12-31.md) |
 
 ---
 
@@ -49,10 +49,10 @@ last_updated: 2026-12-31
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `d1f68a3` (12-31, #179) | `caa24fe` (12-30) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `d1f68a3` (12-31, #179) | `82613d3` (12-31) | `develop` hơn `default_deadline_days` optional + dev navbar |
 | `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `82b713765` (12-30, #1671) | `bbe00f5d7` (12-30, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `mpm-db` | `d9759ff` (11-12, #113) | `a80aa2e` (12-30, #158/#160) | `4c845f6` (12-30, #160) | **`develop ⊆ main`**; #156/#160 đã lên cả 2 |
-| `wpm` | — | `f3053c5b` (12-30, #642) | `edd695d6` (12-30, #641) | **`develop ⊆ main`**; #642 chưa merge ngược |
+| `wpm` | — | `f3053c5b` (12-30, #642) | `cbf7e8d9` (12-31, #643) | `main` hơn #642, `develop` hơn #643 → cần merge 2 chiều |
 | `clients-macusaone` | — | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
 ---

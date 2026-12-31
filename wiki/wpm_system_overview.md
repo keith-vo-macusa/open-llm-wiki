@@ -4,12 +4,12 @@ title: "WPM — Hệ thống quản trị website/WordPress và quan hệ với 
 type: concept
 status: draft
 tags: [wpm, laravel, wordpress, webops, checkwise, autoupdate, mpm]
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # WPM — Hệ thống quản trị website/WordPress và quan hệ với MPM
 
-> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/main` `f3053c5b`, 30/12 PR #642).
+> **Nguồn:** `E:\www\wpm`, snapshot 2026-12-08; **cập nhật 12-2026** (đến `origin/develop` `cbf7e8d9`, 31/12 PR #643).
 > **Trạng thái repo:** branch `main` HEAD `4699b6a2` (#623); `origin/develop` `13c85312` (#620). Repo vẫn đang phát triển tích cực.
 > **Đọc kèm:** [MPM System Overview](./mpm_system_overview.md), [MPM Domain Model](./mpm_domain_model.md), [MPM Development Workflow](./mpm_development_workflow.md).
 
@@ -279,6 +279,7 @@ Modules/
 - **`websites:sync-missing` (PR #634, 29/12, `main`):** tạo bản ghi CheckWise còn thiếu và push license key Mac Menu cho `webs` do customer app ghi thẳng DB (không phát `WebCreated`); tuỳ chọn `--ids`, `--all`, `--limit=20`, `--dry-run`; mặc định chỉ web từ `2026-04-20`. `WebCreatedListener` gọi `CheckWiseService::createForWeb()`.
 - **Chuyển model events sang Observers & duplicate web (PR #635–#640, 30/12, `develop` → `main` #639):** xoá Eventy hooks và `WebCreated`/`ProjectAssigneeUpdated`, dùng `WebObserver` (`saving` đồng bộ `state=LIVE` khi `is_web_live`, `created` tạo CheckWise + `afterCommit` push license, `updated` push license khi có `full_url` mới), `ProjectObserver`, `ShortCutObserver`; thay blade hook bằng `@use`/`isModuleEnabled()`/includes. Khi duplicate web: copy profile fields + state `live` và lưu `duplicate_from_web_id` (`mpm-db` #157/#159). **#641**: `WebObserver::updated()` cũng tạo CheckWise còn thiếu cho web cũ (guard `checkWise()->exists()`).
 - **Permission Mac Menu (PR #642, 30/12, `main`):** thêm `projects.mac-menu.pull` & `projects.mac-menu.export`; `sync` giờ chỉ push, policy bỏ điều kiện `update()`, đồng bộ với `customer-macusa` #1659 và FE #175.
+- **UX sửa thông tin website (PR #643, 31/12, `develop`):** `web-card.blade.php` collapse website profile + chuẩn hoá `web_page_content`; `update.js::syncLoginEndpointsForWebUrl()` chỉ cập nhật `login_url` có hostname trùng `previous-url` hoặc tự thêm `https://{hostname}/mac-login` khi đổi `full_url` (thay ghi đè mọi endpoint).
 
 ### 6.11 Dashboard, batch job, log, user/role, module
 
