@@ -1,15 +1,15 @@
 ---
 id: mpm_changelog
-title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-30"
+title: "Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-31"
 type: concept
 status: draft
 tags: [mpm, changelog, daily, index, git]
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
-# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-30
+# Nhật ký thay đổi MPM theo ngày — 2026-12-09 → 2026-12-31
 
-> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-30.
+> **Nguồn:** `git log` + `git show` trên 3 repo `E:\www\mpm_fe`, `E:\www\customer-macusa`, `E:\www\mpm-db`, từ sau snapshot [MPM System Overview](./mpm_system_overview.md) ngày 2026-12-08 đến 2026-12-31.
 >
 > **Cách đọc:** mỗi ngày là một trang riêng, gộp đủ 3 repo. `main` = đã lên `origin/main`; `develop` = chỉ có trên `origin/develop`; `chưa merge` = còn trên nhánh feature/hotfix. Commit merge trùng lặp đã khử; số PR lấy từ merge commit. Ngày tính theo commit date.
 
@@ -41,6 +41,7 @@ last_updated: 2026-12-30
 | 2026-12-28 | FE #165/#166/#167; BE #1624–#1642, WPM #630/#631; DB #152/#154 — Manual Post V2, scheduled auto-renew, `held_at`, V2 adjust API | [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md) |
 | 2026-12-29 | FE #168–#171; BE #1643–#1653 (legacy mirror, `lead_project`, grouped event edit, IRIS invoice picker, `all_ids`); DB #155; WPM #632–#634 | [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md) |
 | 2026-12-30 | **Phát hành `develop` → `main` 4 repo**; DB #156–#160; BE #1654–#1671 (IRIS picker + cache 5 phút, PDF stream, `lead_project.document_id`, Mac Menu permissions); FE #172/#173/#175/#176/#177; WPM #635–#642 | [mpm_changelog_2026-12-30.md](./mpm_changelog_2026-12-30.md) |
+| 2026-12-31 | FE #178: assets 2027, `TZDate` cho lịch/đăng bài, UI chọn file & customer form Activity | [mpm_changelog_2026-12-31.md](./mpm_changelog_2026-12-31.md) |
 
 ---
 
@@ -48,7 +49,7 @@ last_updated: 2026-12-30
 
 | Repo | `main` (local) | `origin/main` | `develop` / `origin/develop` | Độ lệch |
 |------|----------------|---------------|------------------------------|---------|
-| `mpm_fe` | `3d1c8aa` (12-16, #138) | `fe18f43` (12-30, #177) | `84f6664` (12-30, #176) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
+| `mpm_fe` | `3d1c8aa` (12-16, #138) | `fe18f43` (12-30, #177) | `100f826` (12-31, #178) | `develop` hơn #178, chưa lên `main` |
 | `customer-macusa` | `ae6b6e5f4` (12-22, #1571) | `82b713765` (12-30, #1671) | `bbe00f5d7` (12-30, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `mpm-db` | `d9759ff` (11-12, #113) | `a80aa2e` (12-30, #158/#160) | `4c845f6` (12-30, #160) | **`develop ⊆ main`**; #156/#160 đã lên cả 2 |
 | `wpm` | — | `f3053c5b` (12-30, #642) | `edd695d6` (12-30, #641) | **`develop ⊆ main`**; #642 chưa merge ngược |

@@ -4,7 +4,7 @@ title: Wiki Master Index
 type: concept
 status: verified
 tags: [index, navigation]
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 ---
 
 # Wiki Master Index
@@ -40,7 +40,7 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 
 ---
 
-## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-30)
+## 4. Nhật ký thay đổi MPM theo ngày (2026-12-09 → 2026-12-31)
 
 - [mpm_change_log.md](./mpm_change_log.md): Change Log chuẩn Keep a Changelog (Added/Changed/Fixed/Removed + Breaking & Migration Notes), áp skill `wiki-changelog`/`changelog-entry`.
 - [mpm_business_changes_2026_12.md](./mpm_business_changes_2026_12.md): Tổng hợp nghiệp vụ, API/permission/command/schema mới và cách verify theo từng domain.
@@ -66,4 +66,5 @@ This is the primary catalog of all knowledge assets stored in this repository. E
 - [mpm_changelog_2026-12-27.md](./mpm_changelog_2026-12-27.md): BE #1622 chặn thông báo auto-renew, đổi tên event/listener cascade task.
 - [mpm_changelog_2026-12-28.md](./mpm_changelog_2026-12-28.md): FE #165/#167; BE #1624–#1642 (Manual Post V2, scheduled auto-renew cycles, `held_at`, V2 adjust API); DB #152/#154; WPM #630/#631.
 - [mpm_changelog_2026-12-29.md](./mpm_changelog_2026-12-29.md): FE #168–#171; BE #1643–#1653 (legacy mirror, grouped event edit, IRIS invoice picker); DB #155; WPM #632/#633.
-- [mpm_changelog_2026-12-30.md](./mpm_changelog_2026-12-30.md): DB #156 (`post_evidences`, `posted_link`), #157/#159 (`duplicate_from_web_id`); BE #1654/#1655/#1656/#1658/#1660; WPM #635–#640 (observers, duplicate web).
+- [mpm_changelog_2026-12-30.md](./mpm_changelog_2026-12-30.md): DB #156–#160; BE #1654–#1671 (IRIS picker/cache, PDF stream, Mac Menu permissions); FE #172/#173/#175/#176/#177; WPM #635–#642.
+- [mpm_changelog_2026-12-31.md](./mpm_changelog_2026-12-31.md): FE #178 — assets 2027, timezone `TZDate` cho lịch/đăng bài, UI chọn file & customer form Activity.
