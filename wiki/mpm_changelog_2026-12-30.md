@@ -104,17 +104,23 @@ last_updated: 2026-12-30
   - Thêm 235 dòng test trong `IrisInvoicePickerTest`. Lưu ý: nếu dùng cache driver không hỗ trợ `Cache::lock` (vd `file`/`array`?), cần cấu hình `database`/`redis` để prefetch & lock hoạt động đúng.
 - **`mpm_fe origin/develop` `5f80ffd` → `54f0cdd`**: merge `main` (#171/#175) → **`main` = `develop`**; `customer-macusa` #1671 cũng đưa #1659 vào `develop` → **`main` = `develop`**.
 
-## 19. Trạng thái nhánh tại thời điểm ghi
+## 21. Bổ sung 30/12 (fetch 31/12) — FE tối ưu lấy chi tiết hoá đơn IRIS
+
+- **`mpm_fe` `54f0cdd` → `fe18f43` (`main`) / `84f6664` (`develop`) · PR #176, #177**:
+  - `useIrisInvoiceDetails` đổi từ `createMutation` sang **`createQuery`** (`queryKey: [QUERY_KEY.PROJECT, 'iris-invoice-details']`) để tận dụng React Query cache (khớp cache 5 phút của BE #1670).
+  - `LoadInvoiceModal` bỏ vòng lặp `mutateAsync` thủ công + state `detailsById`/`loadingDetailIds`, dùng **`useQueries`** chia `document_ids` thành chunk 4 (`DETAILS_CHUNK_SIZE`), bật dần `index <= activeChunkIndex` sau khi chunk trước `isFetched` (giảm tải n8n, vẫn giữ thứ tự); `InvoiceEvidenceField` thêm nút **"Get invoice"** thay tự mở modal lúc paste; `SelectedIrisInvoiceCard` hiển thị thêm `bill_to`, `invoice_date`/`due_date`/`paid_date`, badge số lượng; `PackageHistorySheet` chỉnh class timeline dot.
+
+## 22. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `54f0cdd` (30/12, #175) | `54f0cdd` | **Đồng bộ** `main` = `develop` |
+| `mpm_fe` | `fe18f43` (30/12, #177) | `84f6664` (30/12, #176) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; nội dung bằng nhau |
 | `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | **`develop ⊆ main`**; #642 chưa merge ngược `develop` |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 20. Việc tồn đọng
+## 23. Việc tồn đọng
 
 1. **Deploy `mpm-db` #156 trước** khi chạy Manual Post V2 (#1626/#1629/#1630/#1656) và auto-post lưu `posted_link`; sau đó chạy migration `duplicate_from_web_id` (#159) trước khi WPM #640 duplicate web.
 2. `customer-macusa` #1658 tự tạo CheckWise khi tạo `Web` → tránh tạo trùng với `websites:sync-missing` của WPM #634 (đã có guard `checkWise()->exists()` trên WPM); kiểm tra `project.assignee_id` tồn tại.
@@ -125,7 +131,7 @@ last_updated: 2026-12-30
 7. FE `iris-invoice-picker-api.md` (#172) còn ghi route PDF web cũ → cập nhật tài liệu theo BE #1661/#1663 (`/api/v2/packages/invoices/{invoice}` + `/download`), đồng thời đối chiếu #1665 chấp nhận `/projects/invoices/{id}` với FE view page.
 8. #1664 thay đổi tên folder sanitized → chạy job rewrite URL (`RewritePoolImageUrlsJob`, `RewritePostImageUrlsCommand`, `RewriteProjectLogoUrlCommand`) với `--dry-run` trước khi viết lại OneDrive/Canva hàng loạt.
 9. **Permission Mac Menu (#1659 FE/WPM/BE + #175 FE):** bắt buộc chạy `PermissionSeeder` để cấp `projects.mac-menu.pull` và `projects.mac-menu.export`; kiểm tra lại role đang dùng `projects.mac-menu.sync` (giờ là push-only) trước deploy.
-10. Merge ngược hotfix `main` → `develop` cho `wpm` #642 (FE #175 & BE #1659 đã xong); kiểm tra `CACHE_DRIVER` hỗ trợ lock (`database`/`redis`) để cache & prefetch IRIS #1670 hoạt động đúng, nếu không `Cache::lock()->block()` có thể không chờ được.
+10. Merge ngược hotfix `main` → `develop` cho `wpm` #642 (FE #175/#177 & BE #1659/#1671 đã xong); kiểm tra `CACHE_DRIVER` hỗ trợ lock (`database`/`redis`) để cache & prefetch IRIS #1670 hoạt động đúng, nếu không `Cache::lock()->block()` có thể không chờ được.
 
 ---
 [← 2026-12-29](./mpm_changelog_2026-12-29.md) | [Mục lục](./mpm_changelog.md) | [Change Log](./mpm_change_log.md)
