@@ -21,17 +21,21 @@ last_updated: 2026-12-31
 - **Form Activity:** `FormCallDetailSection` chuyển nút "Create customer" từ `empty` sang `footer` của combobox (luôn hiển thị dù danh sách có kết quả); `FormRecordSection` đổi `<Input type="file">` sang nút "Choose File" + `<input className="sr-only">` hiển thị tên file / "N files" / "No file chosen".
 - Chưa lên `origin/main`.
 
-## 2. Trạng thái nhánh tại thời điểm ghi
+## 2. Bổ sung 31/12 (fetch sau) — phát hành #178 lên `main`
+
+- `mpm_fe origin/main` `fe18f43` → `d1f68a3` · PR #179: merge `develop` (`caa24fe`) → **`main` = `develop`**, đưa #178 (assets 2027, `TZDate` lịch/đăng bài, form Activity UX) + 2 commit UI polish (`bb7f180`, `caa24fe`) lên production.
+
+## 3. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `fe18f43` (30/12, #177) | `100f826` (31/12, #178) | `develop` hơn #178, chưa lên `main` |
+| `mpm_fe` | `d1f68a3` (31/12, #179) | `caa24fe` (30/12) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | Đồng bộ (`develop ⊆ main`) |
 | `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | Đồng bộ (`develop ⊆ main`) |
 | `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | `develop ⊆ main`; #642 chưa merge ngược |
 | `clients-macusaone` | `b3a3f28` (28/05) | `827df9a` (18/11) | Không đổi |
 
-## 3. Việc tồn đọng
+## 4. Việc tồn đọng
 
 1. Kiểm tra trực quan màn hình lịch/đăng bài sau khi đổi sang `TZDate` + `formatDateInTimezone` (đặc biệt ngày "hôm nay", đầu/cuối tháng theo UTC+7).
 2. Merge #178 lên `main` khi chốt; vẫn còn WPM #642 chưa merge ngược `develop` và `PermissionSeeder` cần chạy cho `projects.mac-menu.pull`/`export`.

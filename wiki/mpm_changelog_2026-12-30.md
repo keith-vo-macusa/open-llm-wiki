@@ -118,7 +118,7 @@ last_updated: 2026-12-30
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `fe18f43` (30/12, #177) | `caa24fe` (30/12) | `develop` hơn #178 + polish, chưa lên `main` |
+| `mpm_fe` | `d1f68a3` (31/12, #179) | `caa24fe` (30/12) | **Đồng bộ** (`develop ⊆ main`, #178 + polish đã lên `main`) |
 | `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; nội dung bằng nhau |
 | `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | **`develop ⊆ main`**; #642 chưa merge ngược `develop` |
