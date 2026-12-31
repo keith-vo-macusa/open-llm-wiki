@@ -110,11 +110,15 @@ last_updated: 2026-12-30
   - `useIrisInvoiceDetails` đổi từ `createMutation` sang **`createQuery`** (`queryKey: [QUERY_KEY.PROJECT, 'iris-invoice-details']`) để tận dụng React Query cache (khớp cache 5 phút của BE #1670).
   - `LoadInvoiceModal` bỏ vòng lặp `mutateAsync` thủ công + state `detailsById`/`loadingDetailIds`, dùng **`useQueries`** chia `document_ids` thành chunk 4 (`DETAILS_CHUNK_SIZE`), bật dần `index <= activeChunkIndex` sau khi chunk trước `isFetched` (giảm tải n8n, vẫn giữ thứ tự); `InvoiceEvidenceField` thêm nút **"Get invoice"** thay tự mở modal lúc paste; `SelectedIrisInvoiceCard` hiển thị thêm `bill_to`, `invoice_date`/`due_date`/`paid_date`, badge số lượng; `PackageHistorySheet` chỉnh class timeline dot.
 
-## 22. Trạng thái nhánh tại thời điểm ghi
+## 24. Bổ sung 30/12 (fetch 31/12) — FE polish nhỏ
+
+- `mpm_fe origin/develop` `100f826` → `caa24fe` (`bb7f180`, `caa24fe`): dashboard `SidebarInset` thêm nền `bg-destructive/10` khi `NEXT_PUBLIC_ENV=development`, `PostTab` thêm `bg-card`, `Button` outline dùng `bg-background`, `InvoiceEvidenceField` InputGroup `size="sm"`, comment lại animation chuyển panel của `LoadInvoiceModal` và badge Dev trong `nav-main.tsx`; chỉnh format code. Chưa lên `main`.
+
+## 25. Trạng thái nhánh tại thời điểm ghi
 
 | Repo | `origin/main` | `origin/develop` | Độ lệch |
 |------|---------------|------------------|---------|
-| `mpm_fe` | `fe18f43` (30/12, #177) | `84f6664` (30/12, #176) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
+| `mpm_fe` | `fe18f43` (30/12, #177) | `caa24fe` (30/12) | `develop` hơn #178 + polish, chưa lên `main` |
 | `customer-macusa` | `82b713765` (30/12, #1671) | `bbe00f5d7` (30/12, #1670) | **Đồng bộ** (`develop ⊆ main`, nội dung bằng nhau) |
 | `mpm-db` | `a80aa2e` (30/12, #158/#160) | `4c845f6` (30/12, #160) | **`develop ⊆ main`**; nội dung bằng nhau |
 | `wpm` | `f3053c5b` (30/12, #642) | `edd695d6` (30/12, #641) | **`develop ⊆ main`**; #642 chưa merge ngược `develop` |
